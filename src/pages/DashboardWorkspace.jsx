@@ -6,6 +6,10 @@ import {
 import { findModule, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectExtended } from '../data/learnerModules';
 import { LANGUAGES, WORKSPACE_KINDS, findPracticeItem, starterCode } from '../data/practiceBank';
 import { LevelBadge } from './DashboardModuleView';
+import LectureAI from './DashboardLectureAI';
+import AiOrb from '../components/AiOrb';
+import { CompanyTags } from './PracticeCompanyLock';
+import { readCompanyUnlocks } from '../data/companyUnlock';
 
 /* ══════════════════════════════════════════════════════════════
    Coding workspace — /dashboard/m/:moduleId/practice/:itemId
@@ -42,6 +46,34 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const codeKey = `${itemId}::${lang}`;
   const [code, setCode] = useState(() => (item ? readJSON(CODE_KEY)[codeKey] ?? starterCode(item, lang) : ''));
   const [leftTab, setLeftTab] = useState('problem');
+  // Ask Buddy A.I.: chat docked under the problem (height in px once dragged; 55% of the pane until then)
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiH, setAiH] = useState(null);
+  const leftRef = useRef(null);
+  const clampAi = (h, box) => Math.round(Math.min(box.height - 150, Math.max(240, h)));
+  const startAiResize = (e) => {
+    e.preventDefault();
+    const box = leftRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const move = (ev) => setAiH(clampAi(box.bottom - ev.clientY, box));
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    document.body.style.cursor = 'row-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const nudgeAi = (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const box = leftRef.current?.getBoundingClientRect();
+    if (!box) return;
+    setAiH(clampAi((aiH ?? box.height * 0.55) + (e.key === 'ArrowUp' ? 40 : -40), box));
+  };
   const [consoleOpen, setConsoleOpen] = useState(true);
   const [consoleTab, setConsoleTab] = useState('cases');
   const [result, setResult] = useState(null);
@@ -131,7 +163,7 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   return (
     <div className="dx-ws" ref={splitRef} style={{ '--ws-left': `${leftPct}%` }}>
       {/* ── Left: problem / submissions ── */}
-      <section className="dx-ws-left">
+      <section className="dx-ws-left" ref={leftRef}>
         <div className="dx-ws-tabs">
           <Link to={backTo} className="dx-icon-btn" aria-label="Back to practice"><ChevronLeft size={18} /></Link>
           <button type="button" className={`dx-ws-tab ${leftTab === 'problem' ? 'active' : ''}`} onClick={() => setLeftTab('problem')}>
@@ -139,6 +171,9 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
           </button>
           <button type="button" className={`dx-ws-tab ${leftTab === 'subs' ? 'active' : ''}`} onClick={() => setLeftTab('subs')}>
             <Clock size={16} /> Submissions{subs.length > 0 && <span className="dx-count">{subs.length}</span>}
+          </button>
+          <button type="button" className={`dx-ws-ai-btn ${aiOpen ? 'active' : ''}`} onClick={() => setAiOpen((v) => !v)} aria-pressed={aiOpen}>
+            <AiOrb size={16} still /> Ask Buddy A.I.
           </button>
         </div>
 
@@ -164,7 +199,9 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
               </div>
               <div className="dx-tags dx-problem-tags">
                 {solved && <span className="dx-tag dx-tag-ok"><CircleCheck size={13} /> Solved</span>}
-                {(item.companies || []).map((c) => <span key={c} className="dx-tag">{c}</span>)}
+                {free && 'companiesOpen' in free
+                  ? <CompanyTags ctx={ctx} companies={item.companies || []} open={free.companiesOpen} unlocked={readCompanyUnlocks()} />
+                  : (item.companies || []).map((c) => <span key={c} className="dx-tag">{c}</span>)}
               </div>
 
               <p className="dx-statement">{item.statement}</p>
@@ -232,6 +269,16 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
               )}
             </div>
           )}
+        </div>
+
+        {/* Buddy A.I. docks under the problem so both stay in view; drag the bar to resize.
+            Closing only hides it, so the conversation is still there when reopened. */}
+        <div className="dx-ws-ai" hidden={!aiOpen} style={aiH ? { flexBasis: `${aiH}px` } : undefined}>
+          <div className="dx-ai-resize" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the Buddy A.I. chat"
+            tabIndex={0} onPointerDown={startAiResize} onKeyDown={nudgeAi} onDoubleClick={() => setAiH(null)} title="Drag to resize · double-click to reset">
+            <span />
+          </div>
+          <LectureAI kind="problem" className="dx-ai-ws" lecture={{ title: item.title }} unitTitle={[found?.unit?.title, ...(item.topics || [])].filter(Boolean).join(' ')} onClose={() => setAiOpen(false)} />
         </div>
       </section>
 

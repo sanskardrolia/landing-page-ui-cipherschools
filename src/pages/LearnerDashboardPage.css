@@ -4053,3 +4053,177 @@ a.dx-cp-plan:hover { border-color: var(--line-strong); }
 .dx-fp-track button { padding: 0 12px; font: inherit; font-size: 0.85rem; font-weight: 500; color: var(--muted); background: none; border: 0; border-radius: 3px; cursor: pointer; }
 .dx-fp-track button:hover { color: var(--text); }
 .dx-fp-track button.active { color: var(--text); background: var(--track); font-weight: 600; }
+
+/* Company tags: locked on free Practice after the first 2 problems (asks to upgrade) */
+.dx-co-lock {
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px;
+  font: inherit; font-size: 0.76rem; font-weight: 500; color: var(--muted);
+  background: none; border: 1px dashed var(--line-strong); border-radius: var(--radius); cursor: pointer; white-space: nowrap;
+}
+button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
+.dx-co-lock.is-static { cursor: default; }
+.dx-co-up { display: flex; gap: 12px; align-items: flex-start; }
+.dx-co-up p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--muted); }
+.dx-co-up-icon { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; color: var(--accent); background: var(--accent-soft, rgba(243, 145, 46, 0.12)); border-radius: var(--radius); }
+/* Content (paid): a quiet note that company tags are all open */
+.dx-co-open { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 0.8rem; color: var(--muted); }
+.dx-co-open svg { color: var(--ok); }
+
+/* Practice: Top Companies column on the right */
+.dx-fp { max-width: 1440px; }
+.dx-fp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.dx-fp-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.dx-fp-co { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.dx-fp-co-head { display: flex; align-items: baseline; justify-content: space-between; }
+.dx-fp-co-head h2 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+.dx-fp-co-search { flex: none; }
+.dx-fp-co-region { display: grid; grid-template-columns: 1fr 1fr; }
+.dx-fp-co-list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 420px; overflow-y: auto; }
+.dx-fp-co-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 11px;
+  font: inherit; font-size: 0.84rem; color: var(--text); background: none;
+  border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+}
+.dx-fp-co-chip b { padding: 2px 7px; font-size: 0.74rem; font-weight: 600; background: var(--track); border-radius: 3px; font-variant-numeric: tabular-nums; }
+.dx-fp-co-chip:hover { border-color: var(--line-strong); }
+.dx-fp-co-chip.active { border-color: var(--accent); color: var(--accent); }
+.dx-fp-co-chip.active b { background: var(--accent); color: var(--on-accent); }
+.dx-fp-co-active { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 10px; font: inherit; font-size: 0.84rem; font-weight: 500; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: var(--radius); cursor: pointer; }
+.dx-co-lock.is-icon { width: 28px; padding: 0; justify-content: center; }
+@media (max-width: 1100px) {
+  .dx-fp-layout { grid-template-columns: 1fr; }
+  .dx-fp-co { position: static; order: -1; }
+  .dx-fp-co-list { max-height: none; }
+}
+.dx-fp-layout .dx-fp-table { min-width: 680px; }
+.dx-fp-layout .dx-fp-col-co { width: 20%; }
+.dx-fp-layout .dx-fp-col-topics { width: 20%; }
+
+/* Practice: picking companies adds up a price (Top Companies) */
+.dx-fp-co-owned { color: var(--ok); }
+.dx-fp-co-buy { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.dx-fp-co-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 0.84rem; color: var(--muted); }
+.dx-fp-co-sum span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-fp-co-sum strong { font-size: 1.05rem; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dx-fp-co-sum small, .dx-cu small { font-size: 0.72rem; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.dx-fp-co-cta { width: 100%; justify-content: center; }
+.dx-fp-co-plus { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--accent); background: var(--accent-soft, rgba(243, 145, 46, 0.1)); border: 0; border-radius: var(--radius); cursor: pointer; }
+.dx-fp-co-reset { height: auto; align-self: center; font-size: 0.78rem; }
+
+/* /dashboard/practice/unlock */
+.dx-cu { max-width: 880px; }
+.dx-cu h2 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--text); }
+.dx-cu-grid { display: grid; gap: 16px; align-items: start; max-width: 460px; }
+.dx-cu-grid.has-rec { grid-template-columns: 1fr 1fr; max-width: none; }
+.dx-cu-cart, .dx-cu-plus, .dx-cu-done { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+.dx-cu-items { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+.dx-cu-items li { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dx-cu-co { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--text); }
+.dx-cu-co svg { color: var(--muted); }
+.dx-cu-amt { font-variant-numeric: tabular-nums; color: var(--text); }
+.dx-cu-add { height: 36px; padding: 0 10px; font: inherit; font-size: 0.85rem; color: var(--muted); background: var(--card); border: 1px dashed var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+.dx-cu-total { display: flex; align-items: baseline; justify-content: space-between; padding-top: 4px; color: var(--muted); }
+.dx-cu-total strong, .dx-cu-price { font-size: 1.5rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.dx-cu-cta { width: 100%; justify-content: center; height: 42px; }
+.dx-cu-fine { margin: -4px 0 0; text-align: center; }
+.dx-cu-spin { animation: dx-cu-spin 0.8s linear infinite; }
+@keyframes dx-cu-spin { to { transform: rotate(360deg); } }
+.dx-cu-plus { position: relative; }
+.dx-cu-plus.is-featured, .dx-cu-grid.has-rec .dx-cu-plus { border-color: var(--accent); }
+.dx-cu-rec { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; font-size: 0.72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft, rgba(243, 145, 46, 0.12)); border-radius: var(--radius); }
+.dx-cu-price { margin: 0; }
+.dx-cu-compare { margin: -6px 0 0; font-size: 0.86rem; font-weight: 500; color: var(--ok); }
+.dx-cu-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--text); }
+.dx-cu-points li { display: flex; align-items: center; gap: 8px; }
+.dx-cu-points svg { color: var(--ok); flex-shrink: 0; }
+.dx-cu-solo { max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.dx-cu-alt { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; font-size: 0.84rem; color: var(--muted); }
+.dx-cu-alt a { color: var(--accent); font-weight: 500; }
+.dx-cu-done { max-width: 460px; align-items: center; text-align: center; padding: 34px 22px; }
+.dx-cu-done > svg { color: var(--ok); }
+.dx-cu-done p { margin: 0; }
+@media (max-width: 760px) { .dx-cu-grid.has-rec { grid-template-columns: 1fr; } }
+.dx-cu-cta-alt { border: 1px solid var(--line-strong) !important; }
+
+/* Practice: Difficulty / Topic / Status behind one filter button */
+.dx-fp-filter { position: relative; }
+.dx-fp-filter-btn {
+  position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+}
+.dx-fp-filter-btn:hover, .dx-fp-filter-btn.active { color: var(--text); border-color: var(--line-strong); }
+.dx-fp-filter-btn b {
+  position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center;
+  font-size: 0.66rem; font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 8px;
+}
+.dx-fp-filter-pop {
+  position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: 240px; display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.25);
+}
+.dx-fp-filter-pop label { display: flex; flex-direction: column; gap: 4px; }
+.dx-fp-filter-pop label > span { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.dx-fp-filter-pop select { width: 100%; }
+.dx-fp-filter-reset { height: auto; align-self: flex-start; padding: 2px 0; }
+
+/* lock icon → Plus pop-up */
+.dx-cu-pop { position: relative; width: min(420px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px; padding: 14px; background: var(--bg, var(--card)); border-radius: calc(var(--radius) + 4px); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45); }
+.dx-cu-pop .dx-cu-plus { margin: 0; }
+.dx-cu-pop .dx-cu-plus h2 { margin: 0; padding-right: 28px; font-size: 1.15rem; font-weight: 600; color: var(--text); }
+.dx-cu-pop .dx-cu-plus small { font-size: 0.72rem; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.dx-cu-pop-x { position: absolute; z-index: 1; top: 24px; right: 24px; }
+.dx-cu-pop .dx-cu-alt { padding: 0 6px 4px; }
+.dx-fp-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+/* price box sits right under the heading so it's visible without scrolling; the chip list scrolls inside the panel */
+.dx-fp-co-buy { padding: 12px; border: 1px solid var(--accent); border-top: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft, rgba(243, 145, 46, 0.06)); }
+.dx-fp-co-list { max-height: calc(100vh - 420px); min-height: 120px; }
+/* basket pop-up (from "Unlock …" in Top Companies) */
+.dx-cu-pop:has(.dx-cu-grid.has-rec) { width: min(820px, calc(100vw - 32px)); }
+.dx-cu-pop .dx-cu-grid { max-width: none; }
+.dx-cu-pop h2 { margin: 0; padding-right: 28px; font-size: 1.15rem; font-weight: 600; color: var(--text); }
+.dx-cu-pop .dx-cu-total strong, .dx-cu-pop .dx-cu-price { font-size: 1.5rem; font-weight: 700; }
+.dx-cu-pop .dx-cu-done { max-width: none; }
+.dx-cu-pop:has(.dx-cu-grid.has-rec) .dx-cu-pop-x { right: 20px; }
+.dx-cu-pop .dx-cu-cart h2 { padding-right: 0; }
+.dx-cu-pop small { font-size: 0.72rem; font-weight: 500; color: var(--muted); margin-left: 2px; }
+/* price box: pinned to the bottom of the Top Companies panel */
+.dx-fp-co-buy { position: sticky; bottom: 0; z-index: 2; margin-top: auto; box-shadow: 0 -8px 16px -10px rgba(0, 0, 0, 0.12); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+
+/* Ask Buddy A.I. on the problem page: a third tab on the left that fills the pane */
+/* Ask Buddy A.I. on the problem page: docked under the problem, resizable */
+.dx-ws-ai-btn {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
+  font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--text); background: none;
+  border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+}
+.dx-ws-ai-btn:hover { border-color: var(--line-strong); }
+.dx-ws-ai-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft, rgba(243, 145, 46, 0.08)); }
+.dx-ws-left .dx-ws-scroll { min-height: 120px; }
+.dx-ws-ai { flex: 0 0 55%; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.dx-ws-ai[hidden] { display: none; }
+.dx-ai.dx-ai-ws { flex: 1 1 auto; animation: none; border: 0; border-radius: 0; }
+
+/* Buddy A.I. credits chip (header): icon, left/total, a thin bar of what's left */
+.dx-ai-credits {
+  position: relative; margin-left: auto; display: inline-flex; align-items: baseline; gap: 3px; padding: 4px 8px 6px;
+  font-size: 0.8rem; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font-variant-numeric: tabular-nums;
+}
+.dx-ai-credits svg { align-self: center; color: var(--accent); fill: var(--accent); }
+.dx-ai-credits b { font-weight: 700; animation: dx-ai-tick 0.35s ease; }
+.dx-ai-credits small { font-size: 0.7rem; color: var(--muted); }
+.dx-ai-credits > i { position: absolute; left: 8px; right: 8px; bottom: 2px; height: 2px; background: var(--track); border-radius: 2px; overflow: hidden; }
+.dx-ai-credits > i > i { display: block; height: 100%; background: var(--accent); transition: width 0.35s ease; }
+.dx-ai-credits.is-low svg { color: #D97706; fill: #D97706; }
+.dx-ai-credits.is-out { color: var(--muted); }
+.dx-ai-credits.is-out svg { color: var(--muted); fill: none; }
+@keyframes dx-ai-tick { from { opacity: 0; transform: translateY(-4px); } }
+.dx-ai-head .dx-ai-credits + .dx-ai-x { margin-left: 6px; }
+
+/* Problem page: give the docked Buddy chat a faint brand gradient so it reads as its own panel in both themes */
+.dx-ws-ai {
+  background:
+    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--card)) 0%, var(--card) 70%);
+  border-top: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+.dx-ws-ai .dx-ai.dx-ai-ws { background: transparent; }
+.dx-ws-ai .dx-ai-head { border-bottom-color: color-mix(in srgb, var(--accent) 14%, var(--line)); }

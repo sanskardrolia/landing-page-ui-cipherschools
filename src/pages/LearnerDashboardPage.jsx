@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Activity, ArrowUpRight, Award, BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleCheck, CirclePlay, ClipboardCheck,
-  Code2, Contrast, Crown, Eye, FileText, Flame, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
+  Code2, Contrast, Crown, FileText, Flame, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
   CreditCard, LifeBuoy, LogOut, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X, Zap
 } from 'lucide-react';
 import { clearEnrollment, getEnrollment, saveEnrollment } from '../utils/enrollment';
@@ -32,6 +32,7 @@ import WhatsNext from './DashboardWhatsNext';
 import DashboardAccount from './DashboardAccount';
 import DashboardContent from './DashboardContent';
 import DashboardPractice, { FreePracticeSolve } from './DashboardPractice';
+import DashboardCompanyUnlock from './DashboardCompanyUnlock';
 import DashboardCourse, { CourseSolve, CourseWatch } from './DashboardCourse';
 import { findPurchase } from '../data/oneTimePurchases';
 import { PLANNER_LIVE } from '../data/features';
@@ -96,6 +97,7 @@ const LearnerDashboardPage = () => {
   useEffect(() => { if (splash) clearSplash(); }, [splash]);
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const [practiceSidebar, setPracticeSidebar] = useState(false); // free Practice opens with the sidebar collapsed (wide table + Top Companies)
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(readTheme);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -126,8 +128,10 @@ const LearnerDashboardPage = () => {
   if (!enrollment) return <Navigate to="/premium" replace />;
 
   // The lecture player and coding workspace take the full width, so the sidebar collapses
-  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice)|practice|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
+  const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname);
+  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice)|practice(?!\/unlock)|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
 
+  const sidebarCollapsed = onPlayer || (onFreePractice ? !practiceSidebar : collapsed);
   const planId = enrollment.planId;
   // Paid dashboards show only the plan bought, so there is no upgrade path inside them.
   // openUpgrade(target?) and lockedTap(mod) are preview-only.
@@ -153,23 +157,14 @@ const LearnerDashboardPage = () => {
     // Log out: forget this device's enrollment (progress stays) and go home
     logout: () => { clearEnrollment(); clearSession(); navigate('/', { replace: true }); }
   };
-  const exitPreview = () => { endPreview(); clearSession(); navigate('/premium'); };
 
   return (
-    <div className={`dx ${collapsed || onPlayer ? 'dx-collapsed' : ''} ${theme === 'light' ? 'dx-light' : ''} ${preview ? 'dx-preview' : ''}`}>
-      <Sidebar ctx={ctx} onCollapse={() => setCollapsed((v) => !v)} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} onSearch={() => { setMobileOpen(false); setSearchOpen(true); }} />
+    <div className={`dx ${sidebarCollapsed ? 'dx-collapsed' : ''} ${theme === 'light' ? 'dx-light' : ''} ${preview ? 'dx-preview' : ''}`}>
+      <Sidebar ctx={ctx} onCollapse={() => (onFreePractice ? setPracticeSidebar((v) => !v) : setCollapsed((v) => !v))} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} onSearch={() => { setMobileOpen(false); setSearchOpen(true); }} />
       {mobileOpen && <div className="dx-scrim" onClick={() => setMobileOpen(false)} />}
 
       <div className="dx-main">
         <TopBar ctx={ctx} onMenu={() => setMobileOpen(true)} theme={theme} onToggleTheme={toggleTheme} onSearch={() => setSearchOpen(true)} />
-        {preview && (
-          <div className="dx-pv-bar" role="status">
-            <Eye size={16} />
-            <span><strong>Preview</strong> · about {Math.round(PREVIEW_SHARE * 100)}% of each module is open to try; tap anything locked to unlock it</span>
-            <button type="button" className="dx-btn dx-btn-primary dx-btn-sm" onClick={() => navigate('/premium#plans')}>See plans</button>
-            <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={exitPreview}>Exit preview</button>
-          </div>
-        )}
         <main className="dx-page">
           <Routes>
             <Route path="/dashboard" element={<Overview ctx={ctx} />} />
@@ -180,7 +175,8 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/course/:courseId" element={<DashboardCourse />} />
             <Route path="/dashboard/course/:courseId/watch/:lectureId" element={<CourseWatch ctx={ctx} />} />
             <Route path="/dashboard/course/:courseId/practice/:problemId" element={<CourseSolve ctx={ctx} />} />
-            <Route path="/dashboard/practice" element={<DashboardPractice />} />
+            <Route path="/dashboard/practice" element={<DashboardPractice ctx={ctx} />} />
+            <Route path="/dashboard/practice/unlock" element={<DashboardCompanyUnlock ctx={ctx} />} />
             <Route path="/dashboard/practice/:problemId" element={<FreePracticeSolve ctx={ctx} />} />
             <Route path="/dashboard/planner" element={PLANNER_LIVE ? <DashboardPlanner ctx={ctx} /> : <Navigate to="/dashboard" replace />} />
             <Route path="/dashboard/activity" element={<DashboardActivity ctx={ctx} />} />
@@ -438,6 +434,7 @@ const pageTitle = (pathname, ctx) => {
   const m = pathname.match(/^\/dashboard\/m\/([^/]+)/);
   const oc = pathname.match(/^\/dashboard\/course\/([^/]+)/);
   if (oc) return { title: 'Content', sub: findPurchase(oc[1])?.title, subTo: `/dashboard/course/${oc[1]}` };
+  if (pathname.startsWith('/dashboard/practice/unlock')) return { title: 'Practice', sub: 'Unlock companies', subTo: '/dashboard/practice' };
   if (pathname.startsWith('/dashboard/practice/')) return { title: 'Practice', sub: 'Free DSA', subTo: '/dashboard/practice' };
   if (m) return { title: 'Content', sub: ctx.modules.find((x) => x.id === m[1])?.title, subTo: `/dashboard/m/${m[1]}` };
   return { title: PAGE_TITLES[pathname.replace(/\/$/, '')] || 'Overview' };

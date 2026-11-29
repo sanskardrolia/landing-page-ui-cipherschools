@@ -22,7 +22,7 @@ const Q = (slug, title, level, topics, companies, statement, schema, examples) =
 });
 const ex = (input, output, explanation) => ({ input, output, ...(explanation ? { explanation } : {}) });
 
-export const FREE_PROBLEMS = [
+const HAND_PICKED = [
   P('two-sum', 'Two Sum', 'Easy', ['Arrays', 'Hashing'], ['Amazon', 'Google'], 'twoSum', [['nums', 'int[]'], ['target', 'int']], 'int[]',
     'Return the indices of the two numbers in nums that add up to target. Exactly one valid pair exists and you may not use the same element twice.',
     [ex('nums = [2, 7, 11, 15], target = 9', '[0, 1]', 'nums[0] + nums[1] = 9')], ['2 ≤ nums.length ≤ 10⁴']),
@@ -130,6 +130,119 @@ export const FREE_PROBLEMS = [
     'Return employees who earn one of the top three distinct salaries in their department.', 'Employee(id, name, salary, department_id) · Department(id, name)', [ex('IT: 90k, 85k, 85k, 70k, 69k', 'The 90k, 85k, 85k and 70k earners')])
 ];
 
+/* ── DUMMY bank filler ─────────────────────────────────────────
+   ~430 generated placeholder problems so the page can be shown at
+   full size (≈450 in all). Titles, statements, levels and company
+   tags are made up from templates; replace with the real bank. */
+const GLOBAL_CO = ['Amazon', 'Google', 'Microsoft', 'Meta', 'Apple', 'Uber', 'Adobe', 'Oracle', 'Salesforce', 'LinkedIn', 'Atlassian', 'Intuit', 'Goldman Sachs', 'PayPal', 'Walmart', 'Cisco', 'Nvidia', 'Samsung', 'D. E. Shaw', 'Airbnb', 'Accenture', 'Cognizant', 'Capgemini'];
+const INDIAN_CO = ['Flipkart', 'Razorpay', 'Paytm', 'Zoho', 'TCS', 'Infosys', 'Swiggy', 'PhonePe', 'Zomato', 'Zerodha', 'CRED', 'Wipro', 'HCL', 'Myntra', 'Ola', 'Meesho', 'Freshworks', 'Groww', 'Dream11', 'Juspay'];
+const ALL_CO = [...GLOBAL_CO, ...INDIAN_CO];
+const LEVEL_CYCLE = ['Easy', 'Medium', 'Easy', 'Medium', 'Hard', 'Medium', 'Easy', 'Medium', 'Hard', 'Medium'];
+
+// tiny deterministic "random" so the bank is the same on every load
+const pick = (arr, seed) => arr[Math.abs(Math.imul(seed + 1, 2654435761)) % arr.length];
+const camel = (t) => t.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).map((w, i) => (i ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase())).join('');
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const companiesFor = (n) => {
+  const a = pick(ALL_CO, n * 7);
+  const b = pick(ALL_CO, n * 13 + 5);
+  return n % 3 === 0 || a === b ? [a] : [a, b];
+};
+
+// DSA: topic → [nouns, params, returns]
+const DSA_TOPICS = [
+  ['Arrays', ['Subarray', 'Pair Sum', 'Rotation', 'Peak Element', 'Leaders', 'Missing Number', 'Duplicate', 'Equilibrium Index'], [['nums', 'int[]']], 'int'],
+  ['Strings', ['Palindrome', 'Anagram Pairs', 'Substring', 'Word Break', 'Common Prefix', 'Vowel Window', 'Repeated Pattern'], [['s', 'string']], 'int'],
+  ['Hashing', ['Frequency', 'Distinct Elements', 'Zero Sum Subarray', 'Isomorphic Strings', 'Pair Difference'], [['nums', 'int[]']], 'int'],
+  ['Two Pointers', ['Triplet Sum', 'Container', 'Sorted Squares', 'Partition', 'Closest Pair'], [['nums', 'int[]']], 'int'],
+  ['Sliding Window', ['Window Maximum', 'Distinct Window', 'Fruit Baskets', 'Window Average', 'Ones After Flips'], [['nums', 'int[]'], ['k', 'int']], 'int'],
+  ['Binary Search', ['Rotated Search', 'Square Root', 'Ship Capacity', 'Book Allocation', 'First Occurrence'], [['nums', 'int[]'], ['target', 'int']], 'int'],
+  ['Linked List', ['Cycle', 'Middle Node', 'Intersection', 'Palindrome List', 'Reorder List', 'Odd Even List'], [['head', 'ListNode']], 'ListNode'],
+  ['Stack', ['Next Greater Element', 'Histogram Area', 'Stock Span', 'Min Stack', 'Decode String'], [['nums', 'int[]']], 'int[]'],
+  ['Trees', ['Diameter', 'Level Order', 'Zigzag Traversal', 'Path Sum', 'Symmetric Tree', 'Boundary Traversal'], [['root', 'TreeNode']], 'int'],
+  ['Heaps', ['Top K Frequent', 'Median Stream', 'K Closest Points', 'Task Scheduler', 'Merge Ropes'], [['nums', 'int[]'], ['k', 'int']], 'int[]'],
+  ['Graphs', ['Connected Components', 'Shortest Path', 'Bipartite Check', 'Rotting Oranges', 'Word Ladder', 'Network Delay'], [['n', 'int'], ['edges', 'int[][]']], 'int'],
+  ['Dynamic Programming', ['Climbing Stairs', 'House Robber', 'Partition Subset', 'Longest Increasing Subsequence', 'Unique Paths', 'Knapsack', 'Palindromic Cuts'], [['nums', 'int[]']], 'int'],
+  ['Greedy', ['Jump Game', 'Meeting Rooms', 'Gas Station', 'Activity Selection', 'Minimum Platforms'], [['nums', 'int[]']], 'int'],
+  ['Backtracking', ['Permutations', 'Combination Sum', 'Sudoku Cells', 'Word Search', 'Letter Combinations'], [['nums', 'int[]']], 'int[][]'],
+  ['Bit Manipulation', ['Single Number', 'Set Bits', 'Power of Two', 'XOR Queries', 'Bit Flips'], [['n', 'int']], 'int']
+];
+const DSA_VERBS = ['Count', 'Find the', 'Maximum', 'Minimum', 'Longest', 'Kth', 'Check'];
+const DSA_SUFFIX = ['', ' II', ' III'];
+
+const PROG_TOPICS = [
+  ['Loops', ['Pattern Pyramid', 'Multiplication Table', 'Digit Sum', 'Number Reverse', 'Star Diamond'], [['n', 'int']], 'string'],
+  ['Math', ['Prime Check', 'GCD and LCM', 'Perfect Number', 'Strong Number', 'Leap Year', 'Base Conversion'], [['n', 'int']], 'bool'],
+  ['Strings', ['Title Case', 'Character Count', 'Word Reverse', 'Remove Spaces', 'Caesar Cipher', 'Toggle Case'], [['s', 'string']], 'string'],
+  ['Arrays', ['Array Rotation', 'Even Odd Split', 'Running Sum', 'Matrix Transpose', 'Array Average'], [['nums', 'int[]']], 'int[]'],
+  ['Recursion', ['Power Function', 'Tower of Hanoi', 'Sum of Digits', 'String Permutations'], [['n', 'int']], 'int'],
+  ['OOP', ['Bank Account Class', 'Shape Areas', 'Student Grades', 'Inventory Tracker', 'Parking Lot'], [['ops', 'string[]']], 'string[]']
+];
+const PROG_VERBS = ['Print the', 'Build a', 'Implement', 'Write a', 'Compute'];
+
+const SQL_TOPICS = [
+  ['Joins', ['Customers and Orders', 'Employees and Departments', 'Products Never Sold', 'Students and Courses']],
+  ['GROUP BY', ['Orders per City', 'Revenue per Month', 'Average Salary by Role', 'Active Users per Day']],
+  ['Window Functions', ['Rank by Score', 'Running Revenue', 'Previous Order Gap', 'Top Seller per Region']],
+  ['Subqueries', ['Above Average Salary', 'Latest Order', 'Repeat Customers', 'Second Best Product']],
+  ['Date Functions', ['Monthly Signups', 'Weekend Orders', 'Retention After 7 Days', 'Login Streaks']],
+  ['Aggregation', ['Total Sales', 'Distinct Visitors', 'Max Order Value', 'Cancelled Order Rate']]
+];
+const SQL_VERBS = ['Find', 'Report', 'List', 'Calculate', 'Show'];
+
+const generated = [];
+const seen = new Set(HAND_PICKED.map((p) => p.title));
+const add = (p) => { if (!seen.has(p.title)) { seen.add(p.title); generated.push(p); } };
+
+// DSA: 15 topics × ~5.6 nouns × verbs/suffixes → ~300
+let n = 0;
+DSA_TOPICS.forEach(([topic, nouns, params, returns], ti) => {
+  nouns.forEach((noun, ni) => {
+    for (let v = 0; v < 3; v++) {
+      n += 1;
+      const verb = pick(DSA_VERBS, ti * 31 + ni * 7 + v);
+      const title = `${verb} ${noun}${DSA_SUFFIX[v]}`;
+      const level = LEVEL_CYCLE[(ti + ni * 3 + v) % LEVEL_CYCLE.length];
+      const other = DSA_TOPICS[(ti + ni + 1) % DSA_TOPICS.length][0];
+      add(P(`g-${slug(title)}`, title, level, v === 1 ? [topic, other] : [topic], companiesFor(n), camel(title), params, returns,
+        `${verb === 'Check' ? 'Decide whether' : 'Work out'} the ${noun.toLowerCase()} for the given input and return the result. Aim for a solution better than brute force.`,
+        [ex(params.map(([k, t]) => `${k} = ${t.endsWith('[]') ? '[3, 1, 4, 1, 5]' : t === 'int' ? '3' : '…'}`).join(', '), returns === 'bool' ? 'true' : '2')]));
+    }
+  });
+});
+
+// Programming: ~90
+PROG_TOPICS.forEach(([topic, nouns, params, returns], ti) => {
+  nouns.forEach((noun, ni) => {
+    for (let v = 0; v < 3; v++) {
+      n += 1;
+      const verb = pick(PROG_VERBS, ti * 17 + ni * 5 + v);
+      const title = `${verb} ${noun}${DSA_SUFFIX[v]}`;
+      add(G(`g-${slug(title)}`, title, LEVEL_CYCLE[(ti * 2 + ni + v * 3) % LEVEL_CYCLE.length] === 'Hard' && v < 2 ? 'Medium' : LEVEL_CYCLE[(ti * 2 + ni + v * 3) % LEVEL_CYCLE.length],
+        [topic], companiesFor(n), camel(title), params, returns,
+        `${verb} ${noun.toLowerCase()} for the given input using only core language features.`,
+        [ex(params.map(([k]) => `${k} = 5`).join(', '), '…')]));
+    }
+  });
+});
+
+// SQL: ~70
+SQL_TOPICS.forEach(([topic, nouns], ti) => {
+  nouns.forEach((noun, ni) => {
+    for (let v = 0; v < 3; v++) {
+      n += 1;
+      const verb = pick(SQL_VERBS, ti * 11 + ni * 3 + v);
+      const title = `${verb} ${noun}${DSA_SUFFIX[v]}`;
+      add(Q(`g-${slug(title)}`, title, LEVEL_CYCLE[(ti + ni * 2 + v) % LEVEL_CYCLE.length], [topic], companiesFor(n),
+        `${verb} the ${noun.toLowerCase()} from the tables below.`,
+        'Users(id INT, name VARCHAR, city VARCHAR, joined DATE) · Orders(id INT, user_id INT, amount INT, created DATE)',
+        [ex('Sample rows in Users and Orders', 'One row per result')]));
+    }
+  });
+});
+
+export const FREE_PROBLEMS = [...HAND_PICKED, ...generated];
+
 export const FREE_TRACKS = [
   { id: 'DSA', label: 'DSA', lede: 'DSA questions asked in real interviews.' },
   { id: 'Programming', label: 'Programming', lede: 'Programming basics to build logic and fluency in any language.' },
@@ -137,6 +250,14 @@ export const FREE_TRACKS = [
 ];
 
 export const FREE_LEVELS = ['Easy', 'Medium', 'Hard'];
+
+/* Top Companies panel on Practice: which companies count as Indian (the rest are Global) */
+export const INDIAN_COMPANIES = new Set(INDIAN_CO);
+
+/* Company tags: only the first N problems of each list show them on free Practice.
+   The rest show a lock that asks to upgrade; inside Content (DSA Basics / Advanced) they are all shown. */
+export const FREE_COMPANY_OPEN = 2;
+export const companiesOpen = (p) => FREE_PROBLEMS.filter((x) => x.track === p.track).indexOf(p) < FREE_COMPANY_OPEN;
 export const FREE_TOPICS = [...new Set(FREE_PROBLEMS.flatMap((p) => p.topics))].sort();
 export const topicsFor = (track) => [...new Set(FREE_PROBLEMS.filter((p) => p.track === track).flatMap((p) => p.topics))].sort();
 export const findFreeProblem = (id) => FREE_PROBLEMS.find((p) => p.id === id) || null;

@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CircleCheck, Search, X } from 'lucide-react';
-import { FREE_LEVELS, FREE_PROBLEMS, FREE_TRACKS, findFreeProblem, markFreeSolved, readFreeSolved, topicsFor } from '../data/freePractice';
+import { ArrowRight, Check, CircleCheck, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { FREE_LEVELS, INDIAN_COMPANIES, FREE_PROBLEMS, FREE_TRACKS, companiesOpen, findFreeProblem, markFreeSolved, readFreeSolved, topicsFor } from '../data/freePractice';
 import { LevelBadge } from './DashboardModuleView';
+import { CheckoutPopup, CompanyTags, PlusPopup } from './PracticeCompanyLock';
+import { COMPANY_PRICE, allCompaniesOpen, readCompanyUnlocks, rupees } from '../data/companyUnlock';
 import DashboardWorkspace from './DashboardWorkspace';
 
 /* ══════════════════════════════════════════════════════════════
@@ -12,12 +14,111 @@ import DashboardWorkspace from './DashboardWorkspace';
    coding workspace at /dashboard/practice/:problemId.
    ══════════════════════════════════════════════════════════════ */
 
-const DashboardPractice = () => {
+/* One filter button: Difficulty, Topic and Status live in its pop-over */
+const FilterMenu = ({ active, onReset, children }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return (
+    <div className="dx-fp-filter" ref={ref}>
+      <button type="button" className={`dx-fp-filter-btn ${open || active ? 'active' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Filters${active ? `, ${active} on` : ''}`} title="Filters">
+        <SlidersHorizontal size={16} />
+        {active > 0 && <b>{active}</b>}
+      </button>
+      {open && (
+        <div className="dx-fp-filter-pop" role="dialog" aria-label="Filters">
+          {children}
+          {active > 0 && <button type="button" className="dx-fp-clear dx-fp-filter-reset" onClick={onReset}>Reset filters</button>}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* Right column: companies in this list and how many of its problems each asks.
+   Tap companies to filter (several at once). On Core / free preview, the picked companies that
+   are still locked add up at ₹1,000 a year each; from 2 on, Plus is suggested instead. */
+const TopCompanies = ({ ctx, bank, picked, onToggle, onClear, unlocked, allOpen, onUnlocked }) => {
+  const [plus, setPlus] = useState(false);
+  const [cart, setCart] = useState(false);
+  const [find, setFind] = useState('');
+  const [region, setRegion] = useState('Global');
+  const all = useMemo(() => {
+    const n = {};
+    bank.forEach((p) => p.companies.forEach((c) => { n[c] = (n[c] || 0) + 1; }));
+    return Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [bank]);
+  const q = find.trim().toLowerCase();
+  const list = all.filter(([c]) => (region === 'Indian') === INDIAN_COMPANIES.has(c) && (!q || c.toLowerCase().includes(q)));
+  const toBuy = allOpen ? [] : picked.filter((c) => !unlocked[c]);
+  const total = toBuy.length * COMPANY_PRICE;
+  return (
+    <aside className="dx-card dx-fp-co" aria-label="Top companies">
+      <div className="dx-fp-co-head">
+        <h2>Top Companies</h2>
+        <span className="dx-muted dx-small">{all.length} total</span>
+      </div>
+      <label className="dx-fp-search dx-fp-co-search">
+        <Search size={14} />
+        <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search companies" aria-label="Search companies" />
+      </label>
+      <div className="dx-fp-track dx-fp-co-region" role="group" aria-label="Region">
+        {['Global', 'Indian'].map((r) => (
+          <button key={r} type="button" className={region === r ? 'active' : ''} aria-pressed={region === r} onClick={() => setRegion(r)}>{r}</button>
+        ))}
+      </div>
+      <div className="dx-fp-co-list">
+        {list.map(([c, n]) => {
+          const on = picked.includes(c);
+          return (
+            <button key={c} type="button" className={`dx-fp-co-chip ${on ? 'active' : ''}`} aria-pressed={on} onClick={() => onToggle(c)}>
+              {(allOpen || unlocked[c]) && <Check size={13} className="dx-fp-co-owned" aria-label="Unlocked" />}
+              {c} <b>{n}</b>
+            </button>
+          );
+        })}
+        {list.length === 0 && <p className="dx-muted dx-small">No companies match.</p>}
+      </div>
+
+      {toBuy.length > 0 && (
+        <div className="dx-fp-co-buy">
+          <div className="dx-fp-co-sum">
+            <span>{toBuy.join(' + ')}</span>
+            <strong>{rupees(total)}<small>/year</small></strong>
+          </div>
+          <button type="button" className="dx-btn dx-btn-primary dx-fp-co-cta" onClick={() => setCart(true)}>
+            Unlock {toBuy.length === 1 ? toBuy[0] : `${toBuy.length} companies`}
+          </button>
+          {toBuy.length > 1 && (
+            <button type="button" className="dx-fp-co-plus" onClick={() => setPlus(true)}>
+              <Sparkles size={13} /> Every company with Plus <ArrowRight size={13} />
+            </button>
+          )}
+          <button type="button" className="dx-fp-clear dx-fp-co-reset" onClick={onClear}>Clear selection</button>
+        </div>
+      )}
+      {cart && <CheckoutPopup ctx={ctx} companies={toBuy} onPaid={onUnlocked} onClose={() => setCart(false)} />}
+      {plus && <PlusPopup ctx={ctx} compare={`these ${toBuy.length}`} onClose={() => setPlus(false)} />}
+    </aside>
+  );
+};
+
+const DashboardPractice = ({ ctx }) => {
   const [solved] = useState(readFreeSolved);
+  const [unlocked, setUnlocked] = useState(readCompanyUnlocks); // companies bought one by one (demo)
+  const allOpen = allCompaniesOpen(ctx);
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState('All');
   const [topic, setTopic] = useState('All');
   const [status, setStatus] = useState('All');
+  const [picked, setPicked] = useState([]); // companies picked in Top Companies
   // DSA · Programming · SQL, kept in the URL so "back" from a problem returns to the same list
   const [params, setParams] = useSearchParams();
   const track = FREE_TRACKS.find((t) => t.id === params.get('track')) || FREE_TRACKS[0];
@@ -26,6 +127,7 @@ const DashboardPractice = () => {
   const pickTrack = (id) => {
     setParams(id === FREE_TRACKS[0].id ? {} : { track: id }, { replace: true });
     setTopic('All');
+    setPicked([]);
   };
 
   const rows = useMemo(() => {
@@ -34,17 +136,24 @@ const DashboardPractice = () => {
       (level === 'All' || p.level === level)
       && (topic === 'All' || p.topics.includes(topic))
       && (status === 'All' || (status === 'Solved') === !!solved[p.id])
+      && (!picked.length || p.companies.some((c) => picked.includes(c)))
       && (!q || p.title.toLowerCase().includes(q) || p.companies.some((c) => c.toLowerCase().includes(q)) || p.topics.some((t) => t.toLowerCase().includes(q)))
     ));
-  }, [bank, query, level, topic, status, solved]);
+  }, [bank, query, level, topic, status, picked, solved]);
 
   const count = (lv) => {
     const all = bank.filter((p) => p.level === lv);
     return { done: all.filter((p) => solved[p.id]).length, total: all.length };
   };
   const solvedTotal = bank.filter((p) => solved[p.id]).length;
-  const filtered = query || level !== 'All' || topic !== 'All' || status !== 'All';
-  const clear = () => { setQuery(''); setLevel('All'); setTopic('All'); setStatus('All'); };
+  const filtered = query || level !== 'All' || topic !== 'All' || status !== 'All' || picked.length > 0;
+  const clear = () => { setQuery(''); setLevel('All'); setTopic('All'); setStatus('All'); setPicked([]); };
+  // long lists load 50 rows at a time; changing any filter starts again from 50
+  const PAGE = 50;
+  const sig = [track.id, query, level, topic, status, picked.join()].join('|');
+  const [more, setMore] = useState({ sig: '', n: PAGE });
+  const limit = more.sig === sig ? more.n : PAGE;
+  const togglePick = (c) => setPicked((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]));
 
   return (
     <div className="dx-fp">
@@ -56,6 +165,8 @@ const DashboardPractice = () => {
         </p>
       </header>
 
+      <div className="dx-fp-layout">
+      <div className="dx-fp-main">
       <div className="dx-fp-stats">
         <div className="dx-fp-stat">
           <span className="dx-fp-stat-label">Solved</span>
@@ -84,19 +195,33 @@ const DashboardPractice = () => {
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search problems, topics or companies" aria-label="Search problems" />
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button>}
         </label>
-        <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Difficulty">
-          <option value="All">All difficulties</option>
-          {FREE_LEVELS.map((l) => <option key={l}>{l}</option>)}
-        </select>
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Topic">
-          <option value="All">All topics</option>
-          {topics.map((t) => <option key={t}>{t}</option>)}
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
-          <option value="All">All status</option>
-          <option>Solved</option>
-          <option>Unsolved</option>
-        </select>
+        <FilterMenu
+          active={[level, topic, status].filter((v) => v !== 'All').length}
+          onReset={() => { setLevel('All'); setTopic('All'); setStatus('All'); }}
+        >
+          <label>
+            <span>Difficulty</span>
+            <select value={level} onChange={(e) => setLevel(e.target.value)}>
+              <option value="All">All difficulties</option>
+              {FREE_LEVELS.map((l) => <option key={l}>{l}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Topic</span>
+            <select value={topic} onChange={(e) => setTopic(e.target.value)}>
+              <option value="All">All topics</option>
+              {topics.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Status</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="All">All status</option>
+              <option>Solved</option>
+              <option>Unsolved</option>
+            </select>
+          </label>
+        </FilterMenu>
         {filtered && <button type="button" className="dx-fp-clear" onClick={clear}>Clear</button>}
       </div>
 
@@ -112,7 +237,7 @@ const DashboardPractice = () => {
             </tr>
           </thead>
           <tbody>
-            {rows.map((p, i) => {
+            {rows.slice(0, limit).map((p, i) => {
               const done = !!solved[p.id];
               return (
                 <tr key={p.id} className={done ? 'done' : ''}>
@@ -123,7 +248,9 @@ const DashboardPractice = () => {
                     </Link>
                   </td>
                   <td className="dx-col-level"><LevelBadge level={p.level} /></td>
-                  <td className="dx-fp-col-co"><div className="dx-tags">{p.companies.map((c) => <span key={c} className="dx-tag">{c}</span>)}</div></td>
+                  <td className="dx-fp-col-co">
+                    <CompanyTags ctx={ctx} companies={p.companies} open={allOpen || companiesOpen(p)} unlocked={unlocked} />
+                  </td>
                   <td className="dx-fp-col-topics"><span className="dx-fp-topics">{p.topics.join(' · ')}</span></td>
                   <td className="dx-fp-col-cta">
                     <Link to={`/dashboard/practice/${p.id}`} className={`dx-fp-solve ${done ? 'is-done' : ''}`} data-row={i}>
@@ -135,12 +262,21 @@ const DashboardPractice = () => {
             })}
           </tbody>
         </table>
+        {rows.length > limit && (
+          <div className="dx-fp-more">
+            <span className="dx-muted dx-small">Showing {limit} of {rows.length}</span>
+            <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => setMore({ sig, n: limit + PAGE })}>Show {Math.min(PAGE, rows.length - limit)} more</button>
+          </div>
+        )}
         {rows.length === 0 && (
           <div className="dx-fp-empty">
             <p>No problems match these filters.</p>
             <button type="button" className="dx-fp-clear" onClick={clear}>Clear filters</button>
           </div>
         )}
+      </div>
+      </div>
+      <TopCompanies ctx={ctx} bank={bank} picked={picked} onToggle={togglePick} onClear={() => setPicked([])} unlocked={unlocked} allOpen={allOpen} onUnlocked={() => setUnlocked(readCompanyUnlocks())} />
       </div>
     </div>
   );
@@ -154,7 +290,7 @@ export const FreePracticeSolve = ({ ctx }) => {
   if (!item) return <Navigate to="/dashboard/practice" replace />;
   const onSolved = (id) => { markFreeSolved(id); setSolved(true); };
   const back = item.track && item.track !== FREE_TRACKS[0].id ? `/dashboard/practice?track=${item.track}` : '/dashboard/practice';
-  return <DashboardWorkspace key={item.id} ctx={ctx} free={{ item, solved, onSolved, backTo: back, crumbs: [{ label: 'Practice', to: back }] }} />;
+  return <DashboardWorkspace key={item.id} ctx={ctx} free={{ item, solved, onSolved, backTo: back, companiesOpen: allCompaniesOpen(ctx) || companiesOpen(item), crumbs: [{ label: 'Practice', to: back }] }} />;
 };
 
 export default DashboardPractice;

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, BookOpenText, Check, CircleCheck, CircleX, Code2, Copy, HelpCircle, Play, Sparkles, X } from 'lucide-react';
+import { ArrowUp, BookOpenText, Zap, Check, CircleCheck, CircleX, Code2, Copy, HelpCircle, Play, Sparkles, X } from 'lucide-react';
 import AiOrb from '../components/AiOrb';
-import { FOLLOW_UPS, STARTERS, detectIntent, lectureTopic } from '../data/lectureAssistant';
+import { useAiCredits } from '../utils/aiCredits';
+import { FOLLOW_UPS, PROBLEM_STARTERS, STARTERS, detectIntent, lectureTopic } from '../data/lectureAssistant';
 
 /* ══════════════════════════════════════════════════════════════
    Lecture A.I. — chat inside the lecture player's right panel.
@@ -11,11 +12,11 @@ import { FOLLOW_UPS, STARTERS, detectIntent, lectureTopic } from '../data/lectur
    ══════════════════════════════════════════════════════════════ */
 
 /* While it works, the orb spins and a line steps through what it is doing */
-const STAGES = {
-  quiz: ['Thinking', 'Reading this lecture', 'Picking the key ideas', 'Writing your questions'],
-  code: ['Thinking', 'Reading this lecture', 'Writing the code', 'Checking it runs'],
-  article: ['Thinking', 'Reading this lecture', 'Finding the simple version', 'Putting it in plain English']
-};
+const STAGES = (what) => ({
+  quiz: ['Thinking', `Reading this ${what}`, 'Picking the key ideas', 'Writing your questions'],
+  code: ['Thinking', `Reading this ${what}`, 'Writing the code', 'Checking it runs'],
+  article: ['Thinking', `Reading this ${what}`, 'Finding the simple version', 'Putting it in plain English']
+});
 const STAGE_MS = 550;
 const THINK_MS = STAGE_MS * 4;
 const STARTER_ICON = { quiz: HelpCircle, code: Code2, article: BookOpenText };
@@ -113,8 +114,11 @@ const CodeBlock = ({ data }) => {
 const INTRO = { article: 'Here is the simple version:', quiz: 'Three quick questions. Tap an answer to check it.', code: 'Here is a snippet you can run right here:' };
 
 /* ── Chat ── */
-const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
+/* `kind`: 'lecture' (player) or 'problem' (coding workspace); `lecture` is anything with a title */
+const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = 'lecture', className = '' }) => {
   const topic = lectureTopic(lecture.title, unitTitle);
+  const stages = STAGES(about);
+  const starters = about === 'problem' ? PROBLEM_STARTERS : STARTERS;
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(null); // the kind being prepared, or null
@@ -123,6 +127,8 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
   const timer = useRef(null);
   const stepper = useRef(null);
   const round = useRef(0);
+  const credits = useAiCredits(); // 1 credit per question, daily allowance
+  const out = credits.left === 0;
 
   useEffect(() => () => { clearTimeout(timer.current); clearInterval(stepper.current); }, []);
   useEffect(() => {
@@ -131,7 +137,8 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
   }, [msgs, busy]);
 
   const ask = (label, kind = detectIntent(label)) => {
-    if (busy || !label.trim()) return;
+    if (busy || out || !label.trim()) return;
+    credits.spend();
     setMsgs((m) => [...m, { id: `u${Date.now()}`, role: 'user', text: label.trim() }]);
     setText('');
     setBusy(kind);
@@ -151,13 +158,18 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
   const last = msgs[msgs.length - 1];
 
   return (
-    <section className={`dx-ai ${height ? 'is-sized' : ''}`} style={height ? { flexBasis: `${height}px` } : undefined} aria-label="Ask Buddy A.I. about this lecture">
+    <section className={`dx-ai ${height ? 'is-sized' : ''} ${className}`} style={height ? { flexBasis: `${height}px` } : undefined} aria-label={`Ask Buddy A.I. about this ${about}`}>
       <header className="dx-ai-head">
         <AiOrb size={30} thinking={!!busy} />
         <div>
           <strong>Ask Buddy A.I.</strong>
           <small>About “{lecture.title}”</small>
         </div>
+        <span className={`dx-ai-credits ${out ? 'is-out' : credits.left <= 5 ? 'is-low' : ''}`} title={`${credits.used} used · ${credits.left} left today`} aria-label={`${credits.left} of ${credits.total} credits left today`}>
+          <Zap size={13} />
+          <b key={credits.left}>{credits.left}</b><small>/{credits.total}</small>
+          <i aria-hidden="true"><i style={{ width: `${(credits.left / credits.total) * 100}%` }} /></i>
+        </span>
         <button type="button" className="dx-ai-x" onClick={onClose} aria-label="Close Buddy A.I. chat"><X size={16} /></button>
       </header>
 
@@ -165,7 +177,9 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
         {msgs.length === 0 && (
           <div className="dx-ai-bot dx-ai-hello">
             <AiOrb size={22} className="dx-ai-avatar" />
-            <p>Hi! I&apos;m Buddy. I can quiz you, write code or explain this lecture simply. Pick a suggestion below or ask anything.</p>
+            <p>{about === 'problem'
+              ? <>Hi! I&apos;m Buddy. Stuck? I can explain the approach, quiz you on the pattern or show a similar example, without giving away the answer.</>
+              : <>Hi! I&apos;m Buddy. I can quiz you, write code or explain this lecture simply. Pick a suggestion below or ask anything.</>}</p>
           </div>
         )}
 
@@ -187,9 +201,9 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
           <div className="dx-ai-thinking" role="status" aria-live="polite">
             <AiOrb size={22} thinking className="dx-ai-avatar" />
             <div className="dx-ai-think-body">
-              <span key={stage} className="dx-ai-think-line">{STAGES[busy][stage]}<span className="dx-ai-dots"><i /><i /><i /></span></span>
+              <span key={stage} className="dx-ai-think-line">{stages[busy][stage]}<span className="dx-ai-dots"><i /><i /><i /></span></span>
               <span className="dx-ai-think-steps" aria-hidden="true">
-                {STAGES[busy].map((st, i) => <i key={st} className={i < stage ? 'is-done' : i === stage ? 'is-now' : ''} />)}
+                {stages[busy].map((st, i) => <i key={st} className={i < stage ? 'is-done' : i === stage ? 'is-now' : ''} />)}
               </span>
               <span className="dx-ai-skel" aria-hidden="true"><i /><i /><i /></span>
             </div>
@@ -199,10 +213,10 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
       </div>
 
       {/* Suggestions sit right above the input: the starters first, then follow-ups after each answer */}
-      {!busy && (msgs.length === 0 || last?.role === 'ai') && (
+      {!busy && !out && (msgs.length === 0 || last?.role === 'ai') && (
         <div className="dx-ai-suggest" role="group" aria-label="Suggestions">
           {msgs.length === 0
-            ? STARTERS.map((st) => {
+            ? starters.map((st) => {
               const Icon = STARTER_ICON[st.kind];
               return <button key={st.kind} type="button" onClick={() => ask(st.label, st.kind)}><Icon size={14} /> {st.label}</button>;
             })
@@ -214,7 +228,7 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null }) => {
       )}
 
       <form className="dx-ai-input" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask anything about this lecture" aria-label="Ask about this lecture" />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={out ? '0 credits · resets tomorrow' : `Ask anything about this ${about}`} disabled={out} aria-label={`Ask about this ${about}`} />
         <button type="submit" disabled={!text.trim() || !!busy} aria-label="Send"><ArrowUp size={16} /></button>
       </form>
     </section>

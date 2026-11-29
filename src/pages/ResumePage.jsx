@@ -12,6 +12,7 @@ import {
   PenLine,
   Wallet
 } from 'lucide-react';
+import ResumePlusBanner from '../components/ResumePlusBanner';
 import './ResumePage.css';
 
 // "Hustle vs ease" comparison: the usual resume pain, and how we remove it
@@ -127,6 +128,7 @@ const ResumePage = () => {
 
   return (
     <div className="rs-page">
+      <ResumePlusBanner context="landing" />
 
       {/* ── HERO ── */}
       <section className="rs-hero">

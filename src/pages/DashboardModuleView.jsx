@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, CalendarClock, CalendarDays, Camera, ChevronDown, Circle, CircleCheck, CirclePlay,
+  ArrowLeft, ArrowRight, Building2, CalendarClock, CalendarDays, Camera, ChevronDown, Circle, CircleCheck, CirclePlay,
   ClipboardCheck, ExternalLink, Info, ListChecks, Lock, Mic, Monitor,
   Timer, X
 } from 'lucide-react';
@@ -12,7 +12,7 @@ import {
 import ModuleIcon from '../components/ModuleIcon';
 import { WORKSPACE_KINDS, practiceForUnit, problemOfTheDay } from '../data/practiceBank';
 import { ADDITIONAL_META, stageTests } from '../data/testBank';
-import { NEW_PROBLEMS_ADDED, newInUnit } from '../data/newProblems';
+import { newInUnit } from '../data/newProblems';
 import { previewFree } from '../utils/previewAccess';
 
 /* One module = four steps: Watch → Practice → Test → Mock Interview.
@@ -425,46 +425,14 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
     else setActive(item);
   };
 
-  // Newly added problems of this section, pinned at the top
-  const freshAll = units.flatMap(({ unit: u, items }) => {
-    const f = newInUnit(subject, u, items);
-    return items.filter((i) => f.has(i.id)).map((item) => ({ item, unit: u }));
-  });
-  const addedOn = new Date(NEW_PROBLEMS_ADDED).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-
   return (
     <section className="dx-tab-panel">
-      {freshAll.length > 0 && (
-        <div className="dx-card dx-fresh">
-          <div className="dx-fresh-head">
-            <span className="dx-new-tag">Newly added</span>
-            <strong>{freshAll.length} new problem{freshAll.length === 1 ? '' : 's'} in {subject.title}</strong>
-            <span className="dx-muted dx-small">Added {addedOn}</span>
-          </div>
-          <ul className="dx-fresh-list">
-            {freshAll.map(({ item, unit: u }) => {
-              const done = !!progress.practice[item.id];
-              const free = ctx.preview && ctx.free?.has(item.id);
-              return (
-                <li key={item.id} data-free={free || undefined}>
-                  <button type="button" className={`dx-fresh-row ${done ? 'done' : ''}`} onClick={() => openItem(item)}>
-                    {ctx.preview && !free
-                      ? <Lock size={15} className="dx-pv-lock" aria-label="Locked" />
-                      : done ? <CircleCheck size={16} className="dx-done-icon" aria-label="Solved" /> : <Circle size={16} className="dx-muted" aria-label="Not solved" />}
-                    <span className="dx-fresh-title">{item.title}</span>
-                    <span className="dx-fresh-unit">{u.title}</span>
-                    {item.level && <LevelBadge level={item.level} />}
-                    <span className="dx-fresh-go">{done ? 'Solved' : 'Solve'} <ArrowRight size={13} /></span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-
       {/* No Problem of the Day on a locked subject of a paid plan: it would only say "Unlock to solve" */}
       {!ctx.lockedView && <ProblemOfTheDay mod={mod} isExt={isExt} progress={progress} preview={ctx.preview} free={ctx.free} />}
+
+      {!ctx.preview && !ctx.lockedView && units.some(({ items }) => items.some((i) => i.companies)) && (
+        <p className="dx-co-open"><Building2 size={14} /> Company tags unlocked on every problem</p>
+      )}
 
       <div className="dx-units">
         {units.map(({ unit: u, items }, idx) => {
@@ -522,7 +490,9 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
                             <td className="dx-col-level"><LevelBadge level={item.level} /></td>
                             <td className="dx-col-tags">
                               <div className="dx-tags">
-                                {item.companies
+                                {item.companies && ctx.preview && !free
+                                  ? <span className="dx-co-lock is-static"><Lock size={12} /> Companies</span>
+                                  : item.companies
                                   ? item.companies.map((c) => <span key={c} className="dx-tag">{c}</span>)
                                   : KIND_LABEL[item.kind]
                                     ? <>

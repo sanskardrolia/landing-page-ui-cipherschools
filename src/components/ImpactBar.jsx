@@ -227,6 +227,14 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
   return (
     <section className={`impact-section modern-bento-light-theme ${diwali ? 'diwali-on' : ''}`} ref={sectionRef}>
       {diwali && <DiwaliHeroLayer />}
+      {/* Soft orange sky with drifting clouds behind the hero; fades into the page at the bottom */}
+      {part !== 'proof' && (
+        <div className="hero-sky" aria-hidden="true">
+          <span className="hero-sky-sun" />
+          <span className="hero-cloud c1" /><span className="hero-cloud c2" /><span className="hero-cloud c3" />
+          <span className="hero-cloud c4" /><span className="hero-cloud c5" />
+        </div>
+      )}
       {part !== 'proof' && (
       <div className="container hero-split-container" style={{ position: 'relative', zIndex: 2 }}>
         

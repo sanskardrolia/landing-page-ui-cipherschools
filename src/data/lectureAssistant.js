@@ -268,6 +268,13 @@ export const STARTERS = [
   { kind: 'article', label: 'Break down in simple English' }
 ];
 
+/* On a problem page: same three kinds, worded for solving (no full solution handed over) */
+export const PROBLEM_STARTERS = [
+  { kind: 'article', label: 'Explain the approach' },
+  { kind: 'quiz', label: 'Quiz me on this pattern' },
+  { kind: 'code', label: 'Show a similar example' }
+];
+
 /* After each answer, offer the other two as one-tap follow-ups */
 export const FOLLOW_UPS = {
   quiz: [{ kind: 'quiz', label: 'Another quiz' }, { kind: 'code', label: 'Show me the code' }],
