@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Copy, Download, Loader2, Sparkles, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Copy, Download, Loader2, ScanSearch, Sparkles, Wrench, X } from 'lucide-react';
 import { markWaitlistSeen } from './waitlistGate';
 import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
 import WaitlistDoodles from './WaitlistDoodles';
-import { REFERRAL_GOAL, downloadPass, isEmail, joinWaitlist, nameFrom, pad, referralsFor, shareText, shareUrl, waitingCount } from './waitlistUtils';
+import WaitlistGuess from './WaitlistGuess';
+import { REFERRAL_GOAL, downloadPass, isEmail, joinWaitlist, nameFrom, pad, referralsFor, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -91,7 +92,7 @@ const PixelSplash = ({ phase }) => (
 
 const WaitlistPage = () => {
   const [email, setEmail] = useState('');
-  const [state, setState] = useState('idle'); // idle · error · loading · done
+  const [state, setState] = useState('idle'); // idle · error · loading · guess · done
   const [phase, setPhase] = useState(null);   // pixel splash: cover · reveal · null
   const [pass, setPass] = useState(null);
   const [qr, setQr] = useState(null);
@@ -128,7 +129,8 @@ const WaitlistPage = () => {
     setState('loading');
     const p = joinWaitlist(email, ref);
     QRCode.toDataURL(shareUrl(p.code), { margin: 0, width: 220, color: { dark: '#0B0B0D', light: '#FFFFFF' } }).then(setQr).catch(() => setQr(null));
-    const show = () => { setPass(p); setCount(waitingCount()); setState('done'); window.scrollTo({ top: 0 }); };
+    // first time: what's coming + the price guess; already guessed (same email again): straight to the pass
+    const show = () => { setPass(p); setCount(waitingCount()); setState(p.guess === undefined ? 'guess' : 'done'); window.scrollTo({ top: 0 }); };
     if (reduced()) { later(400, show); return; }
     // button spins → pixels cover the screen → page swaps underneath → pixels dissolve
     later(700, () => setPhase('cover'));
@@ -154,21 +156,29 @@ const WaitlistPage = () => {
         </span>
       </header>
 
-      {state !== 'done' ? (
+      {state !== 'done' && state !== 'guess' ? (
         <main className="wl-hero">
           {ref && <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span>}
-          <h1 aria-label="New chapter begins. Hiring is moving past DSA. So are we.">
+          <h1 aria-label="New chapter begins. DSA alone doesn't define engineering talent anymore. Google has already made its move.">
             <span>
               <span className="wl-word" style={{ '--i': 0 }}>New{' '}</span>
               <span className="wl-word wl-h-brand" style={{ '--i': 1 }}>chapter{' '}</span>
               <span className="wl-word" style={{ '--i': 2 }}>begins</span>
             </span>
             <span className="wl-h-sorry" aria-hidden="true">
-              <Words text="Hiring is moving past DSA." from={3} />
-              <Words text="So are we." from={8} className="wl-h-more" />
+              <Words text="DSA alone doesn't define engineering talent anymore." from={3} />
+              <Words text="Google has already made its move." from={10} className="wl-h-more" />
             </span>
           </h1>
-          <p className="wl-sub">Tech interviews now test how you read, review and build code with AI, not just DSA. We&apos;re building what gets you ready.</p>
+          {/* the same message, as a glance instead of a paragraph */}
+          <p className="wl-sub wl-tests" aria-label="Tech interviews now test how you read, review and build code with AI, not just DSA. We're building what gets you ready.">
+            <span className="wl-tests-label">Interviews now test how you</span>
+            <span className="wl-tests-row" aria-hidden="true">
+              <span className="wl-test"><BookOpen size={15} /> Read</span>
+              <span className="wl-test"><ScanSearch size={15} /> Review</span>
+              <span className="wl-test"><Wrench size={15} /> Build code with A.I.</span>
+            </span>
+          </p>
 
           <form className={`wl-form ${state === 'error' ? 'is-shake' : ''}`} onSubmit={submit} noValidate onAnimationEnd={() => state === 'error' && setState('idle')}>
             <input
@@ -181,11 +191,19 @@ const WaitlistPage = () => {
           </form>
           <p className={`wl-note ${state === 'error' ? 'is-err' : ''}`}>{state === 'error' ? 'That email looks off. Try again?' : 'Early access and launch perks for everyone on the list. No spam.'}</p>
         </main>
+      ) : state === 'guess' ? (
+        <WaitlistGuess pass={pass} onDone={(amount) => {
+          saveGuess(pass.email, amount);
+          setPass({ ...pass, guess: amount });
+          setState('done');
+          window.scrollTo({ top: 0 });
+        }} />
       ) : (
         <main className="wl-done">
           <section className="wl-done-main">
             <h2>You&apos;re on the list at <em>#{pad(pass.number)}</em></h2>
             <p className="wl-sub">Thanks for joining, {nameFrom(pass.email).split(' ')[0]}. You&apos;ll be the first to know when we launch, so keep an eye on your inbox.</p>
+            {pass.guess != null && <p className="wl-guessed">Your 12-month guess: <b>{rupees(pass.guess)}</b> · real price at launch</p>}
             <div className="wl-line" aria-label="Your place in line">
               <span><b>{(pass.number - 1).toLocaleString('en-IN')}</b> people ahead of you</span>
               <i aria-hidden="true" />
@@ -230,7 +248,7 @@ const WaitlistPage = () => {
         </main>
       )}
 
-      {state !== 'done' && <WaitlistDoodles />}
+      {state !== 'done' && state !== 'guess' && <WaitlistDoodles />}
       <CursorTrail />
       {phase && <PixelSplash phase={phase} />}
     </div>

@@ -43,6 +43,16 @@ export const joinWaitlist = (email, ref = null) => {
   return { email: key, code: codeFor(key), ...all[key] };
 };
 
+/* the learner's guess for the 12-month price (asked right after joining; demo: this browser only) */
+export const saveGuess = (email, amount) => {
+  const key = email.trim().toLowerCase();
+  const all = readAll();
+  if (!all[key]) return;
+  all[key] = { ...all[key], guess: amount };
+  writeAll(all);
+};
+export const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
 /* "sanskar.drolia99@x.com" → "Sanskar Drolia" */
 export const nameFrom = (email) => email.split('@')[0]
   .replace(/[0-9]+/g, ' ')
@@ -69,7 +79,7 @@ export const downloadPass = async ({ name, number, joined, code, qr }) => {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const r = 44;
+  const r = 10; // matches the 4px corners on screen, scaled up
   g.beginPath(); g.roundRect(0, 0, W, H, r); g.clip();
   const bg = g.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.55, '#FFF9F3'); bg.addColorStop(1, '#F8F5FF');
@@ -94,7 +104,7 @@ export const downloadPass = async ({ name, number, joined, code, qr }) => {
     const img = new Image();
     img.src = qr;
     await img.decode().catch(() => {});
-    g.fillStyle = '#FFFFFF'; g.strokeStyle = '#ECE7E1'; g.lineWidth = 2; g.beginPath(); g.roundRect(W - 292, H - 292, 220, 220, 18); g.fill(); g.stroke();
+    g.fillStyle = '#FFFFFF'; g.strokeStyle = '#ECE7E1'; g.lineWidth = 2; g.beginPath(); g.roundRect(W - 292, H - 292, 220, 220, 8); g.fill(); g.stroke();
     g.drawImage(img, W - 282, H - 282, 200, 200);
   }
   const a = document.createElement('a');

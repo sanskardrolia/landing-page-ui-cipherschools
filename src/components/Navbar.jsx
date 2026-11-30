@@ -420,10 +420,10 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Straight links: pricing on the home page, and the learner dashboard */}
-            <button onClick={() => scrollToSection('plans-section')} className="notion-nav-link">
+            {/* Straight links: the pricing page (/premium) and the learner dashboard */}
+            <Link to="/premium" className={`notion-nav-link ${location.pathname === '/premium' ? 'active' : ''}`} onClick={() => setActiveDropdown(null)}>
               <span>Pricing</span>
-            </button>
+            </Link>
             <Link to={dashboardTo()} className="notion-nav-link">
               <span>Dashboard</span>
             </Link>
@@ -546,7 +546,7 @@ const Navbar = () => {
 
 
             
-            <button className="mobile-link" onClick={() => scrollToSection('plans-section')}>Pricing</button>
+            <Link to="/premium" className="mobile-link" onClick={() => setMobileMenuOpen(false)}>Pricing</Link>
             <Link to={dashboardTo()} className="mobile-link" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>
 
             {/* Your tools (what the old sidebar held) */}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, BadgePercent, BarChart2, Bot, Check, ChevronDown, ClipboardCheck, ListChecks, Clock, Code2, Crown, Database, Eye,
+  ArrowRight, BadgePercent, BarChart2, Bot, Check, ChevronDown, ClipboardCheck, ListChecks, Clock, Crown, Database, Eye,
   Flame, Info, Laptop, Layers, Lock, Maximize2, Mic, PlayCircle, RefreshCw, ShieldCheck, Sparkles, Terminal,
   Users, Workflow, X, Zap
 } from 'lucide-react';
@@ -10,6 +10,7 @@ import { getEnrollment } from '../utils/enrollment';
 import { PLAN_ROWS } from '../data/planRows';
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
+import GoalPlanChat from '../components/GoalPlanChat';
 import './PremiumRedesign.css';
 
 /* ── Topic lists shown in the (i) hover tooltip next to DSA ── */
@@ -322,45 +323,6 @@ const STATS = [
   { value: '2,000+', label: 'Curated DSA questions in Ultra' },
   { value: '100+', label: 'Proctored tests with A.I. assistance' },
   { value: '1,20,000+', label: 'Learners preparing with CipherSchools' }
-];
-
-/* "How it works" tabs — mirrors the learner dashboard */
-const PLATFORM_TABS = [
-  {
-    id: 'watch', label: 'Watch', Icon: PlayCircle,
-    title: 'Structured lectures, module by module',
-    desc: 'Every module is split into units you watch in order, with progress saved as you go.',
-    points: ['Recorded lectures for every module', 'Auto-play the next lecture', 'Pick up exactly where you left off'],
-    mock: { head: 'Data Structures & Algorithms', rows: [['Arrays · Two pointers', '14 min', 'done'], ['Hashing · Frequency maps', '18 min', 'now'], ['Recursion · Subsets', '22 min', ''], ['Linked List · Reversal', '16 min', '']] }
-  },
-  {
-    id: 'practice', label: 'Practice', Icon: Code2,
-    title: 'Practice that matches every lecture',
-    desc: 'Each unit has its own problem set: coding, MCQs, debugging or vibe-coding, tagged by level and company.',
-    points: ['In-browser coding workspace', 'Easy · Medium · Hard, tagged by company', 'Problem of the Day for DSA'],
-    mock: { head: 'Hashing · Practice', rows: [['Two Sum', 'Easy', 'Amazon'], ['Longest Consecutive Sequence', 'Medium', 'Google'], ['Subarray Sum Equals K', 'Medium', 'Microsoft'], ['Group Anagrams', 'Medium', 'Flipkart']] }
-  },
-  {
-    id: 'test', label: 'Test', Icon: ClipboardCheck,
-    title: 'Proctored tests, like the real thing',
-    desc: 'Industry-standard proctored tests unlock as you learn: A.I. assisted, approach based, debugging and vibe coding.',
-    points: ['Camera, full-screen & tab-switch monitoring', 'Module tests after every unit', 'Company-specific tests in Plus & Ultra'],
-    mock: { head: 'Module Tests', rows: [['Arrays · A.I. Assisted', '45 min', 'done'], ['Hashing · Approach Based', '30 min', 'now'], ['Recursion · A.I. Assisted', '45 min', ''], ['Full Module Test', '90 min', '']] }
-  },
-  {
-    id: 'interview', label: 'Mock Interview', Icon: Mic,
-    title: 'Mock interviews before the real ones',
-    desc: 'Finish a module and book a live mock interview on it. Plus adds company-specific rounds; Ultra adds a second round.',
-    points: ['One per module or subject', 'Company-specific rounds in Plus & Ultra', 'Two rounds per module in Ultra'],
-    mock: { head: 'Book a mock interview', rows: [['DSA Mock Interview', 'Thu, 11:00 am', 'now'], ['System Design Interview', 'Fri, 4:00 pm', ''], ['HR & Behavioural Round', 'Sat, 7:00 pm', '']] }
-  },
-  {
-    id: 'mentor', label: '1:1 Mentorship', Icon: Users,
-    title: 'A mentor when you need one',
-    desc: 'Ultra includes 3 meeting credits for 1:1 sessions on DSA, development, system design or your career. Buy more any time.',
-    points: ['3 credits included with Ultra', 'Pick a focus and a time that suits you', 'Cancel and your credit comes back'],
-    mock: { head: '1:1 Mentorship · 3 credits left', rows: [['DSA · Graph problems review', 'Mon, 7:00 pm', 'now'], ['Career · Resume walkthrough', 'Wed, 4:00 pm', ''], ['System Design · Caching', 'Fri, 11:00 am', '']] }
-  }
 ];
 
 const VALUE_COMPARE = [
@@ -830,7 +792,6 @@ const PremiumPage = () => {
   const actions = usePlanActions();
   const { ctaLabel, handleOpenCheckout, featured, plus } = actions;
   const [openFaq, setOpenFaq] = useState(0);
-  const [tab, setTab] = useState(PLATFORM_TABS[0].id);
   const plansRef = useRef(null);
 
   const location = useLocation();
@@ -852,12 +813,11 @@ const PremiumPage = () => {
   }, [location.hash]);
 
   const scrollToPlans = () => plansRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const tabData = PLATFORM_TABS.find((t) => t.id === tab);
 
   return (
     <div className="pr">
-      <PremiumHero actions={actions} onCompare={scrollToPlans} />
-
+      {/* Not sure which plan? Describe the goal (chat-style) and the right plan is picked and highlighted below */}
+      <GoalPlanChat actions={actions} plansRef={plansRef} />
       <PremiumPricing actions={actions} sectionRef={plansRef} />
 
       {/* ── Numbers ── */}
@@ -869,43 +829,6 @@ const PremiumPage = () => {
               <span>{s.label}</span>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* ── Platform overview ── */}
-      <section className="pr-section">
-        <div className="pr-head pr-head-left">
-          <span className="pr-pill">Inside every module</span>
-          <h2>One platform. <span className="pr-hl">Every placement advantage.</span></h2>
-        </div>
-        <div className="pr-tabs" role="tablist" aria-label="Platform features">
-          {PLATFORM_TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-              <t.Icon size={15} /> {t.label}
-            </button>
-          ))}
-        </div>
-        <div className="pr-tab-panel" role="tabpanel">
-          <div className="pr-tab-copy">
-            <h3>{tabData.title}</h3>
-            <p>{tabData.desc}</p>
-            <ul>
-              {tabData.points.map((p) => <li key={p}><Check size={15} /> {p}</li>)}
-            </ul>
-          </div>
-          <div className="pr-mock" aria-hidden="true">
-            <div className="pr-mock-bar"><i /><i /><i /><span>{tabData.mock.head}</span></div>
-            <ul>
-              {tabData.mock.rows.map(([a, b, c]) => (
-                <li key={a} className={c === 'now' ? 'is-now' : c === 'done' ? 'is-done' : ''}>
-                  <span className="pr-mock-dot" />
-                  <span className="pr-mock-a">{a}</span>
-                  <span className={`pr-mock-b pr-lvl-${String(b).toLowerCase()}`}>{b}</span>
-                  {c && c !== 'now' && c !== 'done' && <span className="pr-mock-c">{c}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </section>
 

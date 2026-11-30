@@ -5,7 +5,7 @@ import Diya from './Diya';
 import FireworkDiya from './FireworkDiya';
 import { useNavigate } from 'react-router-dom';
 import { startPreview } from '../utils/preview';
-import HeroRoadmap from './HeroRoadmap';
+import HeroFlow from './HeroFlow';
 import './ImpactBar.css';
 
 /* The founder's "Daily Dispatch" newspaper card under the hero — switched off for now (set true to bring it back) */
@@ -227,14 +227,6 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
   return (
     <section className={`impact-section modern-bento-light-theme ${diwali ? 'diwali-on' : ''}`} ref={sectionRef}>
       {diwali && <DiwaliHeroLayer />}
-      {/* Soft orange sky with drifting clouds behind the hero; fades into the page at the bottom */}
-      {part !== 'proof' && (
-        <div className="hero-sky" aria-hidden="true">
-          <span className="hero-sky-sun" />
-          <span className="hero-cloud c1" /><span className="hero-cloud c2" /><span className="hero-cloud c3" />
-          <span className="hero-cloud c4" /><span className="hero-cloud c5" />
-        </div>
-      )}
       {part !== 'proof' && (
       <div className="container hero-split-container" style={{ position: 'relative', zIndex: 2 }}>
         
@@ -251,17 +243,15 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
                 <span>Shubh Deepawali</span>
               </div>
             )}
-            {/* Headline: what CipherSchools is, in plain words; "your career" carries the hand-drawn underline */}
+            {/* Headline: what CipherSchools prepares you for; "Next-Gen Hiring Process" carries the hand-drawn underline */}
             <h1 className="hero-pr-headline hero-h1-plain">
-              The platform to learn skills and excel in <span className="pr-hl pr-hl-draw">your career.</span>
+              The platform to prepare for <span className="pr-hl pr-hl-draw">Next-Gen Hiring Process</span>
             </h1>
 
             {/* Concise Value Proposition */}
             <p className="hero-value-prop">
-              <span>One clear path to <strong>learn, practice, test and interview</strong>, step by step.</span>
-              <span className="hero-value-prop-sub">
-                Built for <em className="prop-highlight">college students</em>. Free to start, <em className="prop-highlight">₹174/month</em> when you're ready.
-              </span>
+              <span className="hero-value-prop-lead"><strong>Google did it</strong>, and others will too.</span>
+              <span>One clear path to <strong>learn, practice, test and interview</strong>.</span>
             </p>
 
             {/* Primary: get Plus · Secondary: start free */}
@@ -340,9 +330,9 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
               </svg>
             </div>
 
-            {/* The four steps, as a checklist that ticks itself off */}
+            {/* Everything we offer, flowing into one job-ready plan (full width) */}
             <div className="hero-roadmap-wrap">
-              <HeroRoadmap />
+              <HeroFlow />
             </div>
 
             {diwali && (
