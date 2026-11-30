@@ -238,6 +238,87 @@ const ModuleView = ({ ctx }) => {
   );
 };
 
+/* /dashboard/practice/dsa-pro: the DSA module's Problem view on its own (Practice › DSA Pro).
+   Same units, problems, "Newly added" labels, company tags and locking as Content › DSA › Problem. */
+export const DsaProView = ({ ctx }) => {
+  const [params, setParams] = useSearchParams();
+  const { planId, extended } = ctx;
+  const fullMod = ctx.preview ? ctx.modules.find((m) => m.id === 'dsa') || null : findModule('dsa');
+  const mod = fullMod ? moduleForPlan(fullMod, planId, ctx.devTrack) : null;
+  if (!mod) return <Navigate to="/dashboard/practice" replace />;
+
+  const subject = fullMod.subjects.find((s) => s.id === params.get('subject')) || mod.subjects[0];
+  const subjectLocked = !ctx.preview && !subjectUnlocked(fullMod, subject, planId, ctx.devTrack);
+  const viewMod = subjectLocked ? fullMod : mod;
+  const lockedCtx = subjectLocked ? { ...ctx, preview: true, lockedView: true, lockedTap: () => {} } : ctx;
+  const isExt = subjectExtended(extended, viewMod, subject);
+  const viewCtx = ctx.preview ? { ...lockedCtx, free: previewFree(viewMod, subject, isExt) } : lockedCtx;
+  const items = subject.units.flatMap((u) => practiceForUnit(viewMod, u, isExt));
+  const solved = items.filter((i) => ctx.progress.practice[i.id]).length;
+
+  // Not enrolled in a plan (free / preview): DSA Pro is locked. The problem list shows blurred behind an upgrade card.
+  if (ctx.preview) {
+    return (
+      <div className="dx-module dx-dsapro is-locked">
+        <header className="dx-mod-head">
+          <span className="dx-mc-icon dx-mc-icon-lg"><ModuleIcon mod={mod} size={22} /></span>
+          <div className="dx-mod-head-text">
+            <h1>DSA Pro <Lock size={18} className="dx-dsapro-lock" aria-label="Locked" /></h1>
+            <p className="dx-muted">Module-wise DSA problems, unit by unit · {items.length}+ problems in {subject.title}</p>
+          </div>
+        </header>
+        <div className="dx-dsapro-gate">
+          <div className="dx-dsapro-blur" aria-hidden="true" inert>
+            <PracticeTab key={subject.id} mod={viewMod} subject={subject} ctx={{ ...viewCtx, lockedView: true }} isExt={isExt} />
+          </div>
+          <div className="dx-card dx-dsapro-card" role="region" aria-label="Unlock DSA Pro">
+            <span className="dx-dsapro-card-ico"><Lock size={20} /></span>
+            <h2>Unlock DSA Pro with a plan</h2>
+            <p className="dx-muted">Unit-wise DSA problems with company tags, Problem of the Day and the coding workspace. Included in every plan.</p>
+            <div className="dx-dsapro-card-btns">
+              <button type="button" className="dx-btn dx-btn-primary" onClick={() => ctx.lockedTap(mod)}>See plans</button>
+              <Link to="/dashboard/practice" className="dx-btn dx-btn-ghost">Try the free Sheet</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="dx-module dx-dsapro">
+      <header className="dx-mod-head">
+        <span className="dx-mc-icon dx-mc-icon-lg"><ModuleIcon mod={mod} size={22} /></span>
+        <div className="dx-mod-head-text">
+          <h1>DSA Pro</h1>
+          <p className="dx-muted">Module-wise DSA problems, unit by unit · {solved}/{items.length} solved in {subject.title}</p>
+        </div>
+      </header>
+
+      {fullMod.subjects.length > 1 && (
+        <div className="dx-subjects" role="group" aria-label="Module">
+          {fullMod.subjects.map((s) => {
+            const locked = !ctx.preview && !subjectUnlocked(fullMod, s, planId, ctx.devTrack);
+            return (
+              <button key={s.id} type="button" className={`dx-subject ${s.id === subject.id ? 'active' : ''} ${locked ? 'is-locked' : ''}`}
+                onClick={() => setParams({ subject: s.id }, { replace: true })}>
+                {s.title}
+                {locked && <Lock size={13} className="dx-subject-pct" aria-label="Locked" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {subjectLocked && <p className="dx-locked-note"><Lock size={14} /> {subject.title} is included in {subjectPlansLabel(fullMod, subject)}.</p>}
+
+      <div onClickCapture={viewCtx.preview ? (e) => previewGuard(e, () => viewCtx.lockedTap({ ...viewMod, tier: subjectTier(viewMod, subject), track: subject.track })) : undefined}>
+        <PracticeTab key={subject.id} mod={viewMod} subject={subject} ctx={viewCtx} isExt={isExt} />
+      </div>
+    </div>
+  );
+};
+
 /* Preview mode: let unit accordions and the test-group switch work, lock every other tap */
 const PREVIEW_FREE = '.dx-unit-head, .dx-test-switch, [data-free]'; // [data-free]: open-to-try items
 const PREVIEW_ACTION = 'a, button, tr, .dx-card, .dx-lecture';

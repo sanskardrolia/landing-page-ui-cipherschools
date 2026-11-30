@@ -647,3 +647,44 @@
 @keyframes hs-story-in { from { opacity: 0; transform: translateY(4px); } }
 @media (max-width: 480px) { .hs-story-tabs button { padding: 0 10px; font-size: 0.82rem; } }
 @media (prefers-reduced-motion: reduce) { .hs-story-bar, .hs-story-line { animation: none; } }
+
+/* the mess tabs show their sites' own colours now (no greyscale); text stays soft */
+.hs-tabs .hs-tab-mess { filter: none; opacity: 1; color: #6B6B6B; }
+.hs-tabs .hs-tab-mess .hs-tab-logo { filter: none; }
+
+/* "Without" side, scripted: a cursor clicks "+", each new tab's title is typed in */
+.hs-tabs .hs-tabs-bar { position: relative; }
+.hs-tabs:not(.is-fixed) .hs-tab-mess, .hs-tabs:not(.is-fixed) .hs-tab-more { animation-delay: 0s; animation-duration: 0.35s; }
+.hs-tab-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hs-tabs .hs-tab-mess.is-active { background: #fff; color: var(--ink, #111827); box-shadow: inset 0 0 0 1px #E4E2DE; }
+.hs-tab-spin { display: block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #D4D2CE; border-top-color: #9CA3AF; animation: hs-spin 0.7s linear infinite; }
+@keyframes hs-spin { to { transform: rotate(360deg); } }
+.hs-caret { display: inline-block; width: 1px; height: 12px; margin-left: 1px; vertical-align: -2px; background: var(--ink, #111827); animation: hs-caret 0.9s steps(1) infinite; }
+@keyframes hs-caret { 50% { opacity: 0; } }
+.hs-tab-new {
+  flex: 0 0 auto; display: grid; place-items: center; width: 26px; height: 26px; margin: 4px 0 0 4px; border-radius: 50%;
+  font-size: 1rem; line-height: 1; color: #6B7280; transition: background 0.15s;
+}
+.hs-tabs-bar:has(.hs-ptr.is-down) .hs-tab-new { background: #E4E2DE; }
+
+.hs-ptr {
+  position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.25s;
+}
+.hs-ptr.is-on { opacity: 1; }
+.hs-ptr svg { display: block; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.25)); transition: transform 0.1s; transform-origin: 3px 2px; }
+.hs-ptr.is-down svg { transform: scale(0.82); }
+/* click ripple */
+.hs-ptr::before { content: ''; position: absolute; left: -7px; top: -7px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #F3912E; opacity: 0; }
+.hs-ptr.is-down::before { animation: hs-ripple 0.4s ease-out; }
+@keyframes hs-ripple { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.5); } }
+/* the key being pressed, as a small keycap by the cursor */
+.hs-ptr-key {
+  position: absolute; left: 14px; top: 14px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center;
+  font: 600 0.66rem/1 'JetBrains Mono', ui-monospace, monospace; color: #111827; background: #fff;
+  border: 1px solid #D4D2CE; border-bottom-width: 2px; border-radius: 4px; box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.2);
+  animation: hs-key 0.16s ease-out;
+}
+@keyframes hs-key { from { transform: translateY(1.5px); border-bottom-width: 1px; } }
+@media (prefers-reduced-motion: reduce) { .hs-ptr { display: none; } .hs-tab-spin { animation: none; } }
+@media (max-width: 760px) { .hs-ptr-key { display: none; } }

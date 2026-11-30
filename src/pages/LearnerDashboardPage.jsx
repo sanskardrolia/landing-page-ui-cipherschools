@@ -13,7 +13,7 @@ import {
   MODULES, PLAN_LABELS, allLectures, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectTests
 } from '../data/learnerModules';
 import ModuleIcon from '../components/ModuleIcon';
-import ModuleView from './DashboardModuleView';
+import ModuleView, { DsaProView } from './DashboardModuleView';
 import DashboardPlayer from './DashboardPlayer';
 import DashboardWorkspace from './DashboardWorkspace';
 import DashboardMentorship from './DashboardMentorship';
@@ -129,7 +129,7 @@ const LearnerDashboardPage = () => {
 
   // The lecture player and coding workspace take the full width, so the sidebar collapses
   const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname);
-  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice)|practice(?!\/unlock)|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
+  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice)|practice(?!\/(unlock|dsa-pro))|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
 
   const sidebarCollapsed = onPlayer || (onFreePractice ? !practiceSidebar : collapsed);
   const planId = enrollment.planId;
@@ -177,6 +177,7 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/course/:courseId/practice/:problemId" element={<CourseSolve ctx={ctx} />} />
             <Route path="/dashboard/practice" element={<DashboardPractice ctx={ctx} />} />
             <Route path="/dashboard/practice/unlock" element={<DashboardCompanyUnlock ctx={ctx} />} />
+            <Route path="/dashboard/practice/dsa-pro" element={<DsaProView ctx={ctx} />} />
             <Route path="/dashboard/practice/:problemId" element={<FreePracticeSolve ctx={ctx} />} />
             <Route path="/dashboard/planner" element={PLANNER_LIVE ? <DashboardPlanner ctx={ctx} /> : <Navigate to="/dashboard" replace />} />
             <Route path="/dashboard/activity" element={<DashboardActivity ctx={ctx} />} />
@@ -253,6 +254,16 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
   const learnerName = enrollment.learner?.name?.trim() || 'Learner';
   const location = useLocation();
   const [toolsOpen, setToolsOpen] = useState(true);
+  const [practiceOpen, setPracticeOpen] = useState(true);
+  // Practice › Sheet (the free starter lists, by ?track=) and DSA Pro (the DSA problem view)
+  const onPractice = location.pathname.startsWith('/dashboard/practice');
+  const onDsaPro = location.pathname.startsWith('/dashboard/practice/dsa-pro');
+  const sheetTrack = location.pathname === '/dashboard/practice' ? (new URLSearchParams(location.search).get('track') || 'DSA') : null;
+  const SHEETS = [
+    { label: 'Programming Starter', track: 'Programming' },
+    { label: 'DSA Starter', track: 'DSA' },
+    { label: 'SQL Starter', track: 'SQL' }
+  ];
   const inContent = location.pathname.startsWith('/dashboard/m/') || location.pathname.startsWith('/dashboard/course/') || location.pathname === '/dashboard/content';
 
   return (
@@ -285,24 +296,41 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
         <NavLink to="/dashboard/content" className={`dx-nav-item ${inContent ? 'active' : ''}`} onClick={onClose} title="Content">
           <BookOpen size={18} /><span className="dx-label">Content</span>
         </NavLink>
-        {/* Free DSA question bank, separate from the practice inside Content */}
-        <NavLink to="/dashboard/practice" className="dx-nav-item" onClick={onClose} title="Practice (free DSA questions)">
-          <Code2 size={18} /><span className="dx-label dx-nav-text">Practice</span>
-          <span className="dx-label dx-nav-free">Free</span>
-        </NavLink>
-        {PLANNER_LIVE ? (
-          <NavLink to="/dashboard/planner" className="dx-nav-item" onClick={onClose} title="Planner">
-            <CalendarDays size={18} /><span className="dx-label">Planner</span>
-          </NavLink>
-        ) : (
-          <span className="dx-nav-item is-soon" aria-disabled="true" title="Planner is coming soon">
-            <CalendarDays size={18} /><span className="dx-label dx-nav-text">Planner</span>
-            <span className="dx-label dx-nav-soon">Coming soon</span>
-          </span>
-        )}
-        <NavLink to="/dashboard/activity" className="dx-nav-item" onClick={onClose} title="Activity">
-          <Activity size={18} /><span className="dx-label">Activity</span>
-        </NavLink>
+        {/* Practice: Sheet (free starter lists) and DSA Pro (module-wise DSA problems) */}
+        <div className={`dx-nav-module has-subs ${practiceOpen ? '' : 'is-folded'}`}>
+          <div className={`dx-nav-item dx-nav-groupbtn ${onPractice ? 'active' : ''}`}>
+            <Link to="/dashboard/practice" className="dx-nav-grouplink" onClick={onClose} title="Practice">
+              <Code2 size={18} /><span className="dx-label dx-nav-text">Practice</span>
+            </Link>
+            <button type="button" className="dx-label dx-nav-fold" onClick={() => setPracticeOpen((v) => !v)} aria-expanded={practiceOpen} aria-label={practiceOpen ? 'Hide Practice menu' : 'Show Practice menu'}>
+              <ChevronDown size={15} className={`dx-tools-chev ${practiceOpen ? 'up' : ''}`} />
+            </button>
+          </div>
+          {practiceOpen && (
+            <ul className="dx-nav-sub">
+              <li>
+                <span className="dx-nav-subhead">Sheet <span className="dx-nav-free">Free</span></span>
+                <ul className="dx-nav-sub dx-nav-sub2">
+                  {SHEETS.map((sh) => (
+                    <li key={sh.track}>
+                      <Link to={sh.track === 'DSA' ? '/dashboard/practice' : `/dashboard/practice?track=${sh.track}`}
+                        className={`dx-nav-subitem ${sheetTrack === sh.track ? 'active' : ''}`} onClick={onClose}>
+                        <span className="dx-nav-text">{sh.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+              <li>
+                <Link to="/dashboard/practice/dsa-pro" className={`dx-nav-subitem ${onDsaPro ? 'active' : ''} ${ctx.preview ? 'is-locked' : ''}`} onClick={onClose}
+                  title={ctx.preview ? 'DSA Pro is included in every plan' : 'DSA Pro'}>
+                  <span className="dx-nav-text">DSA Pro</span>
+                  {ctx.preview && <Lock size={12} className="dx-nav-lock" aria-label="Locked: needs a plan" />}
+                </Link>
+              </li>
+            </ul>
+          )}
+        </div>
         <NavLink to="/dashboard/certificates" className="dx-nav-item" onClick={onClose} title="Certificates">
           <Award size={18} /><span className="dx-label">Certificates</span>
         </NavLink>
@@ -327,6 +355,21 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
           </button>
           {toolsOpen && (
             <ul className="dx-nav-sub">
+              {/* Planner sits with the tools; it stays inside the dashboard, so no "opens outside" arrow */}
+              <li>
+                {PLANNER_LIVE ? (
+                  <NavLink to="/dashboard/planner" className="dx-nav-subitem" onClick={onClose}>
+                    <CalendarDays size={14} className="dx-nav-subicon" />
+                    <span className="dx-nav-text">Planner</span>
+                  </NavLink>
+                ) : (
+                  <span className="dx-nav-subitem is-soon" aria-disabled="true" title="Planner is coming soon">
+                    <CalendarDays size={14} className="dx-nav-subicon" />
+                    <span className="dx-nav-text">Planner</span>
+                    <span className="dx-nav-soon">Soon</span>
+                  </span>
+                )}
+              </li>
               {TOOLS.map((t) => (
                 <li key={t.to}>
                   <Link to={t.to} className="dx-nav-subitem" onClick={onClose}>
@@ -369,10 +412,12 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
   const go = (to) => { setOpen(false); onNavigate(); navigate(to); };
   const email = enrollment.learner?.email;
   const items = ctx.preview ? [
+    { key: 'activity', label: 'My activity', Icon: Activity, run: () => go('/dashboard/activity') },
     { key: 'support', label: 'Support & Feedback', Icon: LifeBuoy, run: () => { setOpen(false); onNavigate(); ctx.openSupport(); } },
     { key: 'exit', label: 'Exit preview', Icon: LogOut, run: () => { setOpen(false); endPreview(); clearSession(); navigate('/premium'); }, danger: true }
   ] : [
     { key: 'account', label: 'My Account', Icon: UserRound, run: () => go('/dashboard/account') },
+    { key: 'activity', label: 'My activity', Icon: Activity, run: () => go('/dashboard/activity') },
     { key: 'sub', label: 'My Subscription', Icon: CreditCard, run: () => go('/dashboard/subscription'), note: PLAN_LABELS[planId] },
     { key: 'support', label: 'Support & Feedback', Icon: LifeBuoy, run: () => { setOpen(false); onNavigate(); ctx.openSupport(); } },
     { key: 'logout', label: 'Logout', Icon: LogOut, run: () => { setOpen(false); ctx.logout(); }, danger: true }
@@ -426,7 +471,7 @@ const TierIcon = ({ tier }) => {
 
 /* Page title for the top bar, from the route */
 const PAGE_TITLES = {
-  '/dashboard': 'Overview', '/dashboard/planner': 'Planner', '/dashboard/activity': 'Activity',
+  '/dashboard': 'Overview', '/dashboard/planner': 'Planner', '/dashboard/activity': 'My activity',
   '/dashboard/certificates': 'Certificates', '/dashboard/mentorship': '1:1 Mentorship', '/dashboard/content': 'Content',
   '/dashboard/practice': 'Practice', '/dashboard/account': 'My Account', '/dashboard/coins': 'Rewards', '/dashboard/subscription': 'My Subscription'
 };
@@ -434,6 +479,7 @@ const pageTitle = (pathname, ctx) => {
   const m = pathname.match(/^\/dashboard\/m\/([^/]+)/);
   const oc = pathname.match(/^\/dashboard\/course\/([^/]+)/);
   if (oc) return { title: 'Content', sub: findPurchase(oc[1])?.title, subTo: `/dashboard/course/${oc[1]}` };
+  if (pathname.startsWith('/dashboard/practice/dsa-pro')) return { title: 'Practice', sub: 'DSA Pro', subTo: '/dashboard/practice/dsa-pro' };
   if (pathname.startsWith('/dashboard/practice/unlock')) return { title: 'Practice', sub: 'Unlock companies', subTo: '/dashboard/practice' };
   if (pathname.startsWith('/dashboard/practice/')) return { title: 'Practice', sub: 'Free DSA', subTo: '/dashboard/practice' };
   if (m) return { title: 'Content', sub: ctx.modules.find((x) => x.id === m[1])?.title, subTo: `/dashboard/m/${m[1]}` };

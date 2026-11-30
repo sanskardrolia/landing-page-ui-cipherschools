@@ -142,7 +142,8 @@ const WaitlistPage = () => {
   const refs = pass ? referralsFor(pass.code) : 0;
   const copy = () => navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});
   const linkedIn = pass ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` : '#';
-  const xIntent = pass ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText(pass.number))}&url=${encodeURIComponent(url)}` : '#';
+  // WhatsApp: the message and the link go in one text (opens the app on phones, WhatsApp Web on desktop)
+  const whatsApp = pass ? `https://wa.me/?text=${encodeURIComponent(`${shareText(pass.number)} ${url}`)}` : '#';
 
   return (
     <div className={`wl is-${state}`}>
@@ -220,7 +221,7 @@ const WaitlistPage = () => {
             <p className="wl-ref-sub">Invite friends and classmates to join the waitlist too.</p>
 
             <div className="wl-ref-goal">
-              <span>Refer {REFERRAL_GOAL} friends for a big jump</span>
+              <span>Refer {REFERRAL_GOAL} friends for a surprise</span>
               <b>{Math.min(refs, REFERRAL_GOAL)}/{REFERRAL_GOAL}</b>
             </div>
             <span className="wl-ref-bar" aria-hidden="true">
@@ -234,9 +235,9 @@ const WaitlistPage = () => {
 
             <p className="wl-ref-more">The more you share, the higher you climb.</p>
             <div className="wl-ref-share">
-              <a className="wl-btn" href={xIntent} target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.48l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z" /></svg>
-                Share on X
+              <a className="wl-btn" href={whatsApp} target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#25D366" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.81 11.81 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.49-8.41" /></svg>
+                Share on WhatsApp
               </a>
               <a className="wl-btn" href={linkedIn} target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>

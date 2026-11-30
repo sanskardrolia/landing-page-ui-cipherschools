@@ -488,3 +488,45 @@
 #root .wl-test svg { color: var(--o); }
 
 /* Waitlist: one corner radius everywhere (4px); only true circles (dots, thumbs, avatars) stay round */
+
+/* What's coming, open text (no tiles) */
+#root .wl-beyond-lede { margin: 0 0 1.2vh; font-size: 1rem; color: var(--mut); }
+#root .wl-beyond { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 26px; width: min(900px, calc(100vw - 32px)); }
+#root .wl-beyond li {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 1.02rem; white-space: nowrap; font-weight: 600; color: var(--ink); letter-spacing: -0.01em;
+  animation: wl-up 0.5s ease calc(0.25s + var(--n) * 70ms) both;
+}
+#root .wl-beyond li svg { color: var(--o); flex-shrink: 0; }
+#root .wl-beyond-get { margin: 1.8vh auto 0; max-width: 560px; font-size: 0.92rem; line-height: 1.5; color: var(--mut); text-align: center; }
+#root .wl-beyond-get svg { display: inline-block; vertical-align: -3px; margin-right: 6px; color: #16A34A; }
+
+/* the guess, as an open block under a hairline (no card box) */
+#root .wl-guess-card { border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; background: transparent; padding: 3vh 0 0; }
+#root .wl-guess-note { margin: 14px 0 0; max-width: 380px; font-size: 0.8rem; line-height: 1.45; color: var(--mut); text-align: center; }
+#root .wl-guess-note b { color: #15803D; font-weight: 600; }
+@media (max-width: 600px) {
+  #root .wl-beyond { gap: 8px 18px; }
+  #root .wl-beyond li { font-size: 0.92rem; }
+}
+
+/* Coming step, split: what's coming on the left, the guess on the right */
+#root .wl-guess-split { width: min(920px, calc(100vw - 32px)); margin-top: 4vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; text-align: left; }
+#root .wl-guess-split .wl-coming { width: auto; margin: 0; padding-right: 48px; border-right: 1px solid var(--line); }
+#root .wl-guess-split .wl-beyond-lede { margin: 0 0 14px; font-size: 0.9rem; }
+#root .wl-guess-split .wl-beyond { width: auto; margin: 0; flex-direction: column; align-items: flex-start; gap: 12px; }
+#root .wl-guess-split .wl-beyond li { font-size: 1.05rem; }
+#root .wl-guess-split .wl-beyond li svg { width: 17px; height: 17px; }
+#root .wl-guess-split .wl-beyond-get { margin: 18px 0 0; text-align: left; font-size: 0.85rem; }
+#root .wl-guess-split .wl-guess-card { width: auto; margin: 0; padding: 0 0 0 48px; border: 0; }
+#root .wl-guess-split .wl-guess-q { font-size: 0.88rem; }
+@media (max-width: 860px) {
+  #root .wl-guess-split { grid-template-columns: 1fr; gap: 3vh; width: min(460px, calc(100vw - 32px)); }
+  #root .wl-guess-split .wl-coming { padding: 0 0 3vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  #root .wl-guess-split .wl-beyond { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 10px 18px; }
+  #root .wl-guess-split .wl-beyond li { font-size: 0.95rem; }
+  #root .wl-guess-split .wl-guess-card { padding: 0; }
+}
+
+/* share buttons: one-line labels; stack when the card is too narrow */
+#root .wl-ref-share .wl-btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+@media (max-width: 380px) { #root .wl-ref-share { grid-template-columns: 1fr; } }

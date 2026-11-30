@@ -119,16 +119,18 @@ const DashboardPractice = ({ ctx }) => {
   const [topic, setTopic] = useState('All');
   const [status, setStatus] = useState('All');
   const [picked, setPicked] = useState([]); // companies picked in Top Companies
-  // DSA · Programming · SQL, kept in the URL so "back" from a problem returns to the same list
-  const [params, setParams] = useSearchParams();
+  // picked from the sidebar (Practice › Sheet), so there's no switch on the page
+  const [params] = useSearchParams();
   const track = FREE_TRACKS.find((t) => t.id === params.get('track')) || FREE_TRACKS[0];
   const bank = useMemo(() => FREE_PROBLEMS.filter((p) => p.track === track.id), [track.id]);
   const topics = useMemo(() => topicsFor(track.id), [track.id]);
-  const pickTrack = (id) => {
-    setParams(id === FREE_TRACKS[0].id ? {} : { track: id }, { replace: true });
+  // a new sheet starts with its own topic and company filters cleared
+  const [shownTrack, setShownTrack] = useState(track.id);
+  if (shownTrack !== track.id) {
+    setShownTrack(track.id);
     setTopic('All');
     setPicked([]);
-  };
+  }
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -157,39 +159,28 @@ const DashboardPractice = ({ ctx }) => {
 
   return (
     <div className="dx-fp">
-      {/* The top bar already says "Practice", so the page opens with one line, like Certificates */}
-      <header className="dx-page-head">
-        <p className="dx-muted dx-fp-lede">
-          <span className="dx-fp-free">Free</span>
-          {track.lede} Solve them anytime; they're separate from your course practice.
-        </p>
-      </header>
-
       <div className="dx-fp-layout">
       <div className="dx-fp-main">
-      <div className="dx-fp-stats">
-        <div className="dx-fp-stat">
-          <span className="dx-fp-stat-label">Solved</span>
+      {/* one light line: progress, then the three difficulties as quiet filters (no cards) */}
+      <div className="dx-fp-sum">
+        <div className="dx-fp-sum-total">
+          <span className="dx-fp-sum-k">Solved</span>
           <strong>{solvedTotal}<span>/{bank.length}</span></strong>
-          <span className="dx-fp-bar"><i style={{ width: `${(solvedTotal / bank.length) * 100}%` }} /></span>
+          <span className="dx-fp-sum-bar" aria-hidden="true"><i style={{ width: `${(solvedTotal / bank.length) * 100}%` }} /></span>
         </div>
-        {FREE_LEVELS.map((lv) => {
-          const c = count(lv);
-          return (
-            <button key={lv} type="button" className={`dx-fp-stat is-btn ${level === lv ? 'active' : ''}`} onClick={() => setLevel(level === lv ? 'All' : lv)} aria-pressed={level === lv}>
-              <span className={`dx-fp-stat-label dx-fp-lv-${lv.toLowerCase()}`}>{lv}</span>
-              <strong>{c.done}<span>/{c.total}</span></strong>
-            </button>
-          );
-        })}
+        <div className="dx-fp-sum-lv" role="group" aria-label="Filter by difficulty">
+          {FREE_LEVELS.map((lv) => {
+            const c = count(lv);
+            return (
+              <button key={lv} type="button" className={`dx-fp-sum-btn dx-fp-lv-${lv.toLowerCase()} ${level === lv ? 'active' : ''}`} onClick={() => setLevel(level === lv ? 'All' : lv)} aria-pressed={level === lv}>
+                <i aria-hidden="true" /> {lv} <b>{c.done}<span>/{c.total}</span></b>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="dx-fp-tools">
-        <div className="dx-fp-track" role="group" aria-label="Problem type">
-          {FREE_TRACKS.map((t) => (
-            <button key={t.id} type="button" className={track.id === t.id ? 'active' : ''} aria-pressed={track.id === t.id} onClick={() => pickTrack(t.id)}>{t.label}</button>
-          ))}
-        </div>
         <label className="dx-fp-search">
           <Search size={15} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search problems, topics or companies" aria-label="Search problems" />

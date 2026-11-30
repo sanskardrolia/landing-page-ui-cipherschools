@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, ChevronDown, CirclePlay, ClipboardCheck, Flame, Info, ListChecks, Mic, Sparkles, Trophy } from 'lucide-react';
 import ModuleIcon from '../components/ModuleIcon';
-import DashboardActivityDetail from './DashboardActivityDetail';
 import { dayKey } from '../utils/learnerProgress';
-import { findModule, moduleUnlocked } from '../data/learnerModules';
+import { findModule, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectExtended, subjectPractice } from '../data/learnerModules';
 import { activityFor } from '../utils/demoActivity';
 
 /* ══════════════════════════════════════════════════════════════
@@ -13,7 +12,6 @@ import { activityFor } from '../utils/demoActivity';
    2. Summary: total · current streak · longest streak · active days
    3. Heatmap (GitHub-style year grid)
    4. Insights: activity mix · weekly rhythm · top modules
-   5. Months: one compact row each, open for the module breakdown
    Built from the dated `progress.activity` log (+ demo sample).
    Colours match the dashboard pillars.
    ══════════════════════════════════════════════════════════════ */
@@ -24,9 +22,9 @@ const KINDS = [
   { id: 'test', label: 'Tests', one: 'test attempt', many: 'test attempts', tab: 'test', Icon: ClipboardCheck, color: '#10B981' },
   { id: 'interview', label: 'Mock', one: 'mock interview', many: 'mock interviews', tab: 'interview', Icon: Mic, color: '#A855F7' }
 ];
+const PRACTICE_COLOR = KINDS.find((k) => k.id === 'practice').color;
 const FILTERS = [{ id: 'all', label: 'All', color: '#E8801A' }, ...KINDS];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WEEKDAYS_LONG = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
 
@@ -35,6 +33,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 const level = (n) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4); // GitHub-style buckets
 const countFor = (day, filter) =>
   !day ? 0 : filter === 'all' ? KINDS.reduce((a, k) => a + (day[k.id] || 0), 0) : day[filter] || 0;
+const hash = (str) => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const parseKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 
 const DashboardActivity = ({ ctx }) => {
@@ -44,9 +43,6 @@ const DashboardActivity = ({ ctx }) => {
   const [filter, setFilter] = useState('all');
   const [period, setPeriod] = useState('last'); // 'last' or a year number
   const [showHow, setShowHow] = useState(false);
-  const [openMonths, setOpenMonths] = useState(() => new Set());
-  const [monthsShown, setMonthsShown] = useState(4);
-  const [detail, setDetail] = useState(null); // { mod, kind, mk, count } while the details window is open
   // Heatmap square size: fill the card's width (between 10 and 22px); narrow screens scroll instead
   const scrollRef = useRef(null);
   const [cell, setCell] = useState(11);
@@ -144,35 +140,41 @@ const DashboardActivity = ({ ctx }) => {
   const topMods = Object.entries(modCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const topMax = Math.max(1, ...topMods.map(([, n]) => n));
 
-  /* Months in range with activity, newest first */
-  const byMonth = {};
-  rangeKeys.forEach((k) => {
-    const day = activity[k];
-    if (countFor(day, filter) === 0) return;
-    const bucket = (byMonth[k.slice(0, 7)] ||= { total: 0, days: 0, kinds: {} });
-    bucket.days += 1;
-    KINDS.forEach((kind) => {
-      if (filter !== 'all' && filter !== kind.id) return;
-      const n = day[kind.id] || 0;
-      if (!n) return;
-      bucket.total += n;
-      const entry = (bucket.kinds[kind.id] ||= { total: 0, mods: {} });
-      entry.total += n;
-      Object.entries(day.mods || {}).forEach(([tag, c]) => {
-        const [tk, mod] = tag.split('|');
-        if (tk === kind.id) entry.mods[mod] = (entry.mods[mod] || 0) + c;
-      });
+  /* Practice by topic: each module's solved count spread over its units (topics), earlier units
+     first, as learners practise in course order. The log keeps modules, not topics, so this is
+     an estimate per unit, capped at the unit's problem count. Shown on All and Practice. */
+  const [topicsShown, setTopicsShown] = useState(8);
+  // submissions include retries; roughly 3 in 5 are a newly solved problem
+  const practiceByMod = {};
+  rangeKeys.forEach((key) => Object.entries(activity[key].mods || {}).forEach(([tag, c]) => {
+    const [kind, mod] = tag.split('|');
+    if (kind === 'practice') practiceByMod[mod] = (practiceByMod[mod] || 0) + c;
+  }));
+  const showTopics = filter === 'all' || filter === 'practice';
+  const topicRows = !showTopics ? [] : Object.entries(practiceByMod).flatMap(([id, subs]) => {
+    const solved = Math.round(subs * 0.6);
+    const base = modOf(id);
+    if (!base) return [];
+    const mod = moduleForPlan(base, ctx.planId, ctx.devTrack);
+    const ext = isExtendedPlan(ctx.planId);
+    const units = mod.subjects.flatMap((subj) => subj.units.map((u) => ({
+      id: `${id}|${subj.id}|${u.id}`, title: u.title, mod,
+      total: subjectPractice(mod, subj).reduce((a, k) => a + ((subjectExtended(ext, mod, subj) && k.extendedPerUnit) || k.perUnit || 0), 0)
+    }))).filter((u) => u.total > 0);
+    let left = solved;
+    const weights = units.map((u, i) => (units.length - i) * (1 + (hash(u.id) % 5) / 10));
+    const wSum = weights.reduce((a, w) => a + w, 0) || 1;
+    const rows = units.map((u, i) => {
+      const n = Math.min(u.total, Math.round((solved * weights[i]) / wSum), left);
+      left -= n;
+      return { ...u, n };
     });
-  });
-  const months = Object.keys(byMonth).sort().reverse();
-  const isOpen = (mk, i) => (openMonths.has(mk) ? true : openMonths.has(`!${mk}`) ? false : i === 0);
-  const flipMonth = (mk, i) => setOpenMonths((prev) => {
-    const n = new Set(prev);
-    const open = isOpen(mk, i);
-    n.delete(mk); n.delete(`!${mk}`);
-    n.add(open ? `!${mk}` : mk);
-    return n;
-  });
+    // whatever rounding or caps left over goes to the next topics with room
+    rows.forEach((r) => { const add = Math.min(left, r.total - r.n); r.n += add; left -= add; });
+    return rows;
+  }).sort((a, b) => b.n - a.n || a.title.localeCompare(b.title));
+  const topicSolved = topicRows.reduce((a, r) => a + r.n, 0);
+  const topicTotal = topicRows.reduce((a, r) => a + r.total, 0);
 
   const color = FILTERS.find((f) => f.id === filter).color;
   const periodLabel = period === 'last' ? 'in the last year' : `in ${period}`;
@@ -333,87 +335,35 @@ const DashboardActivity = ({ ctx }) => {
         </section>
       </div>
 
-      {/* 5. Months */}
-      <section className="dx-act-months" aria-label="Learning activity by month">
-        <h2>Learning activity</h2>
-        {months.length === 0 ? (
-          <p className="dx-muted dx-act-empty">No activity {periodLabel} yet. Watch a lecture or solve a problem to start.</p>
-        ) : (
-          <ul>
-            {months.slice(0, monthsShown).map((mk, i) => {
-              const [y, m] = mk.split('-').map(Number);
-              const b = byMonth[mk];
-              const open = isOpen(mk, i);
-              const kinds = KINDS.filter((k) => b.kinds[k.id]);
+      {/* 4b. Practice: problems solved per topic */}
+      {showTopics && topicRows.length > 0 && (
+        <section className="dx-act-card dx-act-topics" aria-labelledby="dx-act-topics-h">
+          <header className="dx-act-topics-head">
+            <h3 id="dx-act-topics-h">{filter === 'all' ? 'Problems practiced by topic' : 'Solved by topic'}</h3>
+            <span className="dx-muted dx-small"><strong>{fmt(topicSolved)}</strong> of {fmt(topicTotal)} problems · {topicRows.filter((r) => r.n > 0).length} topics practised</span>
+          </header>
+          <ul className="dx-act-topics-list">
+            {topicRows.slice(0, topicsShown).map((r) => {
+              const pct = Math.round((r.n / r.total) * 100);
               return (
-                <li key={mk} className={`dx-act-month ${open ? 'is-open' : ''}`}>
-                  <button type="button" className="dx-act-month-head" onClick={() => flipMonth(mk, i)} aria-expanded={open}>
-                    <span className="dx-act-month-name"><strong>{MONTHS_LONG[m - 1]}</strong> {y}</span>
-                    <span className="dx-act-month-chips">
-                      {kinds.map((k) => (
-                        <span key={k.id} className="dx-act-chip" style={{ '--k': k.color }} title={plural(b.kinds[k.id].total, k.one, k.many)}>
-                          <k.Icon size={12} /> {fmt(b.kinds[k.id].total)}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="dx-act-month-total">{fmt(b.total)} · {plural(b.days, 'day', 'days')}</span>
-                    <ChevronDown size={16} className={`dx-act-chev ${open ? 'up' : ''}`} />
-                  </button>
-                  {open && (
-                    <div className="dx-act-month-body">
-                      {kinds.map((k) => {
-                        const mods = Object.entries(b.kinds[k.id].mods).sort((x, z) => z[1] - x[1]);
-                        return (
-                          <div key={k.id} className="dx-act-kind">
-                            <span className="dx-act-kind-label" style={{ '--k': k.color }}><k.Icon size={13} /> {k.label}</span>
-                            <span className="dx-act-kind-mods">
-                              {mods.map(([modId, n]) => (
-                                <button
-                                  key={modId}
-                                  type="button"
-                                  className="dx-act-modtag"
-                                  onClick={() => modOf(modId) && setDetail({ mod: modOf(modId), kind: k.id, mk, count: n })}
-                                  aria-haspopup="dialog"
-                                >
-                                  {modTitle(modId)} <b>{fmt(n)}</b>
-                                </button>
-                              ))}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                <li key={r.id}>
+                  <Link to={`/dashboard/m/${r.mod.id}?tab=practice`} className="dx-act-topic">
+                    <span className="dx-act-topic-name">{r.title}<small>{r.mod.title}</small></span>
+                    <span className="dx-act-topic-track" aria-hidden="true"><span style={{ width: `${pct}%`, background: PRACTICE_COLOR }} /></span>
+                    <span className="dx-act-topic-n"><strong>{r.n}</strong>/{r.total}</span>
+                  </Link>
                 </li>
               );
             })}
           </ul>
-        )}
-        {months.length > monthsShown && (
-          <button type="button" className="dx-act-more" onClick={() => setMonthsShown((n) => n + 4)}>Show earlier months</button>
-        )}
-      </section>
-
-      {detail && (() => {
-        const [dy, dm] = detail.mk.split('-').map(Number);
-        // Item ids recorded in the log for this module, kind and month (newer activity only)
-        const ids = Object.keys(activity)
-          .filter((k) => k.startsWith(detail.mk))
-          .sort()
-          .flatMap((k) => (activity[k].items || []).filter((x) => x.k === detail.kind && x.m === detail.mod.id).map((x) => x.id));
-        return (
-          <DashboardActivityDetail
-            ctx={ctx}
-            mod={detail.mod}
-            kind={detail.kind}
-            monthKey={detail.mk}
-            monthLabel={`${MONTHS_LONG[dm - 1]} ${dy}`}
-            count={detail.count}
-            dayItems={ids}
-            onClose={() => setDetail(null)}
-          />
-        );
-      })()}
+          {topicRows.length > 8 && (
+            <button type="button" className="dx-act-topics-more" onClick={() => setTopicsShown((n) => (n >= topicRows.length ? 8 : topicRows.length))}>
+              {topicsShown >= topicRows.length ? 'Show fewer' : `Show all ${topicRows.length} topics`}
+              <ChevronDown size={14} className={topicsShown >= topicRows.length ? 'up' : ''} />
+            </button>
+          )}
+        </section>
+      )}
     </div>
   );
 };

@@ -46,34 +46,37 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const codeKey = `${itemId}::${lang}`;
   const [code, setCode] = useState(() => (item ? readJSON(CODE_KEY)[codeKey] ?? starterCode(item, lang) : ''));
   const [leftTab, setLeftTab] = useState('problem');
-  // Ask Buddy A.I.: chat docked under the problem (height in px once dragged; 55% of the pane until then)
+  // Ask Buddy A.I.: a third column to the right of the editor (Problem | Editor | Buddy).
+  // Width in px; drag its left edge (or arrow keys) to resize.
   const [aiOpen, setAiOpen] = useState(false);
-  const [aiH, setAiH] = useState(null);
-  const leftRef = useRef(null);
-  const clampAi = (h, box) => Math.round(Math.min(box.height - 150, Math.max(240, h)));
+  const [aiW, setAiW] = useState(380);
+  const clampW = (w) => Math.round(Math.min(560, Math.max(300, w)));
   const startAiResize = (e) => {
     e.preventDefault();
-    const box = leftRef.current?.getBoundingClientRect();
+    const box = splitRef.current?.getBoundingClientRect();
     if (!box) return;
-    const move = (ev) => setAiH(clampAi(box.bottom - ev.clientY, box));
+    const move = (ev) => setAiW(clampW(box.right - ev.clientX));
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     };
-    document.body.style.cursor = 'row-resize';
+    document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   };
   const nudgeAi = (e) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const box = leftRef.current?.getBoundingClientRect();
-    if (!box) return;
-    setAiH(clampAi((aiH ?? box.height * 0.55) + (e.key === 'ArrowUp' ? 40 : -40), box));
+    setAiW((w) => clampW(w + (e.key === 'ArrowLeft' ? 40 : -40)));
   };
+  // opening Buddy narrows the problem column a little so the editor keeps room
+  const toggleAi = () => setAiOpen((v) => {
+    if (!v) setLeftPct((p) => Math.min(p, 34));
+    return !v;
+  });
   const [consoleOpen, setConsoleOpen] = useState(true);
   const [consoleTab, setConsoleTab] = useState('cases');
   const [result, setResult] = useState(null);
@@ -161,9 +164,9 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const examples = item.examples || [];
 
   return (
-    <div className="dx-ws" ref={splitRef} style={{ '--ws-left': `${leftPct}%` }}>
+    <div className={`dx-ws ${aiOpen ? 'has-ai' : ''}`} ref={splitRef} style={{ '--ws-left': `${leftPct}%`, '--ws-ai': `${aiW}px` }}>
       {/* ── Left: problem / submissions ── */}
-      <section className="dx-ws-left" ref={leftRef}>
+      <section className="dx-ws-left">
         <div className="dx-ws-tabs">
           <Link to={backTo} className="dx-icon-btn" aria-label="Back to practice"><ChevronLeft size={18} /></Link>
           <button type="button" className={`dx-ws-tab ${leftTab === 'problem' ? 'active' : ''}`} onClick={() => setLeftTab('problem')}>
@@ -172,7 +175,7 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
           <button type="button" className={`dx-ws-tab ${leftTab === 'subs' ? 'active' : ''}`} onClick={() => setLeftTab('subs')}>
             <Clock size={16} /> Submissions{subs.length > 0 && <span className="dx-count">{subs.length}</span>}
           </button>
-          <button type="button" className={`dx-ws-ai-btn ${aiOpen ? 'active' : ''}`} onClick={() => setAiOpen((v) => !v)} aria-pressed={aiOpen}>
+          <button type="button" className={`dx-ws-ai-btn ${aiOpen ? 'active' : ''}`} onClick={toggleAi} aria-pressed={aiOpen}>
             <AiOrb size={16} still /> Ask Buddy A.I.
           </button>
         </div>
@@ -271,15 +274,6 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
           )}
         </div>
 
-        {/* Buddy A.I. docks under the problem so both stay in view; drag the bar to resize.
-            Closing only hides it, so the conversation is still there when reopened. */}
-        <div className="dx-ws-ai" hidden={!aiOpen} style={aiH ? { flexBasis: `${aiH}px` } : undefined}>
-          <div className="dx-ai-resize" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the Buddy A.I. chat"
-            tabIndex={0} onPointerDown={startAiResize} onKeyDown={nudgeAi} onDoubleClick={() => setAiH(null)} title="Drag to resize · double-click to reset">
-            <span />
-          </div>
-          <LectureAI kind="problem" className="dx-ai-ws" lecture={{ title: item.title }} unitTitle={[found?.unit?.title, ...(item.topics || [])].filter(Boolean).join(' ')} onClose={() => setAiOpen(false)} />
-        </div>
       </section>
 
       {/* ── Divider ── */}
@@ -373,6 +367,15 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
           )}
         </div>
       </section>
+
+      {/* ── Third column: Ask Buddy A.I. (hidden, not unmounted, so the chat survives closing) ── */}
+      <div className="dx-ws-divider dx-ws-ai-edge" hidden={!aiOpen} role="separator" aria-orientation="vertical" aria-label="Resize the Buddy A.I. panel"
+        tabIndex={0} onPointerDown={startAiResize} onKeyDown={nudgeAi} onDoubleClick={() => setAiW(380)} title="Drag to resize · double-click to reset">
+        <GripVertical size={14} />
+      </div>
+      <aside className="dx-ws-ai" hidden={!aiOpen}>
+        <LectureAI kind="problem" className="dx-ai-ws" lecture={{ title: item.title }} unitTitle={[found?.unit?.title, ...(item.topics || [])].filter(Boolean).join(' ')} onClose={() => setAiOpen(false)} />
+      </aside>
     </div>
   );
 };

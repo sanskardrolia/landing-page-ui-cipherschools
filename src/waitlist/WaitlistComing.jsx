@@ -1,46 +1,31 @@
-import { Building2, FileSearch, Lock, Mic, Network, Sparkles } from 'lucide-react';
+import { Bug, Check, ClipboardList, Mic, Network, Wand2 } from 'lucide-react';
 
 /* ══════════════════════════════════════════════════════════════
-   "What's coming": a quiet row under the email form (part of the
-   page, not floating). Five headline features of the new platform,
-   then one tile that keeps the plans' price and the new look under
-   wraps until launch. DEMO copy: confirm before going live.
+   "What's coming" (after joining): open text, no tiles.
+   One line of what we're adding beyond lectures, one line of what
+   the plan gives you. DEMO copy: confirm before going live.
    ══════════════════════════════════════════════════════════════ */
 
-/* short titles on the tiles; the full line stays as the hover tip and for screen readers */
-const FEATURES = [
-  { Icon: Sparkles, title: 'Buddy A.I.', line: 'A tutor inside every lecture and problem' },
-  { Icon: Mic, title: 'A.I. interviews', line: 'Real mock rounds, feedback in minutes' },
-  { Icon: FileSearch, title: 'Code reviews', line: 'Read, review and fix A.I. code' },
-  { Icon: Network, title: 'System design', line: 'HLD and LLD, the way interviews ask' },
-  { Icon: Building2, title: 'Company tags', line: '450+ problems tagged by company' }
+const BEYOND = [
+  { Icon: ClipboardList, label: 'Practice questions' },
+  { Icon: Network, label: 'System design' },
+  { Icon: Bug, label: 'Debugging' },
+  { Icon: Mic, label: 'Mock interviews' },
+  { Icon: Wand2, label: 'Vibe coding' }
 ];
-
-const VERBS = ['Design', 'Write', 'Debug', 'Solve'];
 
 const WaitlistComing = () => (
   <section className="wl-coming" aria-labelledby="wl-coming-h">
-    <h2 id="wl-coming-h" className="wl-coming-h">What&apos;s coming</h2>
-    {/* the idea behind the row: you do things here, not just watch */}
-    <p className="wl-coming-lede">
-      Not just lectures: <span className="wl-verbs">{VERBS.map((v, i) => <b key={v} style={{ '--n': i }}>{v}</b>)}</span> in one place.
-    </p>
-    <ul className="wl-coming-row">
-      {FEATURES.map(({ Icon, title, line }, i) => (
-        <li key={title} className="wl-ft" style={{ '--n': i }} title={line}>
-          <span className="wl-ft-icon"><Icon size={15} /></span>
-          <b>{title}</b>
-          <span className="wl-sr">: {line}</span>
-        </li>
+    <h2 id="wl-coming-h" className="wl-sr">What&apos;s coming</h2>
+    <p className="wl-beyond-lede">We&apos;re bringing more than lectures:</p>
+    <ul className="wl-beyond">
+      {BEYOND.map(({ Icon, label }, i) => (
+        <li key={label} style={{ '--n': i }}><Icon size={15} aria-hidden="true" />{label}</li>
       ))}
-      {/* plans and the new look: shown up front, the details stay blurred until launch */}
-      <li className="wl-ft wl-ft-reveal" style={{ '--n': FEATURES.length }} title="New plans and a new look, revealed at launch">
-        <span className="wl-ft-icon"><Lock size={14} /></span>
-        <b>New plans</b>
-        <span className="wl-ft-blur" aria-hidden="true"><em>₹•••</em><i /><i /></span>
-        <span className="wl-ft-tag">At launch</span>
-      </li>
     </ul>
+    <p className="wl-beyond-get">
+      <Check size={15} aria-hidden="true" /> Every new feature, built for next-gen hiring.
+    </p>
   </section>
 );
 

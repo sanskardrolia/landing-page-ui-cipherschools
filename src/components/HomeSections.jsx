@@ -38,16 +38,19 @@ const Head = ({ eyebrow, title, sub }) => (
    single CipherSchools tab and every question becomes an answer.
    Auto-plays until the visitor uses the button. */
 
-/* Small site marks for the "mess" tabs (simplified, shown softly blurred) */
+/* Small look-alike marks for the "mess" tabs: each site's brand colours, own simple shapes (not the real logos) */
 const TabLogo = ({ site }) => {
   if (site === 'leetcode') return (
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2 4.6 7.2a1.2 1.2 0 0 0 0 1.6l4.9 5.2" fill="none" stroke="#1F1F1F" strokeWidth="1.8" strokeLinecap="round" /><path d="M7.2 8h6" stroke="#B3B3B3" strokeWidth="1.8" strokeLinecap="round" /><path d="M9.5 2 12 4.6" stroke="#FFA116" strokeWidth="1.8" strokeLinecap="round" /></svg>
+    // keetCode: dark bracket with an orange tick, on white
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 2.4 4.4 7a1.4 1.4 0 0 0 0 2l4.2 4.6" fill="none" stroke="#262626" strokeWidth="1.9" strokeLinecap="round" /><path d="M7.4 8h5.2" stroke="#A3A3A3" strokeWidth="1.8" strokeLinecap="round" /><path d="M10.4 3.6 12.6 6" stroke="#FFA116" strokeWidth="1.9" strokeLinecap="round" /></svg>
   );
   if (site === 'gfg') return (
-    <svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#2F8D46" /><path d="M4.2 8h3.4M8.4 8h3.4M7.6 8a2.6 2.6 0 1 1-1-2M8.4 8a2.6 2.6 0 1 0 1-2" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" /></svg>
+    // GeeksGeeks: two mirrored hooks on green
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#2F8D46" /><path d="M7.4 8H4.3a2.4 2.4 0 1 0 .9-2.6M8.6 8h3.1a2.4 2.4 0 1 1-.9-2.6" fill="none" stroke="#fff" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" /></svg>
   );
   if (site === 'udemy') return (
-    <svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#A435F0" /><path d="M5 5.6v3.2a3 3 0 0 0 6 0V5.6" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" /><path d="M5 4.2 8 2.8l3 1.4" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    // Ydemy: a "Y" under a little cap, on purple
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#A435F0" /><path d="M5 3.9 8 2.6l3 1.3" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /><path d="M5.2 5.8 8 9l2.8-3.2M8 9v3.6" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
   );
   if (site === 'discord') return (
     <svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#5865F2" /><path d="M4.3 5.2C5.4 4.5 6.4 4.3 8 4.3s2.6.2 3.7.9c.6 1.6.9 3.2.7 4.9-1 .8-1.9 1.1-2.6 1.3l-.6-.9c-.4.1-.8.2-1.2.2s-.8-.1-1.2-.2l-.6.9c-.7-.2-1.6-.5-2.6-1.3-.2-1.7.1-3.3.7-4.9Z" fill="#fff" /><circle cx="6.4" cy="8" r=".85" fill="#5865F2" /><circle cx="9.6" cy="8" r=".85" fill="#5865F2" /></svg>
@@ -56,11 +59,11 @@ const TabLogo = ({ site }) => {
 };
 
 const MESS_TABS = [
-  { label: 'LeetCode · Problems', site: 'leetcode' },
-  { label: 'GeeksforGeeks · DSA', site: 'gfg' },
-  { label: 'Udemy · DSA Bootcamp', site: 'udemy' },
+  { label: 'keetCode · Problems', site: 'leetcode' },
+  { label: 'GeeksGeeks · DSA', site: 'gfg' },
+  { label: 'Ydemy · DSA Bootcamp', site: 'udemy' },
   { label: 'Interview Tips.pdf', site: 'pdf' },
-  { label: 'Discord · anyone free?', site: 'discord' }
+  { label: 'Discord · anyone free', site: 'discord' }
 ];
 const PLAN_ROWS = [
   { Icon: CirclePlay, mess: 'Watch… which playlist?', fix: 'Lectures, unit by unit, in order', c: '#E8801A' },
@@ -95,11 +98,76 @@ export const ProblemSolution = () => {
     return () => io.disconnect();
   }, []);
 
+  /* "Without" side: a cursor clicks "+" and each tab's title is typed in, one tab after another */
+  const barRef = useRef(null);
+  const plusRef = useRef(null);
+  const [opened, setOpened] = useState(0);   // tabs on screen
+  const [typed, setTyped] = useState(0);     // characters typed into the newest tab
+  const [loaded, setLoaded] = useState(0);   // tabs whose page has "loaded" (shows the site mark)
+  const [more, setMore] = useState(false);   // the "+41" pile
+  const [ptr, setPtr] = useState({ x: 0, y: 0, on: false, down: false });
+  const [key, setKey] = useState(null);      // { ch, n } last key pressed, shown as a keycap
+  const typedAll = more;
+
   useEffect(() => {
-    if (!auto || !live || here) return undefined;
-    const t = setTimeout(() => setFixed((v) => !v), STORY_MS);
+    if (fixed || !live) return undefined;
+    let dead = false;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const reset = () => { setOpened(0); setTyped(0); setLoaded(0); setMore(false); setKey(null); };
+    const at = (el, dx = 0, dy = 0) => {
+      const bar = barRef.current?.getBoundingClientRect();
+      const r = el?.getBoundingClientRect();
+      return bar && r ? { x: r.left - bar.left + r.width / 2 + dx, y: r.top - bar.top + r.height / 2 + dy } : { x: 0, y: 0 };
+    };
+    (async () => {
+      await wait(0);
+      if (dead) return;
+      // reduced motion: every tab is simply there
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        setOpened(MESS_TABS.length); setTyped(99); setLoaded(MESS_TABS.length); setMore(true);
+        return;
+      }
+      reset();
+      await wait(350);
+      for (let i = 0; i < MESS_TABS.length; i++) {
+        if (dead) return;
+        await frame();
+        // move to "+", press, a new empty tab opens
+        setPtr({ ...at(plusRef.current, 2, 4), on: true, down: false });
+        await wait(i === 0 ? 520 : 380);
+        if (dead) return;
+        setPtr((p) => ({ ...p, down: true }));
+        await wait(110);
+        setTyped(0);
+        setOpened(i + 1);
+        setPtr((p) => ({ ...p, down: false, y: p.y + 14 })); // hand drifts off the button while typing
+        await wait(160);
+        // type the title, a little faster on later tabs
+        const label = MESS_TABS[i].label;
+        for (let c = 1; c <= label.length; c++) {
+          if (dead) return;
+          setTyped(c);
+          setKey({ ch: label[c - 1], n: c });
+          await wait((i < 2 ? 46 : 30) + Math.random() * 30);
+        }
+        setKey(null);
+        await wait(140);
+        setLoaded(i + 1); // page "loads": the site mark replaces the spinner
+        await wait(160);
+      }
+      if (dead) return;
+      setPtr((p) => ({ ...p, on: false }));
+      setMore(true);
+    })();
+    return () => { dead = true; };
+  }, [fixed, live]);
+
+  useEffect(() => {
+    if (!auto || !live || here || (!fixed && !typedAll)) return undefined;
+    const t = setTimeout(() => setFixed((v) => !v), fixed ? STORY_MS : STORY_MS - 3500);
     return () => clearTimeout(t);
-  }, [fixed, auto, live, here, cycle]);
+  }, [fixed, auto, live, here, cycle, typedAll]);
 
   const show = (v) => { setAuto(false); setFixed(v); };
   const toggle = () => show(!fixed);
@@ -121,18 +189,29 @@ export const ProblemSolution = () => {
         <span ref={youRef} className={`hs-you ${here ? 'is-on' : ''}`} aria-hidden="true"><em>You</em></span>
         <div className={`hs-tabs ${fixed ? 'is-fixed' : ''}`}>
           {/* Tab strip */}
-          <div className="hs-tabs-bar">
+          <div className="hs-tabs-bar" ref={barRef}>
+            {/* the scripted cursor + the key being pressed */}
+            <span className={`hs-ptr ${ptr.on && !fixed ? 'is-on' : ''} ${ptr.down ? 'is-down' : ''}`} style={{ transform: `translate(${ptr.x}px, ${ptr.y}px)` }} aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16"><path d="M2.5 1.5v11.2l3-2.9 2 4.6 2-.9-2-4.5h4.2z" fill="#111827" stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" /></svg>
+              {key && <kbd key={key.n} className="hs-ptr-key">{key.ch === ' ' ? 'space' : key.ch}</kbd>}
+            </span>
             <span className="hs-tabs-dots" aria-hidden="true"><i /><i /><i /></span>
             <div className="hs-tabs-strip">
               <span className="hs-tab hs-tab-cs">
                 <img src="/cipherschools-logo.png" alt="" /> CipherSchools · Dashboard
               </span>
-              {MESS_TABS.map((t, i) => (
-                <span key={t.label} className="hs-tab hs-tab-mess" style={{ '--i': i }}>
-                  <span className="hs-tab-logo"><TabLogo site={t.site} /></span> {t.label} <X size={11} />
-                </span>
-              ))}
-              <span className="hs-tab hs-tab-more" style={{ '--i': MESS_TABS.length }}>+41</span>
+              {MESS_TABS.slice(0, opened).map((t, i) => {
+                const typing = i === opened - 1 && typed < t.label.length;
+                return (
+                  <span key={t.label} className={`hs-tab hs-tab-mess ${i === opened - 1 && !more ? 'is-active' : ''}`} style={{ '--i': i }}>
+                    <span className="hs-tab-logo">{i < loaded ? <TabLogo site={t.site} /> : <i className="hs-tab-spin" />}</span>
+                    <span className="hs-tab-title">{i === opened - 1 ? t.label.slice(0, typed) : t.label}{typing && <i className="hs-caret" />}</span>
+                    <X size={11} />
+                  </span>
+                );
+              })}
+              {more && <span className="hs-tab hs-tab-more" style={{ '--i': MESS_TABS.length }}>+41</span>}
+              {!fixed && !more && <span className="hs-tab-new" ref={plusRef} aria-hidden="true">+</span>}
             </div>
           </div>
 
@@ -165,7 +244,7 @@ export const ProblemSolution = () => {
                 <div className="hs-tabbars">
                   {Array.from({ length: 12 }, (_, k) => <i key={k} style={{ '--k': k, '--h': `${38 + ((k * 37) % 50)}%` }} />)}
                 </div>
-                <span className="hs-tabbars-label">{fixed ? 'cipherschools.com/dashboard' : 'leetcode · gfg · udemy · pdf · discord · +41'}</span>
+                <span className="hs-tabbars-label">{fixed ? 'cipherschools.com/dashboard' : 'keetcode · geeksgeeks · ydemy · pdf · discord · +41'}</span>
               </div>
 
               <div className="hs-tabs-count">
