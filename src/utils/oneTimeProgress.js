@@ -51,7 +51,7 @@ export const coursePillars = (course, progress) => {
   const tests = courseTests(course);
   const parts = [
     { key: 'lectures', label: 'Lectures', done: lectures.filter((l) => progress.watched[l.id]).length, total: lectures.length },
-    { key: 'practice', label: 'Problem', done: problems.filter((p) => progress.solved[p.id]).length, total: problems.length },
+    { key: 'practice', label: 'Practice', done: problems.filter((p) => progress.solved[p.id]).length, total: problems.length },
     { key: 'tests', label: 'Test', done: tests.filter((t) => progress.tests[t.id]?.count > 0).length, total: tests.length }
   ].filter((x) => x.total > 0).map((x) => ({ ...x, pct: pct(x.done, x.total) }));
   const overall = parts.length ? Math.round(parts.reduce((a, x) => a + x.pct, 0) / parts.length) : 0;

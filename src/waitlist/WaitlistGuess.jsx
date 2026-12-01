@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Lock } from 'lucide-react';
+import { CalendarPlus, Check, Lock, Percent } from 'lucide-react';
 import WaitlistComing from './WaitlistComing';
 import { pad, rupees } from './waitlistUtils';
 import { tick } from './sliderTick';
@@ -10,7 +10,7 @@ import { tick } from './sliderTick';
    stays hidden until launch. Skipping goes straight to the pass.
    ══════════════════════════════════════════════════════════════ */
 
-const MIN = 3000;
+const MIN = 1000;
 const MAX = 30000;
 const STEP = 500;
 
@@ -27,7 +27,13 @@ const WaitlistGuess = ({ pass, onDone }) => {
       <WaitlistComing />
 
       <section className="wl-guess-card" aria-labelledby="wl-guess-q">
-        <p id="wl-guess-q" className="wl-guess-q"><Lock size={14} /> Guess the price: <b>12 months</b> of the new plan</p>
+        <p id="wl-guess-q" className="wl-guess-q"><Lock size={14} /> Guess the price to <b>unlock perks</b></p>
+        <ul className="wl-guess-perks" aria-label="Perks">
+          <li><Percent size={13} aria-hidden="true" /> Up to 20% off</li>
+          <li className="is-or" aria-hidden="true">and</li>
+          <li><CalendarPlus size={13} aria-hidden="true" /> 2 extra months free</li>
+        </ul>
+        <p className="wl-guess-of">For 12 months of the new plan</p>
         <output className="wl-guess-num" htmlFor="wl-guess-range" key={amount}>{rupees(amount)}</output>
         <input
           id="wl-guess-range" className="wl-guess-range" type="range" min={MIN} max={MAX} step={STEP} value={amount}

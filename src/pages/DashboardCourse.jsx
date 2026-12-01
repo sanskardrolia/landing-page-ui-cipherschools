@@ -22,7 +22,7 @@ import DashboardWorkspace from './DashboardWorkspace';
 
 const TABS = [
   { id: 'watch', label: 'Lectures', Icon: CirclePlay, info: 'Every lecture of the course, unit by unit. Tick a lecture to mark it watched, or open it in the player.' },
-  { id: 'practice', label: 'Problem', Icon: ListChecks, info: 'Problems that go with each unit. Open one to solve it in the coding workspace.' },
+  { id: 'practice', label: 'Practice', Icon: ListChecks, info: 'Problems that go with each unit. Open one to solve it in the coding workspace.' },
   { id: 'test', label: 'Test', Icon: ClipboardCheck, info: `One test per unit, then a final course test. A test unlocks once you watch ${Math.round(COURSE_TEST_UNLOCK * 100)}% of its lectures.` }
 ];
 

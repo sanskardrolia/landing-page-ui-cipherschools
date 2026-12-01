@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, CircleCheck, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, CircleCheck, Lock, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { FREE_LEVELS, INDIAN_COMPANIES, FREE_PROBLEMS, FREE_TRACKS, companiesOpen, findFreeProblem, markFreeSolved, readFreeSolved, topicsFor } from '../data/freePractice';
 import { LevelBadge } from './DashboardModuleView';
 import { CheckoutPopup, CompanyTags, PlusPopup } from './PracticeCompanyLock';
 import { COMPANY_PRICE, allCompaniesOpen, readCompanyUnlocks, rupees } from '../data/companyUnlock';
 import DashboardWorkspace from './DashboardWorkspace';
+import CompanyMark from './CompanyMark';
 
 /* ══════════════════════════════════════════════════════════════
    Practice — /dashboard/practice (free DSA · Programming · SQL bank)
@@ -43,11 +44,10 @@ const FilterMenu = ({ active, onReset, children }) => {
 };
 
 /* Right column: companies in this list and how many of its problems each asks.
-   Tap companies to filter (several at once). On Core / free preview, the picked companies that
+   Tap companies to pick several. Unlocked ones filter the table; if any picked company is
+   still locked, the table isn't filtered and the centre offers to unlock it or upgrade. On Core / free preview, the picked companies that
    are still locked add up at ₹1,000 a year each; from 2 on, Plus is suggested instead. */
-const TopCompanies = ({ ctx, bank, picked, onToggle, onClear, unlocked, allOpen, onUnlocked }) => {
-  const [plus, setPlus] = useState(false);
-  const [cart, setCart] = useState(false);
+const TopCompanies = ({ bank, picked, onToggle, onClear, unlocked, allOpen }) => {
   const [find, setFind] = useState('');
   const [region, setRegion] = useState('Global');
   const all = useMemo(() => {
@@ -57,8 +57,6 @@ const TopCompanies = ({ ctx, bank, picked, onToggle, onClear, unlocked, allOpen,
   }, [bank]);
   const q = find.trim().toLowerCase();
   const list = all.filter(([c]) => (region === 'Indian') === INDIAN_COMPANIES.has(c) && (!q || c.toLowerCase().includes(q)));
-  const toBuy = allOpen ? [] : picked.filter((c) => !unlocked[c]);
-  const total = toBuy.length * COMPANY_PRICE;
   return (
     <aside className="dx-card dx-fp-co" aria-label="Top companies">
       <div className="dx-fp-co-head">
@@ -78,35 +76,50 @@ const TopCompanies = ({ ctx, bank, picked, onToggle, onClear, unlocked, allOpen,
         {list.map(([c, n]) => {
           const on = picked.includes(c);
           return (
-            <button key={c} type="button" className={`dx-fp-co-chip ${on ? 'active' : ''}`} aria-pressed={on} onClick={() => onToggle(c)}>
-              {(allOpen || unlocked[c]) && <Check size={13} className="dx-fp-co-owned" aria-label="Unlocked" />}
-              {c} <b>{n}</b>
+            <button key={c} type="button" className={`dx-fp-co-row ${on ? 'active' : ''}`} aria-pressed={on} onClick={() => onToggle(c)}>
+              <CompanyMark name={c} />
+              <span className="dx-fp-co-name">
+                <strong>{c}{(allOpen || unlocked[c]) ? <Check size={13} className="dx-fp-co-owned" aria-label="Unlocked" /> : <Lock size={12} className="dx-fp-co-lock" aria-label="Locked" />}</strong>
+                <small>{n.toLocaleString('en-IN')} {n === 1 ? 'Question' : 'Questions'}</small>
+              </span>
             </button>
           );
         })}
         {list.length === 0 && <p className="dx-muted dx-small">No companies match.</p>}
       </div>
 
-      {toBuy.length > 0 && (
-        <div className="dx-fp-co-buy">
-          <div className="dx-fp-co-sum">
-            <span>{toBuy.join(' + ')}</span>
-            <strong>{rupees(total)}<small>/year</small></strong>
-          </div>
-          <button type="button" className="dx-btn dx-btn-primary dx-fp-co-cta" onClick={() => setCart(true)}>
-            Unlock {toBuy.length === 1 ? toBuy[0] : `${toBuy.length} companies`}
-          </button>
-          {toBuy.length > 1 && (
-            <button type="button" className="dx-fp-co-plus" onClick={() => setPlus(true)}>
-              <Sparkles size={13} /> Every company with Plus <ArrowRight size={13} />
-            </button>
-          )}
-          <button type="button" className="dx-fp-clear dx-fp-co-reset" onClick={onClear}>Clear selection</button>
-        </div>
+      {picked.length > 0 && (
+        <button type="button" className="dx-fp-clear dx-fp-co-reset" onClick={onClear}>Clear {picked.length === 1 ? 'selection' : `${picked.length} companies`}</button>
       )}
-      {cart && <CheckoutPopup ctx={ctx} companies={toBuy} onPaid={onUnlocked} onClose={() => setCart(false)} />}
-      {plus && <PlusPopup ctx={ctx} compare={`these ${toBuy.length}`} onClose={() => setPlus(false)} />}
     </aside>
+  );
+};
+
+/* Centre, in place of the table, when a picked company is still locked */
+const LockedCompanies = ({ ctx, locked, onUnlocked, onClear }) => {
+  const [plus, setPlus] = useState(false);
+  const [cart, setCart] = useState(false);
+  const names = locked.length <= 3 ? locked.join(', ') : `${locked.slice(0, 2).join(', ')} and ${locked.length - 2} more`;
+  return (
+    <div className="dx-fp-locked">
+      <span className="dx-fp-locked-icon" aria-hidden="true"><Lock size={20} /></span>
+      <h3>{names} {locked.length === 1 ? 'is' : 'are'} locked</h3>
+      <p>Unlock to see the questions {locked.length === 1 ? 'this company asks' : 'these companies ask'} and filter the list by {locked.length === 1 ? 'it' : 'them'}.</p>
+      <ul className="dx-fp-locked-list" aria-label="Locked companies">
+        {locked.map((c) => <li key={c}><CompanyMark name={c} /> {c}</li>)}
+      </ul>
+      <div className="dx-fp-locked-actions">
+        <button type="button" className="dx-btn dx-btn-primary" onClick={() => setCart(true)}>
+          Unlock {locked.length === 1 ? locked[0] : `${locked.length} companies`} · {rupees(locked.length * COMPANY_PRICE)}<small>/year</small>
+        </button>
+        <button type="button" className={`dx-fp-co-plus ${locked.length > 1 ? 'is-best' : ''}`} onClick={() => setPlus(true)}>
+          <Sparkles size={13} /> Every company with Plus <ArrowRight size={13} />
+        </button>
+      </div>
+      <button type="button" className="dx-fp-clear" onClick={onClear}>Clear selection</button>
+      {cart && <CheckoutPopup ctx={ctx} companies={locked} onPaid={onUnlocked} onClose={() => setCart(false)} />}
+      {plus && <PlusPopup ctx={ctx} compare={locked.length > 1 ? `these ${locked.length}` : null} onClose={() => setPlus(false)} />}
+    </div>
   );
 };
 
@@ -132,16 +145,19 @@ const DashboardPractice = ({ ctx }) => {
     setPicked([]);
   }
 
+  // a picked company that's still locked means no company filter, just the unlock offer
+  const locked = useMemo(() => (allOpen ? [] : picked.filter((c) => !unlocked[c])), [allOpen, picked, unlocked]);
+  const byCompany = useMemo(() => (locked.length ? [] : picked), [locked, picked]);
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return bank.filter((p) => (
       (level === 'All' || p.level === level)
       && (topic === 'All' || p.topics.includes(topic))
       && (status === 'All' || (status === 'Solved') === !!solved[p.id])
-      && (!picked.length || p.companies.some((c) => picked.includes(c)))
+      && (!byCompany.length || p.companies.some((c) => byCompany.includes(c)))
       && (!q || p.title.toLowerCase().includes(q) || p.companies.some((c) => c.toLowerCase().includes(q)) || p.topics.some((t) => t.toLowerCase().includes(q)))
     ));
-  }, [bank, query, level, topic, status, picked, solved]);
+  }, [bank, query, level, topic, status, byCompany, solved]);
 
   const count = (lv) => {
     const all = bank.filter((p) => p.level === lv);
@@ -216,6 +232,11 @@ const DashboardPractice = ({ ctx }) => {
         {filtered && <button type="button" className="dx-fp-clear" onClick={clear}>Clear</button>}
       </div>
 
+      {locked.length > 0 ? (
+        <div className="dx-card dx-fp-card">
+          <LockedCompanies ctx={ctx} locked={locked} onUnlocked={() => setUnlocked(readCompanyUnlocks())} onClear={() => setPicked([])} />
+        </div>
+      ) : (
       <div className="dx-card dx-fp-card">
         <table className="dx-ptable dx-fp-table">
           <thead>
@@ -266,8 +287,9 @@ const DashboardPractice = ({ ctx }) => {
           </div>
         )}
       </div>
+      )}
       </div>
-      <TopCompanies ctx={ctx} bank={bank} picked={picked} onToggle={togglePick} onClear={() => setPicked([])} unlocked={unlocked} allOpen={allOpen} onUnlocked={() => setUnlocked(readCompanyUnlocks())} />
+      <TopCompanies bank={bank} picked={picked} onToggle={togglePick} onClear={() => setPicked([])} unlocked={unlocked} allOpen={allOpen} />
       </div>
     </div>
   );

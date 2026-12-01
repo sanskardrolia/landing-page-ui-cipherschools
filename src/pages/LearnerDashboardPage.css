@@ -4316,3 +4316,75 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
   .dx-act-topics-list { grid-template-columns: 1fr; }
   .dx-act-topic { grid-template-columns: minmax(0, 1fr) 72px 50px; gap: 10px; }
 }
+
+/* Top Companies as a list: mark, name, question count, recent-questions trend.
+   One company picked at a time. */
+.dx-fp-co .dx-fp-co-list { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; margin: 0 -8px; }
+.dx-fp-co-row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%;
+  padding: 9px 8px; font: inherit; text-align: left; color: var(--text); background: none; border: 0;
+  border-bottom: 1px solid var(--line); border-radius: 0; cursor: pointer; transition: background 0.15s;
+}
+.dx-fp-co-row:last-child { border-bottom: 0; }
+.dx-fp-co-row:hover { background: var(--card-hover, rgba(0, 0, 0, 0.03)); }
+.dx-fp-co-row.active { background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.dx-co-mark {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0;
+  background: #FFFFFF; border: 1px solid var(--line); border-radius: 8px;
+}
+.dx-co-mark.is-initial { font-size: 1rem; font-weight: 800; color: #FFFFFF; }
+.dx-fp-co-name { display: flex; flex-direction: column; min-width: 0; }
+.dx-fp-co-name strong { display: inline-flex; align-items: center; gap: 5px; font-size: 0.92rem; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dx-fp-co-name small { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dx-fp-co-row.active .dx-fp-co-name strong { color: var(--accent); }
+.dx-fp-co-trend { display: inline-flex; align-items: center; gap: 4px; font-size: 0.86rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+/* a faint edge so dark tiles (CRED, Apple, Uber) still read on a dark card */
+.dx-co-mark { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent); }
+/* company marks in one neutral colour on a plain tile */
+.dx-co-mark, .dx-co-mark.is-initial { color: var(--muted); background: var(--card, #fff); border-color: var(--line); }
+.dx-co-mark.is-initial { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; }
+.dx-fp-co-row.active .dx-co-mark { color: var(--text); }
+
+/* a downloaded logo file, shown as a grey silhouette via mask */
+.dx-co-file {
+  display: block; width: 26px; height: 22px; background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat;
+}
+
+.dx-co-file { width: 20px; height: 20px; }
+.dx-co-file.is-wide { width: 30px; height: 22px; }
+.dx-co-img { display: block; width: 22px; height: 22px; object-fit: contain; filter: grayscale(1) contrast(1.1); opacity: 0.75; }
+.dx-fp-co-row.active .dx-co-img { opacity: 1; }
+
+/* centre panel when a picked company is still locked */
+.dx-fp-locked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 44px 20px 36px; text-align: center; }
+.dx-fp-locked-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.dx-fp-locked h3 { margin: 4px 0 0; font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.dx-fp-locked > p { margin: 0; max-width: 420px; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+.dx-fp-locked-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0 4px; padding: 0; }
+.dx-fp-locked-list li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; font-size: 0.84rem; font-weight: 600; color: var(--text); border: 1px solid var(--line); border-radius: 999px; }
+.dx-fp-locked-list .dx-co-mark { width: 26px; height: 26px; border-radius: 50%; }
+.dx-fp-locked-list .dx-co-mark svg { width: 14px; height: 14px; }
+.dx-fp-locked-list .dx-co-file { width: 16px; height: 14px; }
+.dx-fp-locked-list .dx-co-img { width: 16px; height: 16px; }
+.dx-fp-locked-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.dx-fp-locked-actions .dx-btn small { margin-left: 2px; font-size: 0.72rem; font-weight: 500; opacity: 0.8; }
+.dx-fp-locked-actions .dx-fp-co-plus { padding: 0 14px; height: auto; min-height: 38px; }
+.dx-fp-locked-actions .dx-fp-co-plus.is-best { outline: 1px solid var(--accent); }
+.dx-fp-co-lock { color: var(--muted); opacity: 0.7; }
+/* the FREE heading joins the tree with the same short tick as PRO */
+.dx-nav-sub > li > .dx-nav-subhead { position: relative; min-height: 32px; padding-top: 6px; padding-bottom: 6px; }
+.dx-nav-sub > li > .dx-nav-subhead::before {
+  content: ''; position: absolute; left: -12px; top: 50%; width: 8px; height: 1px; background: var(--line-strong);
+}
+
+/* Ask Buddy A.I. floating above the right end of the Test Cases bar */
+.dx-console { position: relative; }
+.dx-ws-ai-float {
+  position: absolute; right: 14px; bottom: calc(100% + 12px); z-index: 3; margin: 0;
+  height: 36px; padding: 0 14px;
+  background: var(--card); border-color: var(--line-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.dx-ws-ai-float:hover { border-color: var(--accent); transform: translateY(-1px); }
+@media (prefers-reduced-motion: no-preference) { .dx-ws-ai-float { transition: transform 0.15s, border-color 0.15s; } }

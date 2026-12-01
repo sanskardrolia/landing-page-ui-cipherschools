@@ -309,7 +309,7 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
           {practiceOpen && (
             <ul className="dx-nav-sub">
               <li>
-                <span className="dx-nav-subhead">Sheet <span className="dx-nav-free">Free</span></span>
+                <span className="dx-nav-subhead">Free</span>
                 <ul className="dx-nav-sub dx-nav-sub2">
                   {SHEETS.map((sh) => (
                     <li key={sh.track}>
@@ -323,8 +323,8 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
               </li>
               <li>
                 <Link to="/dashboard/practice/dsa-pro" className={`dx-nav-subitem ${onDsaPro ? 'active' : ''} ${ctx.preview ? 'is-locked' : ''}`} onClick={onClose}
-                  title={ctx.preview ? 'DSA Pro is included in every plan' : 'DSA Pro'}>
-                  <span className="dx-nav-text">DSA Pro</span>
+                  title={ctx.preview ? 'Pro is included in every plan' : 'Pro'}>
+                  <span className="dx-nav-text">PRO</span>
                   {ctx.preview && <Lock size={12} className="dx-nav-lock" aria-label="Locked: needs a plan" />}
                 </Link>
               </li>

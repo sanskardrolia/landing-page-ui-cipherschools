@@ -20,7 +20,7 @@ import { previewFree } from '../utils/previewAccess';
 
 const TABS = [
   { id: 'watch', label: 'Lectures', short: 'Lectures', Icon: CirclePlay },
-  { id: 'practice', label: 'Problem', short: 'Problem', Icon: ListChecks },
+  { id: 'practice', label: 'Practice', short: 'Practice', Icon: ListChecks },
   { id: 'test', label: 'Proctored Tests', short: 'Test', Icon: ClipboardCheck },
   { id: 'interview', label: 'Mock Interview', short: 'Interview', Icon: Mic }
 ];
@@ -31,7 +31,7 @@ const pct = (done, total) => (total ? Math.round((done / total) * 100) : 0);
 /* The four pillars, done / total, across some sections of a module (ids as the tabs use them) */
 const PILLAR_KEYS = [
   { key: 'lectures', label: 'Lectures' },
-  { key: 'practice', label: 'Problem' },
+  { key: 'practice', label: 'Practice' },
   { key: 'tests', label: 'Tests' },
   { key: 'mock', label: 'Mock' }
 ];
@@ -277,7 +277,7 @@ export const DsaProView = ({ ctx }) => {
             <p className="dx-muted">Unit-wise DSA problems with company tags, Problem of the Day and the coding workspace. Included in every plan.</p>
             <div className="dx-dsapro-card-btns">
               <button type="button" className="dx-btn dx-btn-primary" onClick={() => ctx.lockedTap(mod)}>See plans</button>
-              <Link to="/dashboard/practice" className="dx-btn dx-btn-ghost">Try the free Sheet</Link>
+              <Link to="/dashboard/practice" className="dx-btn dx-btn-ghost">Start FREE Practicing</Link>
             </div>
           </div>
         </div>

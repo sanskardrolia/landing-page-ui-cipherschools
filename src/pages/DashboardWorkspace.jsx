@@ -175,9 +175,6 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
           <button type="button" className={`dx-ws-tab ${leftTab === 'subs' ? 'active' : ''}`} onClick={() => setLeftTab('subs')}>
             <Clock size={16} /> Submissions{subs.length > 0 && <span className="dx-count">{subs.length}</span>}
           </button>
-          <button type="button" className={`dx-ws-ai-btn ${aiOpen ? 'active' : ''}`} onClick={toggleAi} aria-pressed={aiOpen}>
-            <AiOrb size={16} still /> Ask Buddy A.I.
-          </button>
         </div>
 
         <div className="dx-ws-scroll">
@@ -326,6 +323,12 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
         </div>
 
         <div className={`dx-console ${consoleOpen ? 'open' : ''}`}>
+          {/* Ask Buddy A.I. floats over the editor, just above the Test Cases bar on the right */}
+          {!aiOpen && (
+            <button type="button" className="dx-ws-ai-btn dx-ws-ai-float" onClick={toggleAi}>
+              <AiOrb size={16} still /> Ask Buddy A.I.
+            </button>
+          )}
           <div className="dx-console-head">
             <button type="button" className={`dx-console-tab ${consoleTab === 'cases' ? 'active' : ''}`} onClick={() => { setConsoleTab('cases'); setConsoleOpen(true); }}>Test Cases</button>
             <button type="button" className={`dx-console-tab ${consoleTab === 'result' ? 'active' : ''}`} onClick={() => { setConsoleTab('result'); setConsoleOpen(true); }}>Result</button>

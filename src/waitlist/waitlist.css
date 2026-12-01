@@ -530,3 +530,55 @@
 /* share buttons: one-line labels; stack when the card is too narrow */
 #root .wl-ref-share .wl-btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 @media (max-width: 380px) { #root .wl-ref-share { grid-template-columns: 1fr; } }
+
+/* longer lines: let them wrap, icon pinned to the first line; "and more" quieter */
+#root .wl-guess-split .wl-beyond li { white-space: normal; align-items: flex-start; line-height: 1.35; }
+#root .wl-guess-split .wl-beyond li svg { margin-top: 2px; }
+#root .wl-beyond li.is-more { font-weight: 500; color: var(--mut); }
+#root .wl-beyond li.is-more svg { color: var(--mut); }
+@media (max-width: 860px) {
+  #root .wl-guess-split .wl-beyond { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+
+/* company marks under the tests line: small, neutral grey, quiet */
+#root .wl-beyond-logos { display: flex; align-items: center; gap: 12px; margin-top: 7px; color: #9A9A9A; }
+#root .wl-guess-split .wl-beyond li .wl-beyond-logos svg { width: 16px; height: 16px; margin: 0; color: #9A9A9A; }
+#root .wl-beyond-logos em { font-style: normal; font-size: 0.75rem; font-weight: 500; color: #9A9A9A; }
+
+/* perks you can unlock by guessing: two light orange tags under the question */
+#root .wl-guess-perks { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#root .wl-guess-perks li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #FFF4E8; color: #B45309; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+#root .wl-guess-perks li svg { color: var(--o); }
+#root .wl-guess-of { margin: 14px 0 -4px; font-size: 0.75rem; color: var(--mut); text-align: center; letter-spacing: 0.01em; }
+#root .wl-guess-perks { align-items: center; }
+#root .wl-guess-perks li.is-or { padding: 0; background: none; color: var(--mut); font-weight: 500; }
+@media (max-width: 400px) { #root .wl-guess-perks { gap: 6px; } #root .wl-guess-perks li { padding: 5px 9px; font-size: 0.76rem; } }
+
+/* ═══ Post-join, rebalanced: words on the left (who you are in line + how
+   to move up), the pass on its own on the right. Phones: heading, pass,
+   then sharing. ═══ */
+#root .wl-done {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "head pass" "ref pass"; align-content: center; align-items: start;
+  column-gap: clamp(32px, 6vw, 88px); row-gap: 0;
+}
+#root .wl-done-main { grid-area: head; }
+#root .wl-done-pass { grid-area: pass; align-self: center; display: flex; flex-direction: column; align-items: center; }
+#root .wl-done .wl-done-pass .wl-pass-wrap.is-lg { margin: 0; width: 100%; max-width: min(500px, calc((100dvh - 200px) * 1.586)); }
+#root .wl-done h2 { font-size: clamp(2rem, min(3.8vw, 6.6vh), 3.3rem); }
+/* the referral, as an open block under a hairline instead of a boxed card */
+#root .wl-done .wl-ref {
+  grid-area: ref; flex: none; width: 100%; max-width: 480px; margin-top: 3.2vh; padding: 3vh 0 0;
+  background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
+}
+#root .wl-done .wl-ref h3 { font-size: 1.1rem; }
+#root .wl-done .wl-ref-sub { font-size: 0.86rem; }
+#root .wl-done .wl-ref-link { margin-top: 14px; }
+#root .wl-done .wl-ref-more { margin-top: 14px; font-size: 0.84rem; font-weight: 500; color: var(--mut); }
+#root .wl-done .wl-ref .wl-again { margin: 14px 0 0; }
+@media (max-width: 900px) {
+  #root .wl-done { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pass" "ref"; }
+  #root .wl-done-pass { margin-top: 3vh; align-items: flex-start; }
+  #root .wl-done .wl-done-pass .wl-pass-wrap.is-lg { max-width: 100%; }
+  #root .wl-done .wl-ref { max-width: none; }
+}

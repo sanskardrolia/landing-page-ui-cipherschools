@@ -1,4 +1,14 @@
-import { Bug, Check, ClipboardList, Mic, Network, Wand2 } from 'lucide-react';
+import { Check, Code2, Mic, Plus, ShieldCheck } from 'lucide-react';
+import { SiAtlassian, SiGoogle, SiPostman, SiRazorpay, SiSwiggy } from 'react-icons/si';
+
+/* a few company marks for the company-specific tests, in neutral grey */
+const COMPANIES = [
+  { name: 'Google', Icon: SiGoogle },
+  { name: 'Atlassian', Icon: SiAtlassian },
+  { name: 'Postman', Icon: SiPostman },
+  { name: 'Razorpay', Icon: SiRazorpay },
+  { name: 'Swiggy', Icon: SiSwiggy }
+];
 
 /* ══════════════════════════════════════════════════════════════
    "What's coming" (after joining): open text, no tiles.
@@ -7,11 +17,10 @@ import { Bug, Check, ClipboardList, Mic, Network, Wand2 } from 'lucide-react';
    ══════════════════════════════════════════════════════════════ */
 
 const BEYOND = [
-  { Icon: ClipboardList, label: 'Practice questions' },
-  { Icon: Network, label: 'System design' },
-  { Icon: Bug, label: 'Debugging' },
-  { Icon: Mic, label: 'Mock interviews' },
-  { Icon: Wand2, label: 'Vibe coding' }
+  { Icon: Code2, label: 'Practice DSA, system design & dev as you learn' },
+  { Icon: Mic, label: 'AI-powered mock interviews' },
+  { Icon: ShieldCheck, label: 'AI-proctored, company-specific tests', logos: true },
+  { Icon: Plus, label: 'and more', more: true }
 ];
 
 const WaitlistComing = () => (
@@ -19,8 +28,19 @@ const WaitlistComing = () => (
     <h2 id="wl-coming-h" className="wl-sr">What&apos;s coming</h2>
     <p className="wl-beyond-lede">We&apos;re bringing more than lectures:</p>
     <ul className="wl-beyond">
-      {BEYOND.map(({ Icon, label }, i) => (
-        <li key={label} style={{ '--n': i }}><Icon size={15} aria-hidden="true" />{label}</li>
+      {BEYOND.map(({ Icon, label, more, logos }, i) => (
+        <li key={label} className={more ? 'is-more' : undefined} style={{ '--n': i }}>
+          <Icon size={15} aria-hidden="true" />
+          <span>
+            {label}
+            {logos && (
+              <span className="wl-beyond-logos" aria-label="like Google, Atlassian, Postman, Razorpay, Swiggy">
+                {COMPANIES.map(({ name, Icon: Mark }) => <Mark key={name} title={name} aria-hidden="true" />)}
+                <em>+ more</em>
+              </span>
+            )}
+          </span>
+        </li>
       ))}
     </ul>
     <p className="wl-beyond-get">

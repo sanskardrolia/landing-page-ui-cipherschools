@@ -6,7 +6,7 @@ import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
 import WaitlistDoodles from './WaitlistDoodles';
 import WaitlistGuess from './WaitlistGuess';
-import { REFERRAL_GOAL, downloadPass, isEmail, joinWaitlist, nameFrom, pad, referralsFor, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
+import { downloadPass, isEmail, joinWaitlist, nameFrom, pad, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -139,7 +139,6 @@ const WaitlistPage = () => {
   };
 
   const url = pass ? shareUrl(pass.code) : '';
-  const refs = pass ? referralsFor(pass.code) : 0;
   const copy = () => navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});
   const linkedIn = pass ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` : '#';
   // WhatsApp: the message and the link go in one text (opens the app on phones, WhatsApp Web on desktop)
@@ -210,6 +209,9 @@ const WaitlistPage = () => {
               <i aria-hidden="true" />
               <span className="is-behind"><b key={extra}>{(count + extra - pass.number).toLocaleString('en-IN')}</b> joined after you <em className="wl-line-live" aria-hidden="true" /></span>
             </div>
+          </section>
+
+          <section className="wl-done-pass" aria-label="Your pass">
             <WaitlistPass pass={pass} qr={qr} size="lg" />
             <button type="button" className="wl-dl" onClick={() => downloadPass({ name: nameFrom(pass.email), number: pass.number, joined: pass.joined, code: pass.code, qr })}>
               <Download size={14} /> Download your pass
@@ -219,14 +221,6 @@ const WaitlistPage = () => {
           <aside className="wl-ref" aria-label="Refer friends">
             <h3>Want to move up the list?</h3>
             <p className="wl-ref-sub">Invite friends and classmates to join the waitlist too.</p>
-
-            <div className="wl-ref-goal">
-              <span>Refer {REFERRAL_GOAL} friends for a surprise</span>
-              <b>{Math.min(refs, REFERRAL_GOAL)}/{REFERRAL_GOAL}</b>
-            </div>
-            <span className="wl-ref-bar" aria-hidden="true">
-              {Array.from({ length: REFERRAL_GOAL }, (_, i) => <i key={i} className={i < refs ? 'is-on' : ''} />)}
-            </span>
 
             <div className="wl-ref-link">
               <input readOnly value={url} aria-label="Your invite link" onFocus={(e) => e.target.select()} />
@@ -244,7 +238,6 @@ const WaitlistPage = () => {
                 Share on LinkedIn
               </a>
             </div>
-            <button type="button" className="wl-again" onClick={() => { setPass(null); setEmail(''); setExtra(0); setState('idle'); }}>Use another email</button>
           </aside>
         </main>
       )}
