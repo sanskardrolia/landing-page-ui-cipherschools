@@ -90,7 +90,13 @@ export const downloadPass = async ({ name, number, joined, code, qr }) => {
 
   g.fillStyle = '#F3912E'; g.font = '800 34px Unbounded, Inter, sans-serif'; g.fillText('CIPHERSCHOOLS', 72, 104);
   g.fillStyle = '#C2620A'; g.font = '600 24px "JetBrains Mono", monospace'; g.fillText('EARLY ACCESS PASS', 72, 146);
-  g.fillStyle = '#8A8580';
+  // the joining gift, as a badge top right (same as on screen)
+  g.font = '700 24px "JetBrains Mono", monospace';
+  const perk = '+2 MONTHS PRO FREE';
+  const pw = g.measureText(perk).width + 48;
+  g.fillStyle = '#FFF4E8'; g.strokeStyle = 'rgba(243,145,46,0.45)'; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(W - 72 - pw, 66, pw, 54, 10); g.fill(); g.stroke();
+  g.fillStyle = '#B45309'; g.fillText(perk, W - 72 - pw + 24, 102);
 
   g.fillStyle = '#8A8580'; g.font = '600 22px "JetBrains Mono", monospace'; g.fillText('WAITLIST NO.', 72, 300);
   g.fillStyle = '#0B0B0D'; g.font = '800 150px Unbounded, Inter, sans-serif'; g.fillText(`#${pad(number)}`, 64, 440);

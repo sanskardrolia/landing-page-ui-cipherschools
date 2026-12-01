@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, Copy, Download, Loader2, ScanSearch, Sparkles, Wrench, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Copy, Download, Gift, Loader2, ScanSearch, Sparkles, Wrench, X } from 'lucide-react';
 import { markWaitlistSeen } from './waitlistGate';
 import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
@@ -22,12 +22,6 @@ const ROWS = 10;
 // stable pseudo-random delay per pixel, so the dissolve looks scattered
 const CELLS = Array.from({ length: COLS * ROWS }, (_, i) => ((i * 7919) % 97) / 97);
 
-/* Headline words fade up out of a soft blur, one after another */
-const Words = ({ text, from = 0, className = '' }) => (
-  <span className={className}>
-    {text.split(' ').map((w, i) => <span key={i} className="wl-word" style={{ '--i': from + i }}>{w}{' '}</span>)}
-  </span>
-);
 
 /* Soft gradient trail behind the cursor (canvas; skipped on touch screens and reduced motion) */
 const CursorTrail = () => {
@@ -149,7 +143,11 @@ const WaitlistPage = () => {
       <header className="wl-top">
         <a href="/" className="wl-logo"><img src="/cipherschools-logo.png" alt="" /> CipherSchools</a>
         <span className="wl-top-right">
-          <span className="wl-live"><i /> {(count + extra).toLocaleString('en-IN')} joined</span>
+          {/* on the pass page the heading already says where they are, so the top right
+              shows only what keeps changing: how many joined after them */}
+          {state === 'done' && pass
+            ? <span className="wl-live" aria-label="Joined after you"><i /> <span><b key={extra}>{(count + extra - pass.number).toLocaleString('en-IN')}</b> <span className="wl-live-long">joined </span>after you</span></span>
+            : <span className="wl-live"><i /> {(count + extra).toLocaleString('en-IN')} joined</span>}
           <button type="button" className="wl-close" onClick={() => navigate('/')} aria-label="Close the waitlist and go to the homepage" title="Close">
             <X size={18} />
           </button>
@@ -159,20 +157,22 @@ const WaitlistPage = () => {
       {state !== 'done' && state !== 'guess' ? (
         <main className="wl-hero">
           {ref && <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span>}
-          <h1 aria-label="New chapter begins. DSA alone doesn't define engineering talent anymore. Google has already made its move.">
+          <h1 aria-label="CipherSchools is upgrading for an A.I. Era.">
             <span>
-              <span className="wl-word" style={{ '--i': 0 }}>New{' '}</span>
-              <span className="wl-word wl-h-brand" style={{ '--i': 1 }}>chapter{' '}</span>
-              <span className="wl-word" style={{ '--i': 2 }}>begins</span>
-            </span>
-            <span className="wl-h-sorry" aria-hidden="true">
-              <Words text="DSA alone doesn't define engineering talent anymore." from={3} />
-              <Words text="Google has already made its move." from={10} className="wl-h-more" />
+              <span className="wl-word" style={{ '--i': 0 }}>CipherSchools{' '}</span>
+              <span className="wl-word" style={{ '--i': 1 }}>is{' '}</span>
+              <span className="wl-word" style={{ '--i': 2 }}>upgrading{' '}</span>
+              <span className="wl-word" style={{ '--i': 3 }}>for{' '}</span>
+              <span className="wl-nowrap">
+                <span className="wl-word" style={{ '--i': 4 }}>an{' '}</span>
+                <span className="wl-word wl-h-brand" style={{ '--i': 5 }}>A.I.{' '}</span>
+                <span className="wl-word wl-h-brand" style={{ '--i': 6 }}>Era</span>
+              </span>
             </span>
           </h1>
-          {/* the same message, as a glance instead of a paragraph */}
-          <p className="wl-sub wl-tests" aria-label="Tech interviews now test how you read, review and build code with AI, not just DSA. We're building what gets you ready.">
-            <span className="wl-tests-label">Interviews now test how you</span>
+          {/* why, in one line, then the three skills as a glance */}
+          <p className="wl-sub wl-tests" aria-label="DSA isn't enough anymore. Interviews now test how you read, review and build code with A.I.">
+            <span className="wl-tests-label"><b>DSA isn&apos;t enough anymore.</b> <span className="wl-nowrap">Interviews test how you</span></span>
             <span className="wl-tests-row" aria-hidden="true">
               <span className="wl-test"><BookOpen size={15} /> Read</span>
               <span className="wl-test"><ScanSearch size={15} /> Review</span>
@@ -180,6 +180,7 @@ const WaitlistPage = () => {
             </span>
           </p>
 
+          <p className="wl-offer"><Gift size={15} aria-hidden="true" /> Join now, get <b>2 months of Pro access FREE</b></p>
           <form className={`wl-form ${state === 'error' ? 'is-shake' : ''}`} onSubmit={submit} noValidate onAnimationEnd={() => state === 'error' && setState('idle')}>
             <input
               type="email" value={email} placeholder="you@email.com" aria-label="Email address" autoComplete="email"
@@ -189,7 +190,7 @@ const WaitlistPage = () => {
               {state === 'loading' ? <><Loader2 size={16} className="wl-spin" /> Joining</> : <>Join waitlist <ArrowRight size={16} /></>}
             </button>
           </form>
-          <p className={`wl-note ${state === 'error' ? 'is-err' : ''}`}>{state === 'error' ? 'That email looks off. Try again?' : 'Early access and launch perks for everyone on the list. No spam.'}</p>
+          <p className={`wl-note ${state === 'error' ? 'is-err' : ''}`}>{state === 'error' ? 'That email looks off. Try again?' : 'You’ll receive Pro access once we launch. No spam.'}</p>
         </main>
       ) : state === 'guess' ? (
         <WaitlistGuess pass={pass} onDone={(amount) => {
@@ -203,12 +204,8 @@ const WaitlistPage = () => {
           <section className="wl-done-main">
             <h2>You&apos;re on the list at <em>#{pad(pass.number)}</em></h2>
             <p className="wl-sub">Thanks for joining, {nameFrom(pass.email).split(' ')[0]}. You&apos;ll be the first to know when we launch, so keep an eye on your inbox.</p>
+            <p className="wl-perk"><Gift size={16} aria-hidden="true" /> <span><b>2 months of Pro access</b> <span className="wl-nowrap">for FREE</span><small>You&apos;ll receive it once we launch.</small></span></p>
             {pass.guess != null && <p className="wl-guessed">Your 12-month guess: <b>{rupees(pass.guess)}</b> · real price at launch</p>}
-            <div className="wl-line" aria-label="Your place in line">
-              <span><b>{(pass.number - 1).toLocaleString('en-IN')}</b> people ahead of you</span>
-              <i aria-hidden="true" />
-              <span className="is-behind"><b key={extra}>{(count + extra - pass.number).toLocaleString('en-IN')}</b> joined after you <em className="wl-line-live" aria-hidden="true" /></span>
-            </div>
           </section>
 
           <section className="wl-done-pass" aria-label="Your pass">
@@ -219,7 +216,6 @@ const WaitlistPage = () => {
           </section>
 
           <aside className="wl-ref" aria-label="Refer friends">
-            <h3>Want to move up the list?</h3>
             <p className="wl-ref-sub">Invite friends and classmates to join the waitlist too.</p>
 
             <div className="wl-ref-link">
