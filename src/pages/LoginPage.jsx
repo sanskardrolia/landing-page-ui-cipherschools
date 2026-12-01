@@ -1,13 +1,26 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, CheckCircle2, Lock, Mail, User, KeyRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, CheckCircle2, Lock, Mail, RotateCw, User, KeyRound } from 'lucide-react';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../data/demoAccounts';
 import { signIn } from '../utils/auth';
 import './LoginPage.css';
 
+/* Forgot password (DEMO, no email is really sent):
+   'forgot' asks for the email → 'sent' says a link went out *if* an account exists
+   (never confirms whether it does) → the link opens /login?reset=<token> → 'reset'
+   asks for the new password twice → 'reset-done'. Swap in the real API calls later. */
+const RESET_LINK_TTL = '30 minutes';
+const RESEND_WAIT = 30; // seconds before "Resend" works again
+const MIN_PASSWORD = 8;
+
 const LoginPage = () => {
-  const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup' | 'invite'
+  const [params] = useSearchParams();
+  // 'login' | 'signup' | 'invite' | 'forgot' | 'sent' | 'reset' | 'reset-done'
+  const [authMode, setAuthMode] = useState(() => (params.get('reset') ? 'reset' : 'login'));
   const [showPassword, setShowPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [wait, setWait] = useState(0); // resend countdown
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -19,6 +32,32 @@ const LoginPage = () => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const main = authMode === 'login' || authMode === 'signup';
+
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const switchMode = (mode) => { setError(''); setBusy(false); setAuthMode(mode); };
+  const backToLogin = () => {
+    if (params.get('reset')) navigate('/login', { replace: true });
+    setNewPassword(''); setConfirmPassword(''); setShowPassword(false);
+    switchMode('login');
+  };
+  const sendResetLink = () => {
+    setBusy(true);
+    setTimeout(() => { setBusy(false); setWait(RESEND_WAIT); setAuthMode('sent'); }, 700);
+  };
+  // DEMO: stands in for tapping the link inside the email
+  const openResetLink = () => {
+    navigate('/login?reset=demo-link', { replace: true });
+    setNewPassword(''); setConfirmPassword('');
+    switchMode('reset');
+  };
+  const longEnough = newPassword.length >= MIN_PASSWORD;
+  const matches = confirmPassword.length > 0 && newPassword === confirmPassword;
 
   // DEMO: log in / sign up opens the dashboard — the paid one for a plan, else the preview
   const go = (result) => {
@@ -28,6 +67,18 @@ const LoginPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
+    if (authMode === 'forgot') {
+      if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) { setError('Enter a valid email address.'); return; }
+      sendResetLink();
+      return;
+    }
+    if (authMode === 'reset') {
+      if (!longEnough) { setError(`Use at least ${MIN_PASSWORD} characters.`); return; }
+      if (!matches) { setError('The two passwords don’t match.'); return; }
+      setBusy(true);
+      setTimeout(() => { setBusy(false); navigate('/login', { replace: true }); setAuthMode('reset-done'); }, 700);
+      return;
+    }
     if (authMode === 'invite') {
       setSubmitted(true);
       setTimeout(() => setSubmitted(false), 3000);
@@ -159,17 +210,25 @@ const LoginPage = () => {
                 {authMode === 'login' && 'Welcome back'}
                 {authMode === 'signup' && 'Create your account'}
                 {authMode === 'invite' && 'Join with Invite Code'}
+                {authMode === 'forgot' && 'Reset your password'}
+                {authMode === 'sent' && 'Check your email'}
+                {authMode === 'reset' && 'Set a new password'}
+                {authMode === 'reset-done' && 'Password updated'}
               </h1>
               
               <p className="login-sub-text">
                 {authMode === 'login' && 'Enter your credentials to access CipherSchools Eco-system'}
                 {authMode === 'signup' && 'Start learning, practicing, and building production projects today.'}
                 {authMode === 'invite' && 'Enter your university or campus cohort code to unlock access.'}
+                {authMode === 'forgot' && 'Enter the email you use for CipherSchools and we’ll send you a link to reset your password.'}
+                {authMode === 'sent' && <>If an account exists for <strong>{formData.email.trim()}</strong>, we’ve sent a link to reset your password.</>}
+                {authMode === 'reset' && 'Choose a new password for your CipherSchools account.'}
+                {authMode === 'reset-done' && 'Your password has been changed. Log in with your new password.'}
               </p>
             </div>
 
-            {/* Auth Mode Tabs Toggle (Hidden in Invite Code mode) */}
-            {authMode !== 'invite' && (
+            {/* Auth Mode Tabs Toggle (only for log in / sign up) */}
+            {main && (
               <div className="login-mode-tabs">
                 <button 
                   type="button"
@@ -188,8 +247,41 @@ const LoginPage = () => {
               </div>
             )}
 
+            {/* Reset link sent: no form, just what happens next */}
+            {authMode === 'sent' && (
+              <div className="login-reset-note animate-fade-in">
+                <ul>
+                  <li>The link works for {RESET_LINK_TTL}.</li>
+                  <li>Not in your inbox? Check spam or promotions.</li>
+                </ul>
+                <button type="button" className="login-submit-btn" onClick={openResetLink}>
+                  <span>Open the reset link (demo)</span>
+                  <ArrowRight size={17} />
+                </button>
+                <p className="login-reset-resend">
+                  Didn’t get it?{' '}
+                  <button type="button" onClick={sendResetLink} disabled={wait > 0 || busy}>
+                    <RotateCw size={13} /> {busy ? 'Sending…' : wait > 0 ? `Resend in ${wait}s` : 'Resend link'}
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" onClick={() => switchMode('forgot')}>Use a different email</button>
+                </p>
+              </div>
+            )}
+
+            {/* Password changed */}
+            {authMode === 'reset-done' && (
+              <div className="login-reset-note is-done animate-fade-in">
+                <button type="button" className="login-submit-btn" onClick={backToLogin}>
+                  <span>Back to log in</span>
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            )}
+
             {/* Form */}
-            <form onSubmit={handleSubmit} className="login-form">
+            {authMode !== 'sent' && authMode !== 'reset-done' && (
+            <form onSubmit={handleSubmit} className="login-form" noValidate={authMode === 'forgot' || authMode === 'reset'}>
               
               {/* Name (Sign Up only) */}
               {authMode === 'signup' && (
@@ -209,7 +301,7 @@ const LoginPage = () => {
               )}
 
               {/* Email */}
-              {authMode !== 'invite' && (
+              {(main || authMode === 'forgot') && (
                 <div className="login-input-group">
                   <label className="login-input-label">Email Address</label>
                   <div className="login-input-wrap">
@@ -219,19 +311,53 @@ const LoginPage = () => {
                       placeholder="name@university.edu" 
                       value={formData.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
+                      autoFocus={authMode === 'forgot'}
                       required
                     />
                   </div>
                 </div>
               )}
 
+              {/* New password, twice (from the emailed link) */}
+              {authMode === 'reset' && (
+                <>
+                  <div className="login-input-group">
+                    <label className="login-input-label" htmlFor="login-new-pwd">New password</label>
+                    <div className="login-input-wrap">
+                      <Lock size={17} className="login-input-icon" />
+                      <input
+                        id="login-new-pwd" type={showPassword ? 'text' : 'password'} placeholder="At least 8 characters"
+                        value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" autoFocus required
+                      />
+                      <button type="button" className="login-pwd-toggle" onClick={() => setShowPassword(!showPassword)} title={showPassword ? 'Hide passwords' : 'Show passwords'}>
+                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="login-input-group">
+                    <label className="login-input-label" htmlFor="login-confirm-pwd">Retype new password</label>
+                    <div className="login-input-wrap">
+                      <Lock size={17} className="login-input-icon" />
+                      <input
+                        id="login-confirm-pwd" type={showPassword ? 'text' : 'password'} placeholder="Type it again"
+                        value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" required
+                      />
+                    </div>
+                  </div>
+                  <ul className="login-pwd-rules" aria-live="polite">
+                    <li className={longEnough ? 'is-ok' : ''}><Check size={13} /> At least {MIN_PASSWORD} characters</li>
+                    <li className={matches ? 'is-ok' : ''}><Check size={13} /> Both passwords match</li>
+                  </ul>
+                </>
+              )}
+
               {/* Password */}
-              {authMode !== 'invite' && (
+              {main && (
                 <div className="login-input-group">
                   <div className="login-label-row">
                     <label className="login-input-label">Password</label>
                     {authMode === 'login' && (
-                      <a href="#forgot" className="login-forgot-link" onClick={(e) => e.preventDefault()}>
+                      <a href="#forgot" className="login-forgot-link" onClick={(e) => { e.preventDefault(); switchMode('forgot'); }}>
                         Forgot password?
                       </a>
                     )}
@@ -297,7 +423,11 @@ const LoginPage = () => {
               {/* Submit Button */}
               <button type="submit" className="login-submit-btn" disabled={busy}>
                 <span>
-                  {busy && 'Signing you in…'}
+                  {busy && authMode === 'forgot' && 'Sending link…'}
+                  {busy && authMode === 'reset' && 'Saving…'}
+                  {busy && main && 'Signing you in…'}
+                  {!busy && authMode === 'forgot' && 'Send reset link'}
+                  {!busy && authMode === 'reset' && 'Update password'}
                   {!busy && authMode === 'login' && 'Log In to CipherSchools'}
                   {!busy && authMode === 'signup' && 'Create Free Account'}
                   {!busy && authMode === 'invite' && 'Verify & Join Cohort'}
@@ -315,9 +445,10 @@ const LoginPage = () => {
               )}
 
             </form>
+            )}
 
             {/* Social OAuth Providers (Placed below credentials) */}
-            {authMode !== 'invite' && (
+            {main && (
               <>
                 <div className="login-divider-row">
                   <span className="login-divider-line"></span>
@@ -340,7 +471,7 @@ const LoginPage = () => {
             )}
 
             {/* DEMO accounts: tap to fill the form */}
-            {authMode !== 'invite' && (
+            {main && (
               <div className="login-demo">
                 <p className="login-demo-title">Demo accounts <span>password: <code>{DEMO_PASSWORD}</code></span></p>
                 <div className="login-demo-grid">
@@ -357,7 +488,7 @@ const LoginPage = () => {
             )}
 
             {/* Have an invite code label link (replaces big box) */}
-            {authMode !== 'invite' ? (
+            {main ? (
               <div className="login-invite-label-wrap">
                 <button 
                   type="button" 
@@ -368,15 +499,15 @@ const LoginPage = () => {
                   <span>Have an invite code? <strong className="invite-action-text">Join with code &rarr;</strong></span>
                 </button>
               </div>
-            ) : (
+            ) : authMode !== 'reset-done' && (
               <div className="login-invite-label-wrap">
                 <button 
                   type="button" 
                   className="login-invite-label-btn"
-                  onClick={() => setAuthMode('login')}
+                  onClick={backToLogin}
                 >
                   <ArrowLeft size={14} className="text-brand" />
-                  <span>Back to regular login</span>
+                  <span>{authMode === 'invite' ? 'Back to regular login' : 'Back to log in'}</span>
                 </button>
               </div>
             )}

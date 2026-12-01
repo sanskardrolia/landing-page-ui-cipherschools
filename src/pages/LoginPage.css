@@ -738,3 +738,16 @@
 .login-demo-chip small { font-size: 0.72rem; color: #6B7280; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .login-demo-chip em { font-style: normal; font-size: 0.7rem; color: #9CA3AF; }
 .login-demo-foot { margin: 8px 0 0; font-size: 0.74rem; color: #9CA3AF; }
+
+/* ── Forgot / reset password ── */
+.login-reset-note { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+.login-reset-note ul { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 4px; font-size: 0.86rem; line-height: 1.5; color: #6B7280; }
+.login-reset-note .login-submit-btn { margin-top: 4px; }
+.login-reset-resend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: 0.84rem; color: #6B7280; }
+.login-reset-resend button { display: inline-flex; align-items: center; gap: 5px; padding: 0; font: inherit; font-weight: 600; color: #C2620C; background: none; border: 0; cursor: pointer; }
+.login-reset-resend button:disabled { color: #9CA3AF; cursor: default; }
+.login-reset-resend button:not(:disabled):hover { text-decoration: underline; }
+.login-sub-text strong { color: #111827; font-weight: 600; word-break: break-all; }
+.login-pwd-rules { list-style: none; margin: -2px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: #9CA3AF; }
+.login-pwd-rules li { display: inline-flex; align-items: center; gap: 5px; transition: color 0.15s; }
+.login-pwd-rules li.is-ok { color: #15803D; }
