@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarPlus, Check, Lock, Percent } from 'lucide-react';
+import { CalendarPlus, Check, Lock, Percent, Target } from 'lucide-react';
 import WaitlistComing from './WaitlistComing';
 import { pad, rupees } from './waitlistUtils';
 import { tick } from './sliderTick';
@@ -33,6 +33,7 @@ const WaitlistGuess = ({ pass, onDone }) => {
           <li className="is-or" aria-hidden="true">and</li>
           <li><CalendarPlus size={13} aria-hidden="true" /> 2 extra months free</li>
         </ul>
+        <p className="wl-guess-win"><Target size={14} aria-hidden="true" /> Guess right and these perks are yours</p>
         <p className="wl-guess-of">For 12 months of the new plan</p>
         <output className="wl-guess-num" htmlFor="wl-guess-range" key={amount}>{rupees(amount)}</output>
         <input

@@ -582,3 +582,7 @@
   #root .wl-done .wl-done-pass .wl-pass-wrap.is-lg { max-width: 100%; }
   #root .wl-done .wl-ref { max-width: none; }
 }
+/* "Guess right…" — says plainly what the guess is for */
+#root .wl-guess-win { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; font-size: 0.84rem; font-weight: 600; color: var(--ink); text-align: center; }
+#root .wl-guess-win svg { flex: none; color: var(--o); }
+#root .wl-guess-win + .wl-guess-of { margin-top: 4px; }
