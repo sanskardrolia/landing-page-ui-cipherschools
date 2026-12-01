@@ -4,8 +4,8 @@ import { ArrowRight, BookOpen, Check, Copy, Download, Gift, Loader2, ScanSearch,
 import { markWaitlistSeen } from './waitlistGate';
 import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
-import WaitlistDoodles from './WaitlistDoodles';
 import WaitlistGuess from './WaitlistGuess';
+import { WaitlistVoicesCycle, WaitlistVoicesFloat } from './WaitlistVoices';
 import { downloadPass, isEmail, joinWaitlist, nameFrom, pad, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
@@ -191,6 +191,7 @@ const WaitlistPage = () => {
             </button>
           </form>
           <p className={`wl-note ${state === 'error' ? 'is-err' : ''}`}>{state === 'error' ? 'That email looks off. Try again?' : 'You’ll receive Pro access once we launch. No spam.'}</p>
+          <WaitlistVoicesCycle />
         </main>
       ) : state === 'guess' ? (
         <WaitlistGuess pass={pass} onDone={(amount) => {
@@ -238,7 +239,7 @@ const WaitlistPage = () => {
         </main>
       )}
 
-      {state !== 'done' && state !== 'guess' && <WaitlistDoodles />}
+      {state !== 'done' && state !== 'guess' && <WaitlistVoicesFloat />}
       <CursorTrail />
       {phase && <PixelSplash phase={phase} />}
     </div>

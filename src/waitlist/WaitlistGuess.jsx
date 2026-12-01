@@ -30,8 +30,9 @@ const WaitlistGuess = ({ pass, onDone }) => {
       <WaitlistComing />
 
       <section className="wl-guess-card" aria-labelledby="wl-guess-q">
-        <p id="wl-guess-q" className="wl-guess-win"><Target size={14} aria-hidden="true" /> Guess what will be the price of Pro?</p>
+        <p id="wl-guess-q" className="wl-guess-win"><Target size={14} aria-hidden="true" /> Guess what Pro will cost</p>
         <p className="wl-guess-of">For 12 months of the new plan</p>
+        <p className="wl-guess-bonus"><Gift size={13} aria-hidden="true" /> <span>Guess close and get <b>1 extra month</b> <span className="wl-nowrap">of Pro free</span></span></p>
         <output className="wl-guess-num" htmlFor="wl-guess-range" key={amount}>{rupees(amount)}</output>
         <input
           id="wl-guess-range" className="wl-guess-range" type="range" min={MIN} max={MAX} step={STEP} value={amount}
