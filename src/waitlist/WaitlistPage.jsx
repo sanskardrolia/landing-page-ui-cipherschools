@@ -157,17 +157,19 @@ const WaitlistPage = () => {
       {state !== 'done' && state !== 'guess' ? (
         <main className="wl-hero">
           {ref && <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span>}
+          {/* two lines on desktop, three on phones (the <br> only shows there); the font follows the screen width */}
           <h1 aria-label="CipherSchools is upgrading for an A.I. Era.">
-            <span>
+            <span className="wl-h-line">
               <span className="wl-word" style={{ '--i': 0 }}>CipherSchools{' '}</span>
               <span className="wl-word" style={{ '--i': 1 }}>is{' '}</span>
-              <span className="wl-word" style={{ '--i': 2 }}>upgrading{' '}</span>
+              <br className="wl-h-br" />
+              <span className="wl-word" style={{ '--i': 2 }}>upgrading</span>
+            </span>
+            <span className="wl-h-line">
               <span className="wl-word" style={{ '--i': 3 }}>for{' '}</span>
-              <span className="wl-nowrap">
-                <span className="wl-word" style={{ '--i': 4 }}>an{' '}</span>
-                <span className="wl-word wl-h-brand" style={{ '--i': 5 }}>A.I.{' '}</span>
-                <span className="wl-word wl-h-brand" style={{ '--i': 6 }}>Era</span>
-              </span>
+              <span className="wl-word" style={{ '--i': 4 }}>an{' '}</span>
+              <span className="wl-word wl-h-brand" style={{ '--i': 5 }}>A.I.{' '}</span>
+              <span className="wl-word wl-h-brand" style={{ '--i': 6 }}>Era</span>
             </span>
           </h1>
           {/* why, in one line, then the three skills as a glance */}

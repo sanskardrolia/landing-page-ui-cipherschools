@@ -5,8 +5,9 @@ import { SiAtlassian, SiGoldmansachs, SiGoogle, SiMeta, SiRazorpay, SiSwiggy, Si
    Why Pro matters: small WhatsApp-style messages from this year's
    learners, floating around the hero (drift with the cursor, bob gently).
    Wide screens: 4 cards in the side margins; every few seconds one fades
-   to a message not on screen. Any card that would cover the copy hides itself. Narrow screens: one card under the form that
-   cycles through the messages.
+   to a message not on screen. Any card that would cover the copy hides itself.
+   Narrow screens: one card under the form that cycles through the messages.
+   Each card is drawn as a phone screenshot; profile photos are blurred placeholders.
    DEMO copy: swap in real student messages (with their OK) before launch.
    ══════════════════════════════════════════════════════════════ */
 
@@ -53,22 +54,59 @@ const SPOTS = [
   { side: 'right', x: '7%', y: '54%', rot: -2, depth: 14 }
 ];
 
-const initials = (name) => name.split(' ').map((w) => w[0]).join('').slice(0, 2);
-
 const Ticks = () => (
   <svg viewBox="0 0 16 11" width="13" height="9" aria-hidden="true"><path fill="#53BDEB" d="M11.07.65 10.4.12a.4.4 0 0 0-.56.07L4.4 7.05 2.3 5.07a.4.4 0 0 0-.56 0l-.6.6a.4.4 0 0 0 0 .57l2.98 2.84c.17.16.44.15.6-.03L11.14 1.2a.4.4 0 0 0-.07-.55Zm4 0-.67-.53a.4.4 0 0 0-.56.07L8.4 7.05l-.8-.76-.98 1.24 1.56 1.48c.17.16.44.15.6-.03L15.14 1.2a.4.4 0 0 0-.07-.55Z" /></svg>
 );
 
+/* profile photo, blurred for privacy: a soft head-and-shoulders shape on the person's colour */
+const Avatar = ({ tone }) => (
+  <span className="wl-chat-av" aria-hidden="true">
+    <svg viewBox="0 0 40 40">
+      <rect width="40" height="40" fill={tone} />
+      <circle cx="30" cy="8" r="12" fill="#fff" opacity="0.35" />
+      <circle cx="20" cy="16" r="7.5" fill="#F3D7BF" />
+      <path d="M5 42c1-10 7-15 15-15s14 5 15 15Z" fill="#1F2937" opacity="0.8" />
+    </svg>
+  </span>
+);
+
+/* tiny phone + WhatsApp chrome so each card reads as a real screenshot */
+const StatusBar = ({ at }) => (
+  <span className="wl-chat-status" aria-hidden="true">
+    <b>{at.replace(/ [AP]M$/, '')}</b>
+    <span>
+      <svg viewBox="0 0 16 10" width="12" height="8"><path fill="currentColor" d="M0 7h2.5v3H0zm4.5-2H7v5H4.5zM9 3h2.5v7H9zm4.5-3H16v10h-2.5z" /></svg>
+      <svg viewBox="0 0 16 12" width="11" height="8"><path fill="currentColor" d="M8 12 5.6 9.4a3.4 3.4 0 0 1 4.8 0ZM2.8 6.6a7.4 7.4 0 0 1 10.4 0l-1.4 1.4a5.4 5.4 0 0 0-7.6 0ZM0 3.8a11.3 11.3 0 0 1 16 0l-1.4 1.4a9.3 9.3 0 0 0-13.2 0Z" /></svg>
+      <svg viewBox="0 0 22 11" width="17" height="8"><rect x="0.5" y="0.5" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" opacity="0.6" /><rect x="2" y="2" width="12" height="7" rx="1.2" fill="currentColor" /><rect x="19.5" y="3.5" width="2" height="4" rx="1" fill="currentColor" opacity="0.6" /></svg>
+    </span>
+  </span>
+);
+
+const Icon = ({ d, size = 12 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path fill="currentColor" d={d} /></svg>
+);
+const BACK = 'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z';
+const VIDEO = 'M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z';
+const CALL = 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z';
+const MORE = 'M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4';
+const MIC = 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z';
+const SMILE = 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-3.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3m7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3M12 17.5A5.5 5.5 0 0 1 6.9 14h10.2a5.5 5.5 0 0 1-5.1 3.5';
+const CLIP = 'M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z';
+
 const Chat = ({ chat }) => (
   <figure className="wl-chat">
+    <StatusBar at={chat.msgs[chat.msgs.length - 1].at} />
     <figcaption className="wl-chat-head">
-      <span className="wl-chat-av" style={{ background: chat.tone }}>{initials(chat.name)}</span>
+      <Icon d={BACK} size={13} />
+      <Avatar tone={chat.tone} />
       <span className="wl-chat-who">
         <b>{chat.name}</b>
-        <small><chat.Logo aria-hidden="true" /> Prepared for {chat.company}</small>
+        <small>online</small>
       </span>
+      <span className="wl-chat-acts"><Icon d={VIDEO} /><Icon d={CALL} size={11} /><Icon d={MORE} /></span>
     </figcaption>
     <div className="wl-chat-body">
+      <span className="wl-chat-day">Today</span>
       {chat.msgs.map((m) => (
         <p key={m.t} className={`wl-bubble ${m.me ? 'is-me' : ''}`}>
           {m.t}
@@ -76,6 +114,12 @@ const Chat = ({ chat }) => (
         </p>
       ))}
     </div>
+    <div className="wl-chat-input" aria-hidden="true">
+      <span className="wl-chat-field"><Icon d={SMILE} size={11} /> Message <Icon d={CLIP} size={11} /></span>
+      <span className="wl-chat-mic"><Icon d={MIC} size={11} /></span>
+    </div>
+    {/* not part of the screenshot: where they were preparing for */}
+    <span className="wl-chat-tag"><chat.Logo aria-hidden="true" /> Prepared for {chat.company}</span>
   </figure>
 );
 

@@ -635,3 +635,61 @@
 #root .wl-guess-bonus { background: #fff; border: 1px dashed #F3912E; color: #9A3412; }
 #root .wl-guess-bonus b { color: #E2580B; }
 #root .wl-guess-bonus svg { color: #F3912E; }
+
+/* hero heading: exactly two lines ("CipherSchools is upgrading" / "for an A.I. Era");
+   the size follows the screen width so the first line never wraps */
+#root .wl-hero h1 { width: max-content; max-width: calc(100vw - 32px); font-size: min(3.2rem, calc((100vw - 40px) / 16.4), 7vh); }
+#root .wl-hero h1 .wl-h-line { display: block; white-space: nowrap; }
+@media (max-width: 520px) { #root .wl-hero h1 { font-size: calc((100vw - 34px) / 16.4); line-height: 1.12; } }
+
+/* Read · Review · Build: plain labels, not buttons (no box, no border), dot separators */
+#root .wl-tests-row { gap: 0; align-items: center; }
+#root .wl .wl-test { padding: 0; gap: 6px; background: none; border: 0; border-radius: 0; box-shadow: none; font-weight: 600; color: var(--ink); cursor: default; }
+#root .wl .wl-test + .wl-test::before { content: ''; width: 4px; height: 4px; margin: 0 14px 0 8px; border-radius: 50%; background: #D4D0CB; }
+@media (max-width: 520px) {
+  #root .wl .wl-test { padding: 0; font-size: 0.84rem; }
+  #root .wl .wl-test + .wl-test::before { margin: 0 10px 0 4px; }
+}
+/* heading: a touch smaller on desktop so the side cards keep their room */
+#root .wl-hero h1 { font-size: min(2.9rem, calc((100vw - 40px) / 16.4), 7vh); }
+@media (max-width: 520px) { #root .wl-hero h1 { font-size: calc((100vw - 34px) / 16.4); } }
+/* phones: three lines ("CipherSchools is" / "upgrading" / "for an A.I. Era") so the heading stays big */
+#root .wl-h-br { display: none; }
+@media (max-width: 520px) {
+  #root .wl-h-br { display: inline; }
+  #root .wl-hero h1 { font-size: min(2.5rem, calc((100vw - 34px) / 10.4)); line-height: 1.06; }
+}
+
+/* ═══ chat card drawn as a phone screenshot (status bar, WhatsApp header, wallpaper, input bar) ═══ */
+#root .wl-chat { position: relative; width: 224px; overflow: visible; border: 1px solid #DCD6CE; border-radius: 4px; background: #EFEAE2; box-shadow: 0 18px 36px -22px rgba(16, 24, 40, 0.45), 0 2px 6px -3px rgba(16, 24, 40, 0.12); }
+#root .wl-chat-status { display: flex; align-items: center; justify-content: space-between; height: 16px; padding: 0 9px; color: #fff; background: #00705C; border-radius: 3px 3px 0 0; font-size: 0.56rem; }
+#root .wl-chat-status b { font-weight: 600; letter-spacing: 0.02em; }
+#root .wl-chat-status > span { display: inline-flex; align-items: center; gap: 4px; }
+#root .wl-chat-head { gap: 6px; padding: 5px 8px 6px 6px; }
+#root .wl-chat-head > svg { flex: none; opacity: 0.95; }
+#root .wl-chat-av { position: relative; display: block; width: 24px; height: 24px; overflow: hidden; border-radius: 50%; box-shadow: none; background: none; }
+#root .wl-chat-av svg { display: block; width: 100%; height: 100%; filter: blur(2.2px) saturate(1.1); transform: scale(1.25); }
+#root .wl-chat-who { flex: 1; }
+#root .wl-chat-who small { font-size: 0.56rem; opacity: 0.85; }
+#root .wl-chat-acts { display: inline-flex; align-items: center; gap: 9px; flex: none; opacity: 0.95; }
+#root .wl-chat-body { position: relative; padding: 6px 7px 7px; background-color: #EFEAE2; background-image: radial-gradient(rgba(84, 60, 30, 0.07) 1px, transparent 1.2px), radial-gradient(rgba(84, 60, 30, 0.05) 1px, transparent 1.2px); background-size: 14px 14px, 14px 14px; background-position: 0 0, 7px 7px; }
+#root .wl-chat-day { align-self: center; margin-bottom: 2px; padding: 1px 7px; font-size: 0.52rem; font-weight: 600; letter-spacing: 0.02em; color: #54656F; background: #FFFFFFE6; border-radius: 4px; box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.1); text-transform: uppercase; }
+/* bubble tails on the first bubble of each side */
+#root .wl-bubble { position: relative; }
+#root .wl-chat-day + .wl-bubble { border-top-left-radius: 0; }
+#root .wl-chat-day + .wl-bubble::before { content: ''; position: absolute; top: 0; left: -5px; border: 5px solid transparent; border-top-color: #fff; border-right-color: #fff; border-width: 0 5px 6px 0; }
+#root .wl-bubble.is-me { border-top-right-radius: 0; }
+#root .wl-bubble.is-me::before { content: ''; position: absolute; top: 0; right: -5px; border-style: solid; border-color: #D9FDD3 transparent transparent #D9FDD3; border-width: 0 0 6px 5px; }
+#root .wl-chat-input { display: flex; align-items: center; gap: 5px; padding: 0 6px 6px; background: #EFEAE2; border-radius: 0 0 3px 3px; }
+#root .wl-chat-field { flex: 1; display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; font-size: 0.6rem; color: #8696A0; background: #fff; border-radius: 11px; }
+#root .wl-chat-field svg:last-child { margin-left: auto; }
+#root .wl-chat-mic { display: grid; place-items: center; flex: none; width: 22px; height: 22px; color: #fff; background: #00A884; border-radius: 50%; }
+/* label outside the screenshot: where they were preparing for */
+#root .wl-chat-tag { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; white-space: nowrap; font-size: 0.6rem; font-weight: 600; color: #4B4743; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 4px 10px -6px rgba(16, 24, 40, 0.3); }
+#root .wl-chat-tag svg { width: 9px; height: 9px; color: #8A8580; }
+#root .wl-cycle-stack { padding-bottom: 10px; }
+#root .wl-chat-av svg { filter: blur(1.4px) saturate(1.1); transform: scale(1.15); }
+#root .wl-chat-tag { bottom: -24px; }
+#root .wl-cycle-stack { padding-bottom: 24px; }
+/* shorter laptop screens: slightly smaller floating screenshots so all 4 still fit */
+@media (max-height: 820px) { #root .wl-fc .wl-chat { zoom: 0.86; } }
