@@ -256,7 +256,6 @@
   color: #fff; background: var(--ink); border: 0; border-radius: 4px !important; transition: background 0.15s;
 }
 #root .wl .wl-ref-link button:hover { background: #26262B; }
-#root .wl-ref-more { margin: 18px 0 0; font-size: 0.9rem; font-weight: 500; color: var(--ink); }
 #root .wl-ref-share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 #root .wl-ref-share .wl-btn { justify-content: center; height: 44px; border-radius: 4px !important; }
 #root .wl-ref .wl-again { display: block; margin: 16px auto 0; }
@@ -487,7 +486,6 @@
 }
 #root .wl-done .wl-ref-sub { font-size: 0.86rem; }
 #root .wl-done .wl-ref-link { margin-top: 14px; }
-#root .wl-done .wl-ref-more { margin-top: 14px; font-size: 0.84rem; font-weight: 500; color: var(--mut); }
 #root .wl-done .wl-ref .wl-again { margin: 14px 0 0; }
 @media (max-width: 900px) {
   #root .wl-done { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pass" "ref"; }

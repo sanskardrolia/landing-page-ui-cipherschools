@@ -30,7 +30,7 @@ const COMING = [
   'A.I.-proctored, company-specific tests'
 ];
 
-export const WAITLIST_EMAIL_SUBJECT = (number) => `You're in at #${pad(number)} 🎉 2 months of Pro are yours`;
+export const WAITLIST_EMAIL_SUBJECT = (number) => `You're in at #${pad(number)} 🔥 | CipherSchools Pro Access`;
 
 export const waitlistEmailHtml = ({ email, number, joined, guess, inviteUrl, logoUrl }) => {
   const first = esc(nameFrom(email).split(' ')[0]);
