@@ -5,6 +5,7 @@ import { markWaitlistSeen } from './waitlistGate';
 import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
 import WaitlistGuess from './WaitlistGuess';
+import WaitlistEmailPreview from './WaitlistEmailPreview';
 import { WaitlistVoicesCycle, WaitlistVoicesFloat } from './WaitlistVoices';
 import { downloadPass, isEmail, joinWaitlist, nameFrom, pad, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
@@ -242,6 +243,8 @@ const WaitlistPage = () => {
       )}
 
       {state !== 'done' && state !== 'guess' && <WaitlistVoicesFloat />}
+      {/* DEV ONLY: preview of the confirmation email this person gets */}
+      {import.meta.env.DEV && state === 'done' && pass && <WaitlistEmailPreview pass={pass} />}
       <CursorTrail />
       {phase && <PixelSplash phase={phase} />}
     </div>

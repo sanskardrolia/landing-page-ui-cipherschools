@@ -16,7 +16,7 @@ const MIN_PASSWORD = 8;
 const LoginPage = () => {
   const [params] = useSearchParams();
   // 'login' | 'signup' | 'invite' | 'forgot' | 'sent' | 'reset' | 'reset-done'
-  const [authMode, setAuthMode] = useState(() => (params.get('reset') ? 'reset' : 'login'));
+  const [authMode, setAuthMode] = useState(() => (params.get('reset') ? 'reset' : params.get('signup') ? 'signup' : 'login')); // ?signup=1 opens Sign Up (used by the waitlist email)
   const [showPassword, setShowPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
