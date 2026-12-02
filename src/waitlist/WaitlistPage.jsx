@@ -7,7 +7,7 @@ import WaitlistPass from './WaitlistPass';
 import WaitlistGuess from './WaitlistGuess';
 import WaitlistEmailPreview from './WaitlistEmailPreview';
 import { WaitlistVoicesCycle, WaitlistVoicesFloat } from './WaitlistVoices';
-import { downloadPass, isEmail, joinWaitlist, nameFrom, pad, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
+import { downloadPass, isEmail, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -95,6 +95,7 @@ const WaitlistPage = () => {
   const [count, setCount] = useState(waitingCount);
   const [extra, setExtra] = useState(0); // DEMO: people "joining" after you while the page is open
   const timers = useRef([]);
+  const [devTools] = useState(showDevTools);
   const navigate = useNavigate();
   const ref = new URLSearchParams(window.location.search).get('ref');
 
@@ -243,8 +244,8 @@ const WaitlistPage = () => {
       )}
 
       {state !== 'done' && state !== 'guess' && <WaitlistVoicesFloat />}
-      {/* DEV ONLY: preview of the confirmation email this person gets */}
-      {import.meta.env.DEV && state === 'done' && pass && <WaitlistEmailPreview pass={pass} />}
+      {/* dev tool: preview of the confirmation email this person gets (local, *.vercel.app or ?dev=1) */}
+      {devTools && state === 'done' && pass && <WaitlistEmailPreview pass={pass} />}
       <CursorTrail />
       {phase && <PixelSplash phase={phase} />}
     </div>

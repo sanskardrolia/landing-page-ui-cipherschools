@@ -4,7 +4,7 @@ import { WAITLIST_EMAIL_SUBJECT, waitlistEmailHtml } from './waitlistEmail';
 import { shareUrl } from './waitlistUtils';
 
 /* ══════════════════════════════════════════════════════════════
-   DEV ONLY (rendered behind import.meta.env.DEV): a button on the pass
+   DEV TOOL (see showDevTools: local, *.vercel.app or ?dev=1): a button on the pass
    page that opens the confirmation email this person would receive,
    in an inbox-style frame, at desktop or phone width, with Copy HTML.
    ══════════════════════════════════════════════════════════════ */

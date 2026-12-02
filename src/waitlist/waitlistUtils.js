@@ -118,3 +118,17 @@ export const downloadPass = async ({ name, number, joined, code, qr }) => {
   a.href = c.toDataURL('image/png');
   a.click();
 };
+
+/* Dev tools (e.g. the email template preview) show on local dev, on Vercel
+   deployments (*.vercel.app), or anywhere with ?dev=1 in the URL (remembered
+   for the visit). They stay hidden on a custom production domain. */
+export const showDevTools = () => {
+  if (import.meta.env.DEV) return true;
+  try {
+    const { hostname, search } = window.location;
+    if (new URLSearchParams(search).get('dev') === '1') sessionStorage.setItem('cs_dev_tools', '1');
+    return hostname === 'localhost' || hostname.endsWith('.vercel.app') || sessionStorage.getItem('cs_dev_tools') === '1';
+  } catch {
+    return false;
+  }
+};
