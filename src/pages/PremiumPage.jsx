@@ -10,7 +10,6 @@ import { getEnrollment } from '../utils/enrollment';
 import { PLAN_ROWS } from '../data/planRows';
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
-import GoalPlanChat from '../components/GoalPlanChat';
 import './PremiumRedesign.css';
 
 /* ── Topic lists shown in the (i) hover tooltip next to DSA ── */
@@ -816,8 +815,6 @@ const PremiumPage = () => {
 
   return (
     <div className="pr">
-      {/* Not sure which plan? Describe the goal (chat-style) and the right plan is picked and highlighted below */}
-      <GoalPlanChat actions={actions} plansRef={plansRef} />
       <PremiumPricing actions={actions} sectionRef={plansRef} />
 
       {/* ── Numbers ── */}

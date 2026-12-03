@@ -1,0 +1,74 @@
+/* /about-us — builds on alumni.css (.al tokens, buttons, sections). Scoped under .ab. */
+
+.ab a.al-btn { text-decoration: none; }
+.ab a.al-btn.is-ghost { color: var(--ink); }
+
+/* ── hero ── */
+.ab-hero { max-width: 1200px; margin: 0 auto; padding: calc(72px + clamp(24px, 7vh, 72px)) clamp(20px, 4vw, 48px) clamp(36px, 6vh, 56px); }
+.ab-hero h1 { margin: 0; max-width: 16ch; font-size: clamp(2.3rem, 5vw, 4.2rem); line-height: 1.04; }
+.ab-hero h1 em { font-style: normal; color: var(--o); }
+.ab-hero .al-lead { max-width: 38rem; }
+.ab-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 44px 0 0; border-top: 1px solid var(--line); }
+.ab-stats div { margin: 0; padding: 22px 0 0; }
+.ab-stats div + div { padding-left: clamp(16px, 3vw, 32px); border-left: 1px solid var(--line); }
+.ab-stats dt { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -0.03em; }
+.ab-stats dd { margin: 4px 0 0; font-size: 0.84rem; color: var(--mut); }
+
+/* ── team photos: photo · quote · photo ── */
+.ab-photos { max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 12px; }
+.ab-photo { margin: 0; overflow: hidden; border-radius: 4px; background: #F1EFEC; aspect-ratio: 5 / 4; }
+.ab-photo img { width: 100%; height: 100%; display: block; object-fit: cover; filter: grayscale(0.15); transition: transform 1.2s ease, filter 0.6s ease; }
+.ab-photo:hover img { transform: scale(1.03); filter: none; }
+.ab-photo.is-quote { aspect-ratio: auto; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 2.5vw, 32px); background: var(--ink); color: #fff; }
+.ab-photo.is-quote blockquote { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(1rem, 1.6vw, 1.3rem); line-height: 1.35; letter-spacing: -0.02em; }
+.ab-photo.is-quote blockquote::before { content: '“'; display: block; margin-bottom: 6px; font-size: 2.4em; line-height: 0.6; color: var(--o); }
+.ab-photo.is-quote figcaption { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+
+/* ── vision & mission ── */
+.ab-vm { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); }
+.ab-vm article { position: relative; padding-top: 28px; border-top: 2px solid var(--ink); }
+.ab-num { position: absolute; top: 24px; right: 0; font-family: var(--mono); font-size: 0.78rem; color: var(--mut); }
+.al .ab-vm-title { margin: 0 0 12px; font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+.ab-statement { margin: 0; font-size: clamp(1.15rem, 1.9vw, 1.5rem); line-height: 1.45; letter-spacing: -0.015em; color: var(--ink); }
+
+/* ── contributors ── */
+.ab-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 28px 16px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ab-person { display: flex; align-items: center; gap: 14px; animation: al-up 0.4s ease both; }
+.ab-person .al-photo img { filter: grayscale(1); transition: filter 0.3s ease; }
+.ab-person:hover .al-photo img { filter: none; }
+.ab-person-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.ab-person-text b { font-size: 0.95rem; font-weight: 600; }
+.ab-person-text small { overflow: hidden; font-size: 0.82rem; color: var(--mut); white-space: nowrap; text-overflow: ellipsis; }
+
+/* ── FAQ ── */
+.ab-faq-wrap { max-width: 820px; }
+.ab-faq-tabs { justify-content: center; }
+.ab-faq { border-top: 1px solid var(--line); }
+.ab-faq-item { border-bottom: 1px solid var(--line); }
+.ab-faq-item > button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 20px 0; border: 0; background: none; text-align: left; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.ab-faq-item > button svg { flex: none; color: var(--mut); }
+.ab-faq-item.is-open > button svg { color: var(--o); }
+.ab-faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.ab-faq-item.is-open .ab-faq-a { grid-template-rows: 1fr; }
+.ab-faq-a > div { overflow: hidden; }
+.ab-faq-a p { margin: 0; padding: 0 40px 22px 0; font-size: 0.94rem; line-height: 1.65; color: var(--mut); }
+.ab-faq-a a { font-weight: 600; color: var(--o-ink); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── phone ── */
+@media (max-width: 560px) {
+  .ab-hero { padding-top: 88px; }
+  .ab-stats { grid-template-columns: 1fr 1fr; }
+  .ab-stats div + div { padding-left: 0; border-left: 0; }
+  .ab-stats div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+  .ab-stats div:nth-child(n + 3) { border-top: 1px solid var(--line); margin-top: 18px; }
+  .ab-photos { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ab-photo.is-quote { grid-column: 1 / -1; order: 3; aspect-ratio: auto; gap: 18px; }
+  .ab-vm { grid-template-columns: 1fr; gap: 40px; }
+  .ab-faq-tabs { justify-content: flex-start; }
+  .ab-faq-a p { padding-right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-person { animation: none; }
+  .ab-faq-a, .ab-photo img { transition: none; }
+}

@@ -54,8 +54,8 @@ const Logo = ({ c }) => (
   </li>
 );
 
-const PlacedLogos = () => (
-  <section className="pl-section" aria-label="Companies our students have been placed at">
+const PlacedLogos = ({ variant }) => (
+  <section className={`pl-section ${variant === 'hero' ? 'is-hero' : ''}`} aria-label="Companies our students have been placed at">
     <p className="pl-title">Our platform has helped students crack interviews at companies like</p>
     <div className="pl-marquee">
       {/* two copies back to back so the loop is seamless; the second is hidden from screen readers */}

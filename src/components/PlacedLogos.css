@@ -35,3 +35,12 @@
 .home-proof { background: #fff; }
 /* the line is a full sentence now: sentence case reads better than all caps */
 .pl-title { font-size: 0.95rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: #6B7280; }
+/* in the hero, right under the CTA's money-back line: tighter and a little narrower */
+.pl-section.is-hero { width: 100%; max-width: 760px; padding: 36px 0 0; }
+.pl-section.is-hero .pl-title { margin-bottom: 14px; font-size: 0.88rem; }
+.pl-section.is-hero .pl-track { gap: 40px; }
+.pl-section.is-hero .pl-logo { font-size: 1rem; }
+@media (max-width: 640px) {
+  .pl-section.is-hero { padding-top: 28px; }
+  .pl-section.is-hero .pl-title { padding: 0 8px; font-size: 0.82rem; line-height: 1.45; }
+}

@@ -254,3 +254,19 @@
     font-size: 0.8rem;
   }
 }
+
+/* footer CTA (site footer, every page but /alumni) */
+.footer-alumni { border-bottom: 1px solid var(--border-color); }
+.footer-alumni-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 0; }
+.footer-alumni-copy { display: flex; align-items: center; gap: 16px; }
+.footer-alumni-faces { display: flex; }
+.footer-alumni-faces img { width: 36px; height: 36px; margin-left: -10px; border: 2px solid var(--card-bg); border-radius: 50%; object-fit: cover; filter: grayscale(1); }
+.footer-alumni-faces img:first-child { margin-left: 0; }
+.footer-alumni-copy b { display: block; font-size: 1rem; color: var(--text-primary); }
+.footer-alumni-copy span { font-size: 0.88rem; color: var(--text-secondary); }
+.footer-alumni-cta { display: inline-flex; align-items: center; gap: 8px; flex: none; height: 42px; padding: 0 18px; border-radius: 4px; background: #0B0B0D; color: #fff; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: transform 0.15s ease; }
+.footer-alumni-cta:hover { transform: translateY(-1px); color: #fff; }
+@media (max-width: 640px) {
+  .footer-alumni-inner { flex-direction: column; align-items: stretch; }
+  .footer-alumni-cta { justify-content: center; }
+}

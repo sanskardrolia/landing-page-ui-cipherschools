@@ -6,6 +6,8 @@ import FireworkDiya from './FireworkDiya';
 import { useNavigate } from 'react-router-dom';
 import { startPreview } from '../utils/preview';
 import HeroFlow from './HeroFlow';
+import PlacedLogos from './PlacedLogos';
+import WhyCipher from './WhyCipher';
 import './ImpactBar.css';
 
 /* The founder's "Daily Dispatch" newspaper card under the hero — switched off for now (set true to bring it back) */
@@ -251,7 +253,7 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
             {/* Concise Value Proposition */}
             <p className="hero-value-prop">
               <span className="hero-value-prop-lead"><strong>Google did it</strong>, and others will too.</span>
-              <span>One clear path to <strong>learn, practice, test and interview</strong>.</span>
+              <span>One clear journey to <strong>learn, practice, attempt test and mock interview</strong>.</span>
             </p>
 
             {/* Primary: get Plus · Secondary: start free */}
@@ -268,6 +270,8 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
               </button>
             </div>
             <p className="hero-cta-reassure"><ShieldCheck size={14} /> 7-day money-back guarantee</p>
+            {/* trust: where students have cracked interviews */}
+            <PlacedLogos variant="hero" />
 
           </div>
 
@@ -330,7 +334,11 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
               </svg>
             </div>
 
+            {/* the problem and our answer (All in one place · Learn by doing), leading into the diagram below */}
+            <WhyCipher />
+
             {/* Everything we offer, flowing into one job-ready plan (full width) */}
+            <h2 className="hero-flow-title">A hand-curated journey, <span>from first lecture to final round.</span></h2>
             <div className="hero-roadmap-wrap">
               <HeroFlow />
             </div>

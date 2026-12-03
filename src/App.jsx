@@ -26,6 +26,8 @@ import { WAITLIST_FIRST, waitlistSeen } from './waitlist/waitlistGate';
 
 // /waitlist: standalone demo page in its own bundle (loaded only on that route)
 const WaitlistPage = lazy(() => import('./waitlist/WaitlistPage'));
+const AlumniPage = lazy(() => import('./alumni/AlumniPage'));
+const AboutPage = lazy(() => import('./about/AboutPage'));
 
 function App() {
   const location = useLocation();
@@ -139,6 +141,9 @@ function App() {
             <Route path="/online-compiler" element={<CompilerPage />} />
             <Route path="/compiler" element={<Navigate to="/online-compiler" replace />} />
             <Route path="/university" element={<UniversityPage />} />
+            <Route path="/about-us" element={<Suspense fallback={<div style={{ minHeight: '100vh' }} />}><AboutPage /></Suspense>} />
+            <Route path="/about" element={<Navigate to="/about-us" replace />} />
+            <Route path="/alumni" element={<Suspense fallback={<div style={{ minHeight: '100vh' }} />}><AlumniPage /></Suspense>} />
             <Route path="/*" element={<MainPage />} />
           </Routes>
         </main>

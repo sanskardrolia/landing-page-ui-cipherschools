@@ -2752,3 +2752,15 @@
 /* the offerings → plan diagram uses the full content width; the old orbit is retired */
 #hero-impact-section .hero-right-column { max-width: none; }
 #hero-impact-section .hero-orbital-spiral-wrap { display: none; }
+/* breathing room between the hero CTAs and the offerings → plan diagram */
+#hero-impact-section .hero-roadmap-wrap { margin-top: clamp(48px, 9vh, 96px); }
+@media (max-width: 640px) { #hero-impact-section .hero-roadmap-wrap { margin-top: 40px; } }
+
+/* heading over the HeroFlow diagram, in the same voice as the bento above it */
+#hero-impact-section .hero-flow-title { width: 100%; max-width: 1136px; margin: clamp(80px, 11vw, 128px) auto 0; text-align: left; font-family: 'Inter', sans-serif; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em; color: #111827; text-wrap: balance; } /* same size as the bento tile headings */
+#hero-impact-section .hero-flow-title span { display: block; color: #F3912E; }
+#hero-impact-section .hero-flow-title + .hero-roadmap-wrap { margin-top: clamp(28px, 4vw, 48px); }
+@media (max-width: 640px) {
+  #hero-impact-section .hero-flow-title { margin-top: 64px; }
+  #hero-impact-section .hero-flow-title + .hero-roadmap-wrap { margin-top: 20px; }
+}

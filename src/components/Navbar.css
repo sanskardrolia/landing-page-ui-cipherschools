@@ -2204,7 +2204,7 @@
   border-radius: 0;
 }
 .navbar.navbar-theme-notion.scrolled {
-  padding: 10px 16px 0;
+  padding: 10px 32px 0; /* same side margin as the page content (.container padding) */
   background-color: transparent;
   border-bottom-color: transparent;
   box-shadow: none;
@@ -2212,7 +2212,7 @@
 }
 .navbar.navbar-theme-notion.scrolled .navbar-container {
   pointer-events: auto;
-  max-width: 1040px;
+  max-width: 1136px; /* lines up with section content: 1200px container minus its 32px padding each side */
   padding: 7px 8px 7px 20px;
   background-color: rgba(255, 255, 255, 0.86);
   -webkit-backdrop-filter: saturate(1.6) blur(14px);

@@ -1,8 +1,9 @@
 import ImpactBar from '../components/ImpactBar';
 import { HowItWorks, ProblemSolution, StudentFeedback } from '../components/HomeSections';
 import PlatformExperience from '../components/PlatformExperience';
+import CuratedJourney from '../components/CuratedJourney';
+import PracticeFlow from '../components/PracticeFlow';
 import GoalAdvisor from '../components/GoalAdvisor';
-import PlacedLogos from '../components/PlacedLogos';
 import { PremiumOnHome } from './PremiumPage';
 import { useHashScroll } from '../utils/sectionNav';
 import './HomeGrid.css';
@@ -11,6 +12,7 @@ import './HomeGrid.css';
    Section order follows the landing-page rules:
    1. Hero              — what it is, who it's for, why it matters, primary CTA
    2. Problem & Solution
+   2b. Curated journey: a cropped peek at the dashboard curriculum
    3. How it works & Key features
    4. Beyond lectures: a played-out system design practice problem
    5. Premium: the plan offer + pricing (shared with /premium)
@@ -25,6 +27,8 @@ const Band = ({ plain = false, children }) => (
 );
 
 const SHOW_HOW_IT_WORKS = false;
+const SHOW_PROBLEM_SOLUTION = false;
+const SHOW_CURATED_JOURNEY = false;
 
 const MainPage = () => {
   useHashScroll(); // e.g. /#student-section when coming back from /university
@@ -36,12 +40,15 @@ const MainPage = () => {
       </div>
 
       <div id="student-section">
-        {/* proof: where students have been placed */}
-        <div className="home-proof"><div className="container"><PlacedLogos /></div></div>
-        <Band><ProblemSolution /></Band>
+        {/* "Placement prep is scattered…" — disabled for now; set SHOW_PROBLEM_SOLUTION to true to show it again */}
+        {SHOW_PROBLEM_SOLUTION && <Band><ProblemSolution /></Band>}
+        {/* "Learn from a curated journey" — disabled for now; set SHOW_CURATED_JOURNEY to true to show it again */}
+        {SHOW_CURATED_JOURNEY && <Band><CuratedJourney /></Band>}
         {/* "Learn. Practice. Test. Interview." — disabled for now; put back to show it again */}
         {SHOW_HOW_IT_WORKS && <Band><HowItWorks /></Band>}
         <Band><PlatformExperience /></Band>
+        {/* practice workspace, played out: read → code → run → ask Buddy A.I. → fix → submit */}
+        <Band><PracticeFlow /></Band>
         {/* Premium pitch + the plan cards (same as /premium) */}
         <Band plain><PremiumOnHome /></Band>
         <Band><StudentFeedback /></Band>

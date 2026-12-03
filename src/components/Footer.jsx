@@ -1,13 +1,36 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
-import { ArrowRight, Building, GraduationCap } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { ALUMNI } from '../alumni/alumniData';
 import './Footer.css';
+
+// three alumni faces for the footer CTA
+const FACES = ALUMNI.filter((a) => a.photo).slice(2, 5);
 
 const Footer = () => {
   const location = useLocation();
+  const onAlumni = location.pathname === '/alumni';
 
   return (
     <footer className="footer-wrapper">
+      {/* Alumni CTA (hidden on the alumni page itself) */}
+      {!onAlumni && (
+        <div className="footer-alumni">
+          <div className="container footer-alumni-inner">
+            <div className="footer-alumni-copy">
+              <span className="footer-alumni-faces" aria-hidden="true">
+                {FACES.map((a) => <img key={a.name} src={a.photo} alt="" loading="lazy" />)}
+              </span>
+              <div>
+                <b>Studied with CipherSchools?</b>
+                <span>Join {ALUMNI.length}+ alumni, and help the next batch get placed.</span>
+              </div>
+            </div>
+            <Link to="/alumni" className="footer-alumni-cta">Meet our alumni <ArrowRight size={16} /></Link>
+          </div>
+        </div>
+      )}
+
       {/* Main Footer */}
       <div className="main-footer">
         <div className="container">
@@ -43,7 +66,8 @@ const Footer = () => {
             <div className="footer-links-group">
               <h4>Company</h4>
               <ul>
-                <li><a href="#">About Us</a></li>
+                <li><Link to="/about-us">About Us</Link></li>
+                <li><Link to="/alumni">Alumni</Link></li>
                 <li><a href="#">Careers</a></li>
                 <li><a href="#">Contact</a></li>
                 <li><a href="#">Privacy Policy</a></li>

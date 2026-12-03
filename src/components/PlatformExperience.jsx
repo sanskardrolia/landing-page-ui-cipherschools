@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Award, BookOpen, Bot, Building2, CalendarCheck, Cpu, Layers, Network, Sparkles, Workflow, Check, CirclePlay, Code2, Coins, FileText, Flame, ListChecks, Mic, Pause, Play,
-  Target
+  Lock, ShieldAlert, ShieldCheck, Target, Timer, Video
 } from 'lucide-react';
 import AiOrb from './AiOrb';
 import './PlatformExperience.css';
 
 /* ══════════════════════════════════════════════════════════════
    Home › Platform experience — "how it feels to use CipherSchools".
-   Feature tabs (Curriculum, Practice, Buddy A.I., A.I. Interview, CipherCoins). Each tab is a
+   Feature tabs (Curriculum, Practice, Buddy A.I., A.I. Interview, Proctored Test, CipherCoins). Each tab is a
    small product canvas (fixed 760×460 design space) and a list of
    steps. Each step plays like a screen recording: the camera zooms
    out, the cursor travels to the feature, the camera zooms in on it,
@@ -240,6 +240,55 @@ const InterviewCanvas = ({ done }) => (
   </>
 );
 
+/* ── Canvas · Proctored test (an industry-style online assessment) ── */
+const LOCKS = ['Fullscreen only', 'Tab switching blocked', 'Copy & paste off', 'Extensions blocked'];
+const PT_LOG = [['10:00', 'Lock-down on'], ['10:00', 'Webcam on'], ['10:01', 'Mic on'], ['10:14', 'Copy attempt blocked']];
+const ProctoredCanvas = ({ done }) => (
+  <>
+    <section className="pe-panel" style={{ left: 20, top: 20, width: 250, height: 260 }}>
+      <p className="pe-ph"><Lock size={14} /> Lock-down check</p>
+      <ul className="pe-pt-locks">
+        {LOCKS.map((l) => (
+          <li key={l} className={done[0] ? 'is-on' : ''}>{l}<em>{done[0] ? <Check size={12} strokeWidth={3} /> : 'Off'}</em></li>
+        ))}
+      </ul>
+      <span className={`pe-start ${done[0] ? 'is-on' : ''}`}>{done[0] ? 'Locked in · fullscreen' : 'Enter lock-down'}</span>
+    </section>
+
+    <section className="pe-panel pe-pt-test" style={{ left: 290, top: 20, width: 450, height: 260 }}>
+      <p className="pe-ph">
+        <Timer size={14} /> Amazon SDE · Online assessment
+        {done[0] && <span className="pe-pt-badge"><Lock size={11} /> Locked</span>}
+        <em className="pe-pt-timer">44:12</em>
+      </p>
+      <p className="pe-pt-q-n">Question 2 of 3</p>
+      <p className={`pe-pt-q ${done[3] ? 'is-sel' : ''}`}>Find the length of the longest substring without repeating characters.</p>
+      <span className="pe-pt-lines">{[86, 64, 92, 48, 72].map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}</span>
+      {done[3] && <p className="pe-pt-toast"><ShieldAlert size={15} /> Copying is turned off in this test. This attempt has been logged.</p>}
+    </section>
+
+    <section className={`pe-panel pe-pt-cam ${done[1] ? 'is-on' : ''}`} style={{ left: 20, top: 300, width: 250, height: 140 }}>
+      <span className="pe-pt-face" />
+      <span className="pe-pt-frame" />
+      {done[1]
+        ? <><em className="pe-pt-rec">● REC</em><em className="pe-pt-ok">Face in frame</em></>
+        : <span className="pe-pt-allow"><Video size={13} /> Allow camera</span>}
+    </section>
+
+    <section className="pe-panel" style={{ left: 290, top: 300, width: 450, height: 140 }}>
+      <p className="pe-ph"><ShieldCheck size={14} /> Proctoring</p>
+      <div className="pe-pt-mic">
+        <Mic size={14} />
+        <span className={`pe-wave ${done[2] ? 'is-on' : ''}`}>{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</span>
+        {done[2] ? <em>Mic on · voices flagged</em> : <span className="pe-mini-btn">Allow mic</span>}
+      </div>
+      <ul className="pe-pt-log">
+        {PT_LOG.map(([t, x], i) => done[i] && <li key={x} className={i === 3 ? 'is-flag' : ''}><b>{t}</b>{x}</li>)}
+      </ul>
+    </section>
+  </>
+);
+
 /* ── Canvas · Ask Buddy A.I. (inside the lecture player) ──
    Reply areas use a CSS-only beat: the orb "thinks" for a moment, then the answer fades in. */
 const BD_OPTIONS = ['Move right pointer left', 'Move left pointer right', 'Move both pointers', 'Restart from middle'];
@@ -289,14 +338,14 @@ const BuddyCanvas = ({ done }) => {
           <p className="pe-bd-head"><AiOrb size={20} /> <b>Ask Buddy A.I.</b><small>Two Pointers</small></p>
 
           {stage === 'hello' && (
-            <div key="hello" className="pe-bd-reply" style={{ top: 64 }}>
+            <div key="hello" className="pe-bd-reply" style={{ top: 56 }}>
               <BdThink label="Opening Buddy" />
               <div className="pe-bd-msg"><AiOrb size={16} /> <span>Hi! I&apos;m Buddy. I can quiz you, write code or explain this lecture simply.</span></div>
             </div>
           )}
 
           {stage === 'quiz' && (
-            <div key="quiz" className="pe-bd-reply" style={{ top: 64 }}>
+            <div key="quiz" className="pe-bd-reply" style={{ top: 56 }}>
               <span className="pe-bd-user">Ask me a quiz</span>
               <BdThink label="Writing your questions" />
               <div className="pe-bd-quiz">
@@ -312,7 +361,7 @@ const BuddyCanvas = ({ done }) => {
           )}
 
           {stage === 'code' && (
-            <div key="code" className="pe-bd-reply" style={{ top: 64 }}>
+            <div key="code" className="pe-bd-reply" style={{ top: 56 }}>
               <span className="pe-bd-user">Show me the code</span>
               <BdThink label="Writing the code" />
               <div className="pe-bd-code">
@@ -374,6 +423,15 @@ const TABS = [
       { t: 'Instant A.I. feedback', d: 'Scores on approach, code and communication, right after.', cam: [515, 370, 1.5], cur: [600, 400] },
       { t: 'Company-specific rounds', d: 'The A.I. runs the format your target company uses.', cam: [145, 370, 1.7], cur: [62, 352] }
     ]
+  },
+  {
+    id: 'proctored', label: 'Proctored Test', Icon: ShieldCheck, Canvas: ProctoredCanvas, title: 'Proctored test',
+    steps: [
+      { t: 'Full system lock-down', d: 'Fullscreen only. No tab switching, copy-paste or extensions.', cam: [145, 150, 1.6], cur: [150, 230] },
+      { t: 'Webcam on, start to finish', d: 'Your face stays in frame, the way company tests check.', cam: [145, 370, 1.8], cur: [150, 372] },
+      { t: 'Mic on the whole time', d: 'Other voices in the room get flagged.', cam: [515, 370, 1.5], cur: [700, 352] },
+      { t: 'Every slip is logged', d: 'Try to copy or switch tabs: it is blocked and recorded. Real industry-style exposure.', cam: [515, 150, 1.45], cur: [470, 102] }
+    ]
   }
 ];
 
@@ -400,6 +458,15 @@ const PlatformExperience = () => {
   const [fit, setFit] = useState(1);
   const rootRef = useRef(null);
   const stageRef = useRef(null);
+  const tabsRef = useRef(null);
+
+  // on narrow screens the tab strip scrolls: keep the playing tab in view (moves the strip only, never the page)
+  useEffect(() => {
+    const strip = tabsRef.current;
+    const btn = strip?.children[tab];
+    if (!strip || !btn || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollTo({ left: btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [tab]);
 
   // scale the 760×460 canvas to the stage width
   useLayoutEffect(() => {
@@ -457,7 +524,7 @@ const PlatformExperience = () => {
           <h2>One platform. <span>Every step of your prep.</span></h2>
         </header>
 
-        <div className="pe-tabs" role="tablist" aria-label="Platform features">
+        <div className="pe-tabs" ref={tabsRef} role="tablist" aria-label="Platform features">
           {TABS.map((x, i) => (
             <button key={x.id} type="button" role="tab" aria-selected={tab === i} className={tab === i ? 'is-on' : ''} onClick={() => pick(i)}>
               <x.Icon size={15} /> {x.label}
