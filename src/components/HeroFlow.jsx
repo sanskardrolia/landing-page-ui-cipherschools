@@ -14,16 +14,17 @@ const OFFERINGS = [
   { Icon: Code2, name: 'DSA', stat: '1,200+', unit: 'problems' },
   { Icon: Layers, name: 'Development', stat: '2', unit: 'full-stack tracks' },
   { Icon: Network, name: 'System Design', stat: 'HLD', unit: '+ LLD' },
-  { Icon: Mic, name: 'A.I. Interviews', stat: 'Mock', unit: 'rounds + feedback' },
-  { Icon: ClipboardCheck, name: 'Proctored Tests', stat: '100+', unit: 'tests' }
+  { Icon: Mic, name: 'A.I. Interviews', stat: 'Voice', unit: 'rounds + feedback' },
+  { Icon: ClipboardCheck, name: 'Proctored Tests', stat: '100+', unit: 'company sets' }
 ];
 
 /* the right side: a peek of the learner's plan, dashboard-like but cropped and faded (not the full dashboard) */
+// right side says only what's personal (progress, what's next); the left already names each offering
 const PATH = [
-  { Icon: BookOpen, title: 'Learn', line: 'Arrays · lecture 12 of 16', value: '75%', p: 75 },
-  { Icon: Code2, title: 'Practice', line: '34 of 40 problems solved', value: '34/40', p: 85 },
-  { Icon: ClipboardCheck, title: 'Test', line: 'Unit test 3 of 4', value: '82%', p: 62 },
-  { Icon: Mic, title: 'Interview', line: 'A.I. mock round · Fri, 7 PM', value: 'Next', p: 30 }
+  { Icon: BookOpen, title: 'Learn', line: 'Arrays · 4 lectures left', value: '75%', p: 75 },
+  { Icon: Code2, title: 'Practice', line: '6 left this week', value: '34/40', p: 85 },
+  { Icon: ClipboardCheck, title: 'Test', line: 'Checkpoint 3 of 4', value: '82%', p: 62 },
+  { Icon: Mic, title: 'A.I. Mock interview', value: 'Next', p: 30 }
 ];
 
 const W = 1200;
@@ -96,7 +97,7 @@ const HeroFlow = () => (
         {PATH.map(({ Icon, title, line, value, p }, i) => (
           <li key={title} className="hf-prow" style={{ top: pct(nodeY(i) - 34, H), left: pct(NODE_X, W), height: pct(68, H), '--n': i }}>
             <span className="hf-pico"><Icon size={16} /></span>
-            <span className="hf-ptxt"><b>{title}</b><small>{line}</small></span>
+            <span className="hf-ptxt"><b>{title}</b>{line && <small>{line}</small>}</span>
             <span className="hf-pbar" aria-hidden="true"><i style={{ width: `${p}%` }} /></span>
             <span className="hf-pval">{value}</span>
           </li>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Users } from 'lucide-react';
 import { SiAtlassian, SiGoldmansachs, SiGoogle, SiMeta, SiRazorpay, SiSwiggy, SiZomato } from 'react-icons/si';
 
 /* ══════════════════════════════════════════════════════════════
@@ -11,15 +12,26 @@ import { SiAtlassian, SiGoldmansachs, SiGoogle, SiMeta, SiRazorpay, SiSwiggy, Si
    DEMO copy: swap in real student messages (with their OK) before launch.
    ══════════════════════════════════════════════════════════════ */
 
-// `me: true` = our reply (green bubble)
+// `me: true` = the phone owner's message (green bubble). Group chats (`group: true`)
+// show each sender's name in colour, the members under the title, and a group photo.
 const CHATS = [
   { name: 'Ananya K.', company: 'Atlassian', Logo: SiAtlassian, tone: '#8B5CF6', msgs: [
     { t: 'Got the Atlassian offer 🥹 the A.I. mock interview was so close to the real round', at: '9:41 PM' },
     { t: 'Congrats Ananya!! 🎉', at: '9:44 PM', me: true }
   ] },
+  { group: true, name: 'Placement Prep 2026 🎯', members: 'Neha, Rahul, Aman, You', tag: 'Placement group · CSE batch', Logo: Users, tone: '#F59E0B', msgs: [
+    { from: 'Neha', color: '#C2410C', t: 'Cleared the Flipkart OA 🎉 CipherSchools company tests were spot on', at: '9:12 PM' },
+    { from: 'Rahul', color: '#7C3AED', t: 'Same pattern for me! The A.I. mock interviews fixed my nerves 😅', at: '9:14 PM' },
+    { t: 'CipherSchools carried our whole batch 🙌', at: '9:15 PM', me: true }
+  ] },
   { name: 'Rohit S.', company: 'Razorpay', Logo: SiRazorpay, tone: '#0EA5E9', msgs: [
     { t: 'Razorpay OA cleared ✅ same pattern as the company test here', at: '6:12 PM' },
     { t: 'Let’s gooo 🔥', at: '6:15 PM', me: true }
+  ] },
+  { group: true, name: 'DSA Grind Squad 🔥', members: 'Sara, Dev, Ishaan, You', tag: 'Study group · 2nd year', Logo: Users, tone: '#06B6D4', msgs: [
+    { from: 'Sara', color: '#0E7490', t: 'Anyone else on the CipherSchools graphs track? Finally makes sense', at: '11:02 PM' },
+    { from: 'Dev', color: '#BE185D', t: 'Me! 40 problems this week, never managed that before', at: '11:04 PM' },
+    { from: 'Ishaan', color: '#15803D', t: 'Their system design notes > any playlist 💯', at: '11:06 PM' }
   ] },
   { name: 'Sneha M.', company: 'Google', Logo: SiGoogle, tone: '#F3912E', msgs: [
     { t: 'They asked me to review A.I.-written code. Did exactly this here 😅', at: '11:05 AM' },
@@ -28,6 +40,11 @@ const CHATS = [
   { name: 'Karan P.', company: 'Swiggy', Logo: SiSwiggy, tone: '#16A34A', msgs: [
     { t: 'Joined Swiggy as SDE-1 🙌 the system design feedback really helped', at: '8:30 PM' },
     { t: 'So proud of you Karan!', at: '8:33 PM', me: true }
+  ] },
+  { group: true, name: 'Final Year Squad 🎓', members: 'Tanya, Kabir, You', tag: 'Friends group · final year', Logo: Users, tone: '#A855F7', msgs: [
+    { from: 'Tanya', color: '#B45309', t: 'Got the Razorpay internship!! 😭', at: '6:40 PM' },
+    { from: 'Kabir', color: '#1D4ED8', t: 'Congrats!! Those CipherSchools mocks paid off 🔥', at: '6:41 PM' },
+    { t: 'Pro was worth every rupee fr', at: '6:43 PM', me: true }
   ] },
   { name: 'Priya R.', company: 'Goldman Sachs', Logo: SiGoldmansachs, tone: '#EC4899', msgs: [
     { t: 'Cleared Goldman Sachs round 2 🙏 the timed company tests made it feel easy', at: '7:02 PM' },
@@ -59,13 +76,24 @@ const Ticks = () => (
 );
 
 /* profile photo, blurred for privacy: a soft head-and-shoulders shape on the person's colour */
-const Avatar = ({ tone }) => (
+const Avatar = ({ tone, group }) => (
   <span className="wl-chat-av" aria-hidden="true">
     <svg viewBox="0 0 40 40">
       <rect width="40" height="40" fill={tone} />
       <circle cx="30" cy="8" r="12" fill="#fff" opacity="0.35" />
-      <circle cx="20" cy="16" r="7.5" fill="#F3D7BF" />
-      <path d="M5 42c1-10 7-15 15-15s14 5 15 15Z" fill="#1F2937" opacity="0.8" />
+      {group ? (
+        <>
+          {/* a group photo: three friends side by side */}
+          <circle cx="11" cy="19" r="5.5" fill="#E8C3A4" /><path d="M1 42c.5-8 4.5-12 10-12s9.5 4 10 12Z" fill="#334155" opacity="0.85" />
+          <circle cx="29" cy="19" r="5.5" fill="#D9AE8A" /><path d="M19 42c.5-8 4.5-12 10-12s9.5 4 10 12Z" fill="#7C2D12" opacity="0.8" />
+          <circle cx="20" cy="15" r="6" fill="#F3D7BF" /><path d="M8 42c1-9 5.5-13.5 12-13.5S31 33 32 42Z" fill="#1F2937" opacity="0.9" />
+        </>
+      ) : (
+        <>
+          <circle cx="20" cy="16" r="7.5" fill="#F3D7BF" />
+          <path d="M5 42c1-10 7-15 15-15s14 5 15 15Z" fill="#1F2937" opacity="0.8" />
+        </>
+      )}
     </svg>
   </span>
 );
@@ -98,10 +126,10 @@ const Chat = ({ chat }) => (
     <StatusBar at={chat.msgs[chat.msgs.length - 1].at} />
     <figcaption className="wl-chat-head">
       <Icon d={BACK} size={13} />
-      <Avatar tone={chat.tone} />
+      <Avatar tone={chat.tone} group={chat.group} />
       <span className="wl-chat-who">
         <b>{chat.name}</b>
-        <small>online</small>
+        <small>{chat.group ? chat.members : 'online'}</small>
       </span>
       <span className="wl-chat-acts"><Icon d={VIDEO} /><Icon d={CALL} size={11} /><Icon d={MORE} /></span>
     </figcaption>
@@ -109,6 +137,7 @@ const Chat = ({ chat }) => (
       <span className="wl-chat-day">Today</span>
       {chat.msgs.map((m) => (
         <p key={m.t} className={`wl-bubble ${m.me ? 'is-me' : ''}`}>
+          {m.from && <span className="wl-bubble-from" style={{ color: m.color }}>{m.from}</span>}
           {m.t}
           <span className="wl-bubble-at">{m.at}{m.me && <Ticks />}</span>
         </p>
@@ -118,8 +147,8 @@ const Chat = ({ chat }) => (
       <span className="wl-chat-field"><Icon d={SMILE} size={11} /> Message <Icon d={CLIP} size={11} /></span>
       <span className="wl-chat-mic"><Icon d={MIC} size={11} /></span>
     </div>
-    {/* not part of the screenshot: where they were preparing for */}
-    <span className="wl-chat-tag"><chat.Logo aria-hidden="true" /> Prepared for {chat.company}</span>
+    {/* not part of the screenshot: where they were preparing for, or what the group is */}
+    <span className="wl-chat-tag"><chat.Logo aria-hidden="true" /> {chat.tag || `Prepared for ${chat.company}`}</span>
   </figure>
 );
 

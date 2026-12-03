@@ -714,3 +714,5 @@
 #root .wl-em-frame { width: 100%; max-width: 680px; height: 100%; min-height: 600px; border: 0; background: #F6F5F3; transition: max-width 0.3s ease; }
 #root .wl-em-frame.is-mobile { max-width: 375px; border: 1px solid var(--line); border-radius: 4px; }
 @media (max-width: 640px) { #root .wl-em { padding: 0; } #root .wl-em-panel { height: 100%; } #root .wl-em-stage { padding: 0; } #root .wl .wl-em-open { left: 10px; bottom: 10px; } }
+/* group chats: sender name on top of each bubble, WhatsApp style */
+#root .wl-bubble-from { display: block; margin-bottom: 1px; font-size: 0.6rem; font-weight: 700; line-height: 1.3; }
