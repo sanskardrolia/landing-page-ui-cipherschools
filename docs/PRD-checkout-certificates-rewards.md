@@ -40,7 +40,7 @@ The button says **Get** if the learner has no plan, **Upgrade** for a higher pla
 
 ```
 Click Get / Upgrade
-   → Checkout pop-up opens
+   → Full-screen checkout page opens (/checkout)
    → Fill in details
    → (Optional) apply coupon / referral code, use wallet cash
    → Accept terms

@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage';
 import GuideMePage from './pages/GuideMePage';
 import PremiumPage from './pages/PremiumPage';
 import CheckoutRedirect from './checkout/CheckoutRedirect';
+import { CheckoutPage } from './checkout/CheckoutModal';
 import LearnerDashboardPage from './pages/LearnerDashboardPage';
 import FeedbackDrawer from './components/FeedbackDrawer';
 import ResumePage from './pages/ResumePage';
@@ -107,6 +108,11 @@ function App() {
     return <Suspense fallback={<div style={{ minHeight: '100vh', background: '#09090B' }} />}><WaitlistPage /></Suspense>;
   }
 
+  // Checkout is full-screen (own top bar, no site navbar/footer)
+  if (location.pathname === '/checkout') {
+    return <CheckoutPage />;
+  }
+
   // Learner dashboard is full-screen (own course sidebar); it self-guards on a paid enrollment
   if (location.pathname === '/dashboard' || location.pathname.startsWith('/dashboard/')) {
     return <LearnerDashboardPage />;
@@ -124,7 +130,7 @@ function App() {
             <Route path="/courses" element={<Navigate to="/premium" replace />} />
             <Route path="/practice" element={<PracticePage />} />
             <Route path="/premium" element={<PremiumPage />} />
-            {/* Checkout is a pop-up now; old links open it on /premium */}
+            {/* Old checkout links go to /checkout */}
             <Route path="/premium/checkout/:planSlug" element={<CheckoutRedirect />} />
             <Route path="/premium/checkout/:planSlug/payment" element={<CheckoutRedirect />} />
             <Route path="/guide-me" element={<GuideMePage />} />

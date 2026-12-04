@@ -183,3 +183,48 @@
 .ck-wallet-text small { font-size: 0.76rem; color: #6B7280; }
 .ck-wallet b { font-size: 0.86rem; font-weight: 600; color: #6B7280; font-variant-numeric: tabular-nums; }
 .ck-wallet.is-on b { color: #15803D; }
+
+/* ══ Full-screen checkout page (/checkout) ══ */
+.ck-page { min-height: 100vh; display: flex; flex-direction: column; background: #fff; font-family: 'Inter', sans-serif; color: #111827; }
+.ck-topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 32px; border-bottom: 1px solid #F0EDE8; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px); }
+.ck-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 700; color: #111827; text-decoration: none; }
+.ck-brand img { object-fit: contain; }
+.ck-topbar-secure { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.8rem; font-weight: 600; color: #6B7280; }
+.ck-topbar-secure svg { color: #16A34A; }
+.ck-back { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid #E5E7EB; border-radius: 6px; background: #fff; font: inherit; font-size: 0.85rem; font-weight: 600; color: #374151; cursor: pointer; }
+.ck-back:hover { border-color: #D1D5DB; background: #F9FAFB; }
+.ck-back:disabled { opacity: 0.5; cursor: default; }
+
+/* the old pop-up box becomes the page body */
+.ck-page .ck-dialog { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; box-shadow: none; animation: none; }
+.ck-page .ck-dialog::before { display: none; }
+.ck-page .ck-form { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(400px, 42%); }
+.ck-page .ck-left { padding: 56px 64px 40px; }
+.ck-page .ck-left > *:not(.ck-dots) { width: 100%; max-width: 520px; margin-left: auto; margin-right: auto; }
+.ck-page .ck-left .ck-trust { margin-top: auto; }
+.ck-page .ck-right { padding: 56px 64px 32px; }
+.ck-page .ck-right > *:not(.ck-paybar) { max-width: 440px; width: 100%; }
+.ck-page .ck-paybar { margin: 16px -64px -32px; padding: 14px 64px 20px; }
+.ck-page .ck-paybar > * { max-width: 440px; }
+.ck-page .ck-eyebrow { display: none; } /* the top bar already says "Secure checkout" */
+
+/* success: centred card */
+.ck-page .ck-dialog:has(.ck-success) { align-items: center; justify-content: center; padding: 48px 20px; background: #FBF9F6; }
+.ck-page .ck-success { width: 100%; max-width: 520px; padding: 36px 32px; border: 1px solid #F0EDE8; border-radius: 10px; background: #fff; box-shadow: 0 20px 50px -30px rgba(17, 24, 39, 0.35); }
+
+@media (max-width: 960px) {
+  .ck-page .ck-form { grid-template-columns: 1fr; }
+  .ck-page .ck-left { padding: 32px 24px 8px; }
+  .ck-page .ck-left .ck-trust { margin-top: 0; }
+  .ck-page .ck-right { padding: 24px 24px 24px; border-left: 0; border-top: 1px solid #F0EDE8; }
+  .ck-page .ck-right > *:not(.ck-paybar) { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .ck-page .ck-paybar { margin: 16px -24px -24px; padding: 12px 24px calc(16px + env(safe-area-inset-bottom)); }
+  .ck-page .ck-paybar > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 560px) {
+  .ck-topbar { height: 56px; padding: 0 16px; gap: 10px; }
+  .ck-brand span { display: none; }
+  .ck-page .ck-left { padding: 24px 18px 8px; }
+  .ck-page .ck-right { padding: 20px 18px; }
+  .ck-page .ck-paybar { margin: 16px -18px -20px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
+}

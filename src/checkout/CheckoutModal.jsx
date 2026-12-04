@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Crown, Flame, Loader2, Lock, RotateCcw, ShieldCheck, Tag, Users, Wallet, X, Zap } from 'lucide-react';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, CheckCircle2, Crown, Flame, Loader2, Lock, RotateCcw, ShieldCheck, Tag, Users, Wallet, Zap } from 'lucide-react';
 import { CheckoutContext } from './checkoutContext';
 import { payWithRazorpay } from './razorpay';
 import { checkCoupon, checkReferral } from './codes';
 import { getEnrollment, saveEnrollment } from '../utils/enrollment';
 import { readWallet, spendWallet, walletBalance } from '../utils/wallet';
 import { DEV_TRACKS, DEV_TRACK_LABELS } from '../data/learnerModules';
-import { isUpgrade, planById, upgradeQuote } from '../data/upgrade';
+import { PLAN_ORDER, isUpgrade, planById, planSlug, upgradeQuote } from '../data/upgrade';
 import './CheckoutModal.css';
 
 /* ══════════════════════════════════════════════════════════════
-   Checkout pop-up, opened from every "buy / upgrade" button.
+   Checkout page: /checkout?plan=core|plus|ultra[&from=core|plus]
+   Full screen (no site navbar), opened from every "buy / upgrade" button.
    It collects only who is buying. Razorpay's own window takes the
    payment, so there is no UPI / card / bank form here.
    ══════════════════════════════════════════════════════════════ */
@@ -111,12 +112,7 @@ const CheckoutDialog = ({ request, onClose }) => {
   const show = (k) => touched[k] && errors[k];
 
   const busy = status === 'paying';
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !busy) onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
-  useEffect(() => { firstInput.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { window.scrollTo(0, 0); firstInput.current?.focus({ preventScroll: true }); }, []);
 
   const set = (k, fmt = (v) => v) => (ev) => setForm((f) => ({ ...f, [k]: fmt(ev.target.value) }));
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
@@ -159,12 +155,21 @@ const CheckoutDialog = ({ request, onClose }) => {
     }
   };
 
-  const goDashboard = () => { onClose(); navigate('/dashboard'); };
+  const goDashboard = () => navigate('/dashboard', { replace: true });
 
   return (
-    <div className="ck-backdrop">
-      <div className="ck-dialog" role="dialog" aria-modal="true" aria-label="Checkout" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="ck-close" onClick={onClose} aria-label="Close" disabled={busy}><X size={18} /></button>
+    <div className="ck-page">
+      <header className="ck-topbar">
+        <Link to="/" className="ck-brand" aria-label="CipherSchools home">
+          <img src="/cipherschools-logo.png" alt="" width="26" height="26" />
+          <span>CipherSchools</span>
+        </Link>
+        <span className="ck-topbar-secure"><Lock size={13} /> Secure checkout</span>
+        {status !== 'success' && (
+          <button type="button" className="ck-back" onClick={onClose} disabled={busy}><ArrowLeft size={16} /> Back</button>
+        )}
+      </header>
+      <main className="ck-dialog" aria-label="Checkout">
 
         {status === 'success' ? (
           <div className="ck-success">
@@ -297,35 +302,39 @@ const CheckoutDialog = ({ request, onClose }) => {
             </aside>
           </form>
         )}
-      </div>
+      </main>
     </div>
   );
 };
 
-/* Wraps the app. Any button calls useCheckout().openCheckout(planId, { upgradeFrom }) */
+/* Slug or id in the URL → plan id (core → starter, ultra → compete) */
+const planFromParam = (v) => (v ? PLAN_ORDER.find((id) => id === v || planSlug(id) === v) || null : null);
+
+/* /checkout?plan=…&from=…  Back returns to the page that opened it (or /premium). */
+export const CheckoutPage = () => {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const planId = planFromParam(params.get('plan'));
+  const fromId = planFromParam(params.get('from'));
+  const back = useCallback(() => navigate(state?.back || '/premium'), [navigate, state]);
+  if (!planId) return <Navigate to="/premium" replace />;
+  const request = { planId, upgradeFrom: fromId && isUpgrade(fromId, planId) ? fromId : null };
+  return <CheckoutDialog key={`${planId}:${fromId}`} request={request} onClose={back} />;
+};
+
+/* Wraps the app. Any button calls useCheckout().openCheckout(planId, { upgradeFrom }) → /checkout */
 export const CheckoutProvider = ({ children }) => {
-  const [request, setRequest] = useState(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const here = `${location.pathname}${location.search}`;
 
   const openCheckout = useCallback((planId, opts = {}) => {
     if (!planById(planId)) return;
     const from = opts.upgradeFrom && isUpgrade(opts.upgradeFrom, planId) ? opts.upgradeFrom : null;
-    setRequest({ planId, upgradeFrom: from, key: Date.now() });
-  }, []);
-  const close = useCallback(() => setRequest(null), []);
-
-  // keep the page behind still while the pop-up is open
-  useEffect(() => {
-    if (!request) return undefined;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [request]);
+    navigate(`/checkout?plan=${planSlug(planId)}${from ? `&from=${planSlug(from)}` : ''}`, { state: { back: here } });
+  }, [navigate, here]);
 
   const value = useMemo(() => ({ openCheckout }), [openCheckout]);
-  return (
-    <CheckoutContext.Provider value={value}>
-      {children}
-      {request && <CheckoutDialog key={request.key} request={request} onClose={close} />}
-    </CheckoutContext.Provider>
-  );
+  return <CheckoutContext.Provider value={value}>{children}</CheckoutContext.Provider>;
 };
