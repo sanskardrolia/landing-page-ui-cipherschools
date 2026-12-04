@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { subjectLectures } from '../data/learnerModules';
 import { dayKey } from './learnerProgress';
 import { PLANNER_LIVE } from '../data/features';
+import { problemOfTheDay } from '../data/practiceBank';
+import { subjectExtended } from '../data/learnerModules';
 
 /* ══════════════════════════════════════════════════════════════
    CipherCoins: earned for showing up and doing the work.
@@ -16,10 +17,33 @@ import { PLANNER_LIVE } from '../data/features';
    ══════════════════════════════════════════════════════════════ */
 
 const KEY = 'cs_dash_coins';
-const EMPTY = { ledger: [], checkins: {}, claimed: {} };
+const EMPTY = { ledger: [], checkins: {}, claimed: {}, shared: {} };
 
-/* Daily check-in: day 1 → 7 of a check-in streak; day 7 is the big one, then it repeats */
-export const CHECKIN_LADDER = [10, 15, 20, 25, 30, 40, 75];
+/* Daily sign-in: +1 every day, shown as a 7-day cycle of dots */
+export const CHECKIN_LADDER = [1, 1, 1, 1, 1, 1, 1];
+export const DAILY_REWARD = 1; // sign-in, Problem of the Day, LinkedIn share: +1 each
+
+/* Weekly practice targets (questions solved Monday–Sunday) and their coins */
+export const WEEKLY_TIERS = [[15, 7], [25, 14], [50, 28]];
+
+/* LinkedIn mission: post your progress tagged "#DayN at CipherSchools", then paste the post's link.
+   N counts the days you've posted: #Day1, #Day2, … */
+export const linkedInTag = (day) => `#Day${day} at CipherSchools`;
+export const linkedInDay = (shared = {}, today = dayKey()) =>
+  shared[today] ? Object.keys(shared).filter((d) => d <= today).length : Object.keys(shared).filter((d) => d < today).length + 1;
+// Opens LinkedIn's post composer with the day's tag filled in
+export const linkedInComposeUrl = (day) =>
+  `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${linkedInTag(day)} 🚀\n\nToday I worked on: `)}`;
+/* A LinkedIn post link: linkedin.com/posts/… or linkedin.com/feed/update/urn:li:activity|share|ugcPost:<id> */
+const LINKEDIN_POST = /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/(posts\/[\w%-]+|feed\/update\/urn:li:(activity|share|ugcPost):\d+)\/?(\?.*)?$/i;
+export const checkLinkedInPost = (raw, shared = {}) => {
+  const url = (raw || '').trim();
+  if (!url) return 'Paste the link to your LinkedIn post.';
+  if (!LINKEDIN_POST.test(url)) return 'That isn\'t a LinkedIn post link. Open your post, tap ··· › Copy link to post, and paste it here.';
+  const clean = url.split('?')[0].replace(/\/$/, '').toLowerCase();
+  if (Object.values(shared).some((u) => typeof u === 'string' && u.split('?')[0].replace(/\/$/, '').toLowerCase() === clean)) return 'This post was already used on another day. Share a new one.';
+  return null;
+};
 
 const DAY = 86400000;
 const shiftDay = (key, n) => {
@@ -64,9 +88,9 @@ const autoCheckIn = (store) => {
       ...store,
       checkins: { ...store.checkins, [today]: true },
       claimed: { ...store.claimed, [id]: true },
-      ledger: [...store.ledger, entry(id, amount, `Daily check-in · day ${pos + 1}`, 'checkin')]
+      ledger: [...store.ledger, entry(id, amount, 'Daily sign-in', 'checkin')]
     },
-    toast: { amount, kind: 'checkin', streak: streakBefore + 1, label: `Day ${streakBefore + 1} streak · checked in automatically`, id }
+    toast: { amount, kind: 'checkin', streak: streakBefore + 1, label: `Day ${streakBefore + 1} streak · signed in`, id }
   };
 };
 
@@ -112,6 +136,14 @@ export const useCipherCoins = (preview) => {
     setToast({ amount: ready.reduce((a, m) => a + m.reward, 0), label: `${ready.length} missions claimed`, kind: 'claim', id: `many:${Date.now()}` });
   }, []);
 
+  // LinkedIn: a valid, unused post link marks today's share mission as done (ready to claim). Returns an error or null.
+  const submitLinkedIn = useCallback((url) => {
+    const error = checkLinkedInPost(url, store.shared || {});
+    if (error) return error;
+    setStore((s) => ({ ...s, shared: { ...(s.shared || {}), [dayKey()]: url.trim() } }));
+    return null;
+  }, [store.shared]);
+
   const today = dayKey();
   const checkedToday = !!store.checkins[today];
   const checkinStreak = runEndingNow((k) => store.checkins[k], today);
@@ -123,16 +155,14 @@ export const useCipherCoins = (preview) => {
 
   return {
     store, balance, earned, thisWeek, today, checkedToday, checkinStreak, ladderPos, level: levelOf(earned),
-    claim, claimMany, toast, dismissToast: () => setToast(null)
+    claim, claimMany, submitLinkedIn, toast, dismissToast: () => setToast(null)
   };
 };
 
 /* ───────────── Missions ───────────── */
 
-const PRACTICE_LADDER = [[1, 20], [10, 60], [25, 120], [50, 250], [100, 500], [250, 1200]];
-const STREAK_LADDER = [[3, 40], [7, 120], [14, 300], [30, 750]];
-export const REFERRAL_REWARD = 250;
-export const REFERRAL_FRIEND = 100;
+/* Learning streaks pay one coin per day of the streak: 3 days → +3, 7 → +7 … */
+const STREAK_LADDER = [3, 7, 14, 30].map((n) => [n, n]);
 
 const mondayOf = (key) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -152,51 +182,29 @@ export const buildMissions = (ctx, coins) => {
     group, key, title, desc, done: Math.min(done, total), total, reward, to, status: status(key, done, total)
   });
 
-  const t = dayOf(today);
   const solved = Object.keys(progress.practice || {}).length;
-  const watched = Object.keys(progress.watched || {}).length;
-  const testsTaken = Object.values(progress.tests || {}).filter((x) => x?.count > 0).length;
-  const mocks = Object.keys(progress.interviews || {}).length;
 
-  /* Daily: reset every day */
-  const dailyBase = [
-    make('daily', `daily:${today}:lecture`, 'Watch 2 lectures', 'Any module, any section', t.lecture || 0, 2, 20, '/dashboard/content'),
-    make('daily', `daily:${today}:practice`, 'Solve 3 practice questions', 'Problems, MCQs or labs', t.practice || 0, 3, 30, '/dashboard/content'),
-    make('daily', `daily:${today}:test`, 'Attempt a test', 'Any unlocked test', t.test || 0, 1, 40, '/dashboard/content')
+  /* Daily: sign in, Problem of the Day, share on LinkedIn (+1 each, reset at midnight) */
+  const dsa = ctx.modules.find((m) => m.id === 'dsa');
+  const potd = dsa ? problemOfTheDay(dsa, subjectExtended(ctx.extended, dsa, dsa.subjects[0])) : null;
+  const potdDone = potd && progress.practice[potd.item.id] ? 1 : 0;
+  const daily = [
+    { ...make('daily', `checkin:${today}`, 'Sign in', 'Automatic when you open the dashboard', coins.checkedToday ? 1 : 0, 1, DAILY_REWARD), icon: 'signin' },
+    { ...make('daily', `daily:${today}:potd`, 'Solve the Problem of the Day', potd ? potd.item.title : 'A new DSA problem every day', potdDone, 1, DAILY_REWARD, '/dashboard/practice/dsa-pro'), icon: 'potd' },
+    { ...make('daily', `daily:${today}:linkedin`, 'Share your progress on LinkedIn', `Post it as ${linkedInTag(linkedInDay(coins.store.shared, today))} and add the link`, coins.store.shared?.[today] ? 1 : 0, 1, DAILY_REWARD), icon: 'linkedin', action: 'linkedin', day: linkedInDay(coins.store.shared, today), postUrl: typeof coins.store.shared?.[today] === 'string' ? coins.store.shared[today] : null }
   ];
-  const dailyDone = dailyBase.filter((m) => m.status === 'claimed').length;
-  const daily = [...dailyBase, make('daily', `daily:${today}:all`, 'Clear all daily missions', 'Bonus for claiming all three today', dailyDone, 3, 50)];
 
-  /* Practice: a ladder of totals + a weekly target */
+  /* Practice: three weekly targets on one track, Monday to Sunday */
   let weekSolved = 0;
   const monday = mondayOf(today);
   for (let i = 0; i < 7; i++) weekSolved += dayOf(shiftDay(monday, i)).practice || 0;
-  const nextRung = PRACTICE_LADDER.findIndex(([n]) => !coins.store.claimed[`practice:total:${n}`]);
-  const practice = [
-    make('practice', `practice:week:${monday}`, 'Solve 15 questions this week', 'Resets every Monday', weekSolved, 15, 100, '/dashboard/content'),
-    // Show the claimable / next rungs of the ladder, not all six at once
-    ...PRACTICE_LADDER.filter((_, i) => nextRung < 0 || (i >= nextRung && i <= nextRung + 2))
-      .map(([n, r]) => make('practice', `practice:total:${n}`, n === 1 ? 'Solve your first question' : `Solve ${n} questions`, 'Total practice questions solved', solved, n, r, '/dashboard/content'))
-  ];
+  const practice = WEEKLY_TIERS.map(([n, r]) => make('practice', `practice:week:${monday}:${n}`, `Solve ${n} questions this week`, 'Resets every Monday', weekSolved, n, r, '/dashboard/practice'));
+  const daysLeft = 7 - ((new Date().getDay() + 6) % 7); // today included
 
-  /* Learning streak (days with any learning activity) */
-  const hasActivity = (k) => ['lecture', 'practice', 'test', 'interview'].some((x) => (act[k]?.[x] || 0) > 0);
+  /* Learning streak (days with practice, a test or a mock; watching lectures earns no coins) */
+  const hasActivity = (k) => ['practice', 'test', 'interview'].some((x) => (act[k]?.[x] || 0) > 0);
   const learnStreak = runEndingNow(hasActivity, today);
   const streaks = STREAK_LADDER.map(([n, r]) => make('streak', `streak:${n}`, `${n}-day learning streak`, 'Learn something every day', learnStreak, n, r, '/dashboard/activity'));
-
-  /* Milestones: one-time firsts */
-  const sectionDone = ctx.modules.some((m) => m.subjects.some((s) => {
-    const ls = subjectLectures(s);
-    return ls.length > 0 && ls.every((l) => progress.watched[l.id]);
-  }));
-  const milestones = [
-    make('milestone', 'ms:lecture:1', 'Watch your first lecture', 'Start any module', watched, 1, 20, '/dashboard/content'),
-    make('milestone', 'ms:lecture:25', 'Watch 25 lectures', 'Across all modules', watched, 25, 150, '/dashboard/content'),
-    make('milestone', 'ms:section', 'Finish a full section', 'Every lecture of one section', sectionDone ? 1 : 0, 1, 200, '/dashboard/content'),
-    make('milestone', 'ms:test:1', 'Take your first test', 'Unlocks at 60% of a unit', testsTaken, 1, 60, '/dashboard/content'),
-    make('milestone', 'ms:test:5', 'Take 5 tests', 'Module or additional tests', testsTaken, 5, 200, '/dashboard/content'),
-    make('milestone', 'ms:mock:1', 'Book your first mock interview', 'Unlocks when a section is complete', mocks, 1, 150, '/dashboard/content')
-  ];
 
   /* Bonuses (referrals are shown on their own card) */
   const l = enrollment.learner || {};
@@ -211,11 +219,11 @@ export const buildMissions = (ctx, coins) => {
 
   return {
     learnStreak,
+    weekly: { solved: weekSolved, daysLeft, tiers: WEEKLY_TIERS, total: solved },
     groups: [
       { id: 'daily', title: 'Daily missions', note: 'Reset at midnight', items: daily },
-      { id: 'practice', title: 'Practice missions', note: `${solved} solved so far`, items: practice },
+      { id: 'practice', title: 'Practice missions', note: `Weekly · ${daysLeft} day${daysLeft === 1 ? '' : 's'} left`, items: practice },
       { id: 'streak', title: 'Streak bonuses', note: `${learnStreak}-day learning streak`, items: streaks },
-      { id: 'milestone', title: 'Milestones', note: 'One-time', items: milestones },
       { id: 'bonus', title: 'Bonuses', note: 'One-time', items: bonuses }
     ]
   };

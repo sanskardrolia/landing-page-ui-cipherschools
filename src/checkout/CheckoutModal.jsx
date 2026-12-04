@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Crown, Flame, Loader2, Lock, ShieldCheck, Tag, Users, X, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Crown, Flame, Loader2, Lock, RotateCcw, ShieldCheck, Tag, Users, Wallet, X, Zap } from 'lucide-react';
 import { CheckoutContext } from './checkoutContext';
 import { payWithRazorpay } from './razorpay';
 import { checkCoupon, checkReferral } from './codes';
 import { getEnrollment, saveEnrollment } from '../utils/enrollment';
+import { readWallet, spendWallet, walletBalance } from '../utils/wallet';
 import { DEV_TRACKS, DEV_TRACK_LABELS } from '../data/learnerModules';
 import { isUpgrade, planById, upgradeQuote } from '../data/upgrade';
 import './CheckoutModal.css';
@@ -88,6 +89,9 @@ const CheckoutDialog = ({ request, onClose }) => {
   const [txnId, setTxnId] = useState('');
   const [coupon, setCoupon] = useState(null);
   const [referral, setReferral] = useState(null);
+  // Wallet cash (from referrals): on by default when there is some; only enrolled learners have a wallet
+  const [walletBal] = useState(() => (getEnrollment() ? walletBalance(readWallet()) : 0));
+  const [useWalletCash, setUseWalletCash] = useState(true);
   const firstInput = useRef(null);
 
   const plan = planById(planId);
@@ -97,7 +101,9 @@ const CheckoutDialog = ({ request, onClose }) => {
   // coupon first, then the referral, never below zero
   const couponOff = coupon ? Math.min(coupon.off(quote.payable), quote.payable) : 0;
   const referralOff = referral ? Math.min(referral.off(quote.payable - couponOff), quote.payable - couponOff) : 0;
-  const total = quote.payable - couponOff - referralOff;
+  const afterCodes = quote.payable - couponOff - referralOff;
+  const walletOff = walletBal > 0 && useWalletCash ? Math.min(walletBal, afterCodes) : 0;
+  const total = afterCodes - walletOff;
   const totalLabel = rupees(total);
   const errors = validate(form);
   if (needsTrack && !devTrack) errors.devTrack = 'Choose MERN or JFS';
@@ -123,12 +129,14 @@ const CheckoutDialog = ({ request, onClose }) => {
     setPayError('');
     const learner = { ...form, name: form.name.trim(), email: form.email.trim(), college: form.college.trim(), linkedin: form.linkedin.trim() };
     try {
-      const { paymentId } = await payWithRazorpay({
+      // Fully covered by wallet cash: nothing to charge, so no payment window
+      const { paymentId } = total === 0 ? { paymentId: `WALLET-${Date.now().toString(36).toUpperCase()}` } : await payWithRazorpay({
         amount: total,
         description: `${plan.name} · 12 months${upgradeFrom ? ' (upgrade)' : ''}`,
         prefill: { name: learner.name, email: learner.email, contact: learner.phone },
-        notes: { plan: plan.id, college_or_company: learner.college, linkedin: learner.linkedin, ...(needsTrack ? { track: devTrack } : {}), ...(coupon ? { coupon: coupon.code } : {}), ...(referral ? { referral: referral.code } : {}) }
+        notes: { plan: plan.id, college_or_company: learner.college, linkedin: learner.linkedin, ...(needsTrack ? { track: devTrack } : {}), ...(coupon ? { coupon: coupon.code } : {}), ...(referral ? { referral: referral.code } : {}), ...(walletOff ? { wallet: walletOff } : {}) }
       });
+      if (walletOff) spendWallet(walletOff, `${plan.name}${upgradeFrom ? ' upgrade' : ' plan'} · checkout`, paymentId);
       saveEnrollment({
         planId: plan.id,
         planName: plan.name,
@@ -137,6 +145,7 @@ const CheckoutDialog = ({ request, onClose }) => {
         txnId: paymentId,
         ...(coupon ? { coupon: coupon.code } : {}),
         ...(referral ? { referral: referral.code } : {}),
+        ...(walletOff ? { walletUsed: walletOff } : {}),
         paidAt: new Date().toISOString(), // validity (12 months) counts from here and resets on upgrade
         learner: { ...(enrollment?.learner || {}), ...learner },
         ...(needsTrack ? { devTrack } : enrollment?.devTrack ? { devTrack: enrollment.devTrack } : {}),
@@ -164,6 +173,7 @@ const CheckoutDialog = ({ request, onClose }) => {
             <p className="ck-muted">Welcome to {plan.name}, {form.name.trim().split(' ')[0]}! Your access is active till {quote.validTillLabel}.</p>
             <dl className="ck-receipt">
               <div><dt>Amount paid</dt><dd>{totalLabel}</dd></div>
+              {walletOff > 0 && <div><dt>Paid from wallet</dt><dd>{rupees(walletOff)}</dd></div>}
               <div><dt>Payment ID</dt><dd>{txnId}</dd></div>
               <div><dt>Receipt sent to</dt><dd>{form.email}</dd></div>
             </dl>
@@ -173,6 +183,8 @@ const CheckoutDialog = ({ request, onClose }) => {
           <form className="ck-form" onSubmit={onPay} noValidate>
             {/* ── Left: who is buying ── */}
             <section className="ck-left">
+              <span className="ck-dots" aria-hidden="true" />
+              <span className="ck-eyebrow"><Lock size={12} /> Secure checkout</span>
               <h2 className="ck-title">{upgradeFrom ? 'Upgrade your plan' : 'Checkout'}</h2>
               <p className="ck-sub">Your details for the receipt and your account.</p>
               <div className="ck-grid">
@@ -195,11 +207,17 @@ const CheckoutDialog = ({ request, onClose }) => {
                   <input type="url" value={form.linkedin} onChange={set('linkedin')} onBlur={blur('linkedin')} placeholder="linkedin.com/in/your-name" />
                 </Field>
               </div>
+              <ul className="ck-trust" aria-label="Why it's safe to buy">
+                <li><RotateCcw size={15} /> 7-day money-back</li>
+                <li><Zap size={15} /> Instant access</li>
+                <li><Users size={15} /> 1,20,000+ learners</li>
+              </ul>
             </section>
 
             {/* ── Right: plan, codes, total, pay ── */}
             <aside className="ck-right">
               <div className="ck-plan-card">
+                <span className="ck-plan-stripes" aria-hidden="true" />
                 <span className="ck-plan-icon"><PlanIcon size={18} /></span>
                 <div className="ck-plan-info">
                   <span className="ck-plan-name">{plan.name}</span>
@@ -230,6 +248,15 @@ const CheckoutDialog = ({ request, onClose }) => {
                 <CodeRow Icon={Users} label="Referral code" placeholder="Friend's code" applied={referral} check={checkReferral} onApply={setReferral} onRemove={() => setReferral(null)} disabled={busy} />
               </div>
 
+              {walletBal > 0 && (
+                <label className={`ck-wallet ${useWalletCash ? 'is-on' : ''}`}>
+                  <input type="checkbox" checked={useWalletCash} onChange={(e) => setUseWalletCash(e.target.checked)} disabled={busy} />
+                  <span className="ck-wallet-ico"><Wallet size={16} /></span>
+                  <span className="ck-wallet-text"><strong>Use wallet cash</strong><small>{rupees(walletBal)} available from referrals</small></span>
+                  <b>−{rupees(Math.min(walletBal, afterCodes))}</b>
+                </label>
+              )}
+
               <dl className="ck-lines">
                 {upgradeFrom ? (
                   <>
@@ -244,6 +271,7 @@ const CheckoutDialog = ({ request, onClose }) => {
                 )}
                 {coupon && <div className="is-save"><dt>Coupon {coupon.code}</dt><dd>−{rupees(couponOff)}</dd></div>}
                 {referral && <div className="is-save"><dt>Referral {referral.code}</dt><dd>−{rupees(referralOff)}</dd></div>}
+                {walletOff > 0 && <div className="is-save"><dt>Wallet cash</dt><dd>−{rupees(walletOff)}</dd></div>}
                 <div className="ck-total"><dt>Total</dt><dd>{totalLabel}</dd></div>
               </dl>
 
@@ -258,10 +286,12 @@ const CheckoutDialog = ({ request, onClose }) => {
               <button type="submit" className="ck-btn ck-pay" disabled={busy}>
                 {busy
                   ? <><Loader2 size={16} className="ck-spin" /> Opening secure payment…</>
-                  : <><Lock size={15} /> {upgradeFrom ? 'Upgrade' : 'Pay'} {totalLabel}</>}
+                  : (total === 0
+                    ? <><Wallet size={15} /> {upgradeFrom ? 'Upgrade' : 'Get plan'} with wallet</>
+                    : <><Lock size={15} /> {upgradeFrom ? 'Upgrade' : 'Pay'} {totalLabel}</>)}
               </button>
               <p className="ck-secure">
-                <ShieldCheck size={14} /> Secured by Razorpay · UPI, cards, net banking
+                <ShieldCheck size={14} /> {total === 0 ? 'Paid in full from your wallet · nothing to charge' : 'Secured by Razorpay · UPI, cards, net banking'}
               </p>
               </div>
             </aside>

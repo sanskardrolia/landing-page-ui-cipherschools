@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Award, CircleCheck, Circle, ClipboardCheck, Code2, Eye, Lock, Mic, PlayCircle, Printer, X } from 'lucide-react';
+import { Award, CircleCheck, Circle, Eye, Lock, Printer, X } from 'lucide-react';
 import ModuleIcon from '../components/ModuleIcon';
 import { allLectures, moduleUnlocked, subjectExtended, subjectInterview, subjectTests } from '../data/learnerModules';
 import { practiceForUnit } from '../data/practiceBank';
-import { TEST_PASS_PCT as PASS_PCT, stageTests } from '../data/testBank';
+import { INTERVIEW_PASS_PCT as IV_PCT, TEST_AVG_PCT as AVG_PCT, stageTests } from '../data/testBank';
 import { SHOW_DEMO_PROGRESS } from '../utils/demoActivity';
 
 /* ══════════════════════════════════════════════════════════════
@@ -11,12 +11,15 @@ import { SHOW_DEMO_PROGRESS } from '../utils/demoActivity';
    One certificate per module, earned when all four criteria are met:
      1. Watch 80% of the lectures
      2. Solve 80% of the practice problems
-     3. Attempt every test and score 60%+ in each
-     4. Attend the mock interview(s)
+     3. Attempt every test; each subject's scores average 70%+
+     4. Attend the mock interview(s) and score 70%+ in each
    Earned ones open full-size and print (or save as PDF from the print dialog).
    DEMO: with SHOW_DEMO_PROGRESS on, the first module shows as a
    sample earned certificate so the page isn't empty.
    ══════════════════════════════════════════════════════════════ */
+
+/* Modules whose subjects each earn their own certificate */
+const SPLIT_BY_SUBJECT = ['dsa'];
 
 const fmt = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -24,40 +27,54 @@ const WATCH_PCT = 80;
 const PRACTICE_PCT = 80;
 
 const CRITERIA = [
-  { key: 'lectures', Icon: PlayCircle, title: `Watch ${WATCH_PCT}% of the videos`, short: `Watch ${WATCH_PCT}% videos` },
-  { key: 'practice', Icon: Code2, title: `Solve ${PRACTICE_PCT}% of the practice problems`, short: `Practice ${PRACTICE_PCT}% problems` },
-  { key: 'tests', Icon: ClipboardCheck, title: `Attend every test and pass each with ${PASS_PCT}%`, short: `Pass all tests (${PASS_PCT}%+)` },
-  { key: 'interview', Icon: Mic, title: 'Attend the mock interview', short: 'Attend mock interview' }
+  { key: 'lectures', label: 'Videos watched', caption: `${WATCH_PCT}% of the lectures`, short: `Watch ${WATCH_PCT}% videos`,
+    detail: `Watch ${WATCH_PCT}% of all the lectures in the module, across every subject.` },
+  { key: 'practice', label: 'Problems solved', caption: `${PRACTICE_PCT}% of the practice`, short: `Practice ${PRACTICE_PCT}% problems`,
+    detail: `Solve ${PRACTICE_PCT}% of the practice: coding problems, MCQ sets and SQL queries all count.` },
+  { key: 'tests', label: `${AVG_PCT}% test average`, caption: 'All tests, per subject', short: `Tests: ${AVG_PCT}%+ avg per subject`,
+    detail: `Attend every test. In each subject your scores must average ${AVG_PCT}% or more, e.g. (70% + 70% + 70%) ÷ 3 = 70%. Your best attempt of each test counts.` },
+  { key: 'interview', label: `${IV_PCT}% in mock interview`, caption: 'Each subject', short: `Mock interview: ${IV_PCT}%+`,
+    detail: `Attend the A.I. mock interview for each subject in the module and score ${IV_PCT}% or more. You can book again to retake it.` }
 ];
 
-// A test counts as passed at PASS_PCT or more. Attempts saved before scores existed have none, so they count.
-const passed = (record) => record?.count > 0 && (record.score == null || record.score >= PASS_PCT);
+
+/* Tests, per subject: every test attempted, and the scores averaging AVG_PCT or more.
+   Attempts saved before scores existed have none: they count as attempted but are left out of the average. */
+const subjectTestsMet = (ids, tests) => {
+  if (!ids.every((id) => tests[id]?.count > 0)) return false;
+  const scores = ids.map((id) => tests[id].score).filter((v) => typeof v === 'number');
+  return scores.length === 0 || scores.reduce((a, v) => a + v, 0) / scores.length >= AVG_PCT;
+};
 
 const requirements = (mod, progress, extended) => {
-  const { watched, practice, tests, interviews } = progress;
+  const { watched, practice, tests } = progress;
+  const ivScores = progress.interviewScores || {};
   const lectures = allLectures(mod);
   const lecturesDone = lectures.filter((l) => watched[l.id]).length;
 
   const problems = new Set();
-  const testIds = new Set();
+  const testsBySubject = [];
   const interviewKeys = new Set();
   mod.subjects.forEach((subj) => {
     const isExt = subjectExtended(extended, mod, subj);
     subj.units.forEach((u) => practiceForUnit(mod, u, isExt).forEach((p) => problems.add(p.id)));
-    stageTests(mod, subj).forEach((t) => testIds.add(t.id));
-    subjectTests(mod, subj).forEach((t) => testIds.add(`${mod.id}:${t.kind}:${t.perSubject ? subj.id : 'module'}`));
+    const ids = [
+      ...stageTests(mod, subj).map((t) => t.id),
+      ...subjectTests(mod, subj).map((t) => `${mod.id}:${t.kind}:${t.perSubject ? subj.id : 'module'}`)
+    ];
+    if (ids.length) testsBySubject.push([...new Set(ids)]);
     const iv = subjectInterview(mod, subj);
     if (iv) interviewKeys.add(`${mod.id}:interview:${iv.perSubject ? subj.id : 'module'}:1`);
   });
   const problemsDone = [...problems].filter((id) => practice[id]).length;
-  const testsPassed = [...testIds].filter((id) => passed(tests[id])).length;
-  const interviewsDone = [...interviewKeys].filter((k) => interviews[k]).length;
+  const subjectsMet = testsBySubject.filter((ids) => subjectTestsMet(ids, tests)).length;
+  const interviewsDone = [...interviewKeys].filter((k) => (ivScores[k] ?? -1) >= IV_PCT).length;
 
   const atLeast = (done, total, pct) => total === 0 || done * 100 >= total * pct;
   const items = {
     lectures: { done: lecturesDone, total: lectures.length, ok: atLeast(lecturesDone, lectures.length, WATCH_PCT), need: Math.ceil((lectures.length * WATCH_PCT) / 100) },
     practice: { done: problemsDone, total: problems.size, ok: atLeast(problemsDone, problems.size, PRACTICE_PCT), need: Math.ceil((problems.size * PRACTICE_PCT) / 100) },
-    tests: { done: testsPassed, total: testIds.size, ok: testsPassed === testIds.size, need: testIds.size },
+    tests: { done: subjectsMet, total: testsBySubject.length, ok: subjectsMet === testsBySubject.length, need: testsBySubject.length, unit: 'subjects' },
     interview: { done: interviewsDone, total: interviewKeys.size, ok: interviewsDone === interviewKeys.size, need: interviewKeys.size }
   };
   const list = CRITERIA.map((c) => ({ ...c, ...items[c.key] })).filter((c) => c.total > 0);
@@ -97,12 +114,16 @@ const DashboardCertificates = ({ ctx }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const rows = mods.map((mod, i) => {
+  // DSA gets two certificates, Basics and Advanced: each a copy of the module holding just that subject
+  const certs = mods.flatMap((mod) => (SPLIT_BY_SUBJECT.includes(mod.id)
+    ? mod.subjects.map((subj) => ({ ...mod, subjects: [subj], title: subj.fullTitle || `DSA ${subj.title}`, certId: `${mod.id}-${subj.id}` }))
+    : [{ ...mod, certId: mod.id }]));
+  const rows = certs.map((mod, i) => {
     const req = requirements(mod, ctx.progress, ctx.extended);
     const sample = SHOW_DEMO_PROGRESS && !ctx.preview && i === 0 && !req.earned;
     const earned = !ctx.preview && (req.earned || sample);
     const date = earned ? new Date(now - 12 * 86400000) : null;
-    const serial = `CS-${mod.id.slice(0, 3).toUpperCase()}-${String(1000 + i * 137).padStart(4, '0')}`;
+    const serial = `CS-${mod.certId.replace(/[^a-z]/g, '').slice(0, 3).toUpperCase()}${mod.certId === mod.id ? '' : mod.subjects[0].id.slice(0, 1).toUpperCase()}-${String(1000 + i * 137).padStart(4, '0')}`;
     return { mod, req, earned, sample, date, serial };
   });
   const earnedCount = rows.filter((r) => r.earned).length;
@@ -116,16 +137,18 @@ const DashboardCertificates = ({ ctx }) => {
         <span className="dx-page-head-meta"><Award size={15} /> {earnedCount} of {rows.length} earned</span>
       </header>
 
-      {/* What it takes: the same four criteria for every module */}
+      {/* What it takes: the same four criteria for every module, drawn rather than written */}
       <section className="dx-card dx-cert-criteria" aria-labelledby="dx-cert-criteria-h">
-        <h2 id="dx-cert-criteria-h">Certificate criteria</h2>
-        <p className="dx-muted">Meet all four in a module to earn its certificate.</p>
-        <ol>
-          {CRITERIA.map(({ key, Icon, title }, i) => (
-            <li key={key}>
-              <span className="dx-cert-crit-n">{i + 1}</span>
-              <Icon size={16} className="dx-cert-crit-ico" />
-              <span>{title}</span>
+        <h2 id="dx-cert-criteria-h">How to earn a certificate</h2>
+        <ol className="dx-crit-steps">
+          {CRITERIA.map(({ key, label, caption, detail }, i) => (
+            <li key={key} title={detail}>
+              <span className="dx-crit-num-circle" aria-hidden="true">{i + 1}</span>
+              <div className="dx-crit-text">
+                <small>Step {i + 1}</small>
+                <strong>{label}</strong>
+                <span>{caption}</span>
+              </div>
             </li>
           ))}
         </ol>
@@ -135,7 +158,7 @@ const DashboardCertificates = ({ ctx }) => {
         {rows.map(({ mod, req, earned, sample, date, serial }) => {
           const { pct } = req;
           return (
-            <article key={mod.id} className={`dx-card dx-cert-card ${earned ? 'is-earned' : ''}`}>
+            <article key={mod.certId} className={`dx-card dx-cert-card ${earned ? 'is-earned' : ''}`}>
               <div className="dx-cert-thumb">
                 <CertificateArt mod={mod} name={name} date={date} serial={serial} />
                 {!earned && <span className="dx-cert-veil"><Lock size={16} /> {ctx.preview ? 'Earned with a plan' : `${pct}% complete`}</span>}
@@ -157,7 +180,7 @@ const DashboardCertificates = ({ ctx }) => {
                     {req.list.map((c) => (
                       <li key={c.key} className={c.ok ? 'ok' : ''}>
                         {c.ok ? <CircleCheck size={14} /> : <Circle size={14} />}
-                        {c.short} <span>{c.done}/{c.total}</span>
+                        {c.short} <span>{c.done}/{c.total}{c.unit ? ` ${c.total === 1 ? c.unit.replace(/s$/, '') : c.unit}` : ''}</span>
                       </li>
                     ))}
                   </ul>

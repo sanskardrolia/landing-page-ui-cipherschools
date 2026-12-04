@@ -63,8 +63,11 @@ export const ADDITIONAL_META = {
   sd: { testType: 'Interactive Design', format: 'Design Canvas' }
 };
 
-/* A test counts as passed at this score (%) or more; certificates need every test passed */
-export const TEST_PASS_PCT = 60;
+/* Certificates: in each subject, every test attempted and the scores averaging this (%) or more.
+   e.g. three tests at 70%, 70%, 70% → (70 + 70 + 70) / 3 = 70% */
+export const TEST_AVG_PCT = 70;
+/* Mock interview score a certificate needs (per interview) */
+export const INTERVIEW_PASS_PCT = 70;
 
 /* DEMO: the proctored environment isn't wired up, so an attempt gets a made-up score (45–95%).
    The record keeps the best score across attempts. */

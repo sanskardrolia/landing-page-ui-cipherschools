@@ -7,6 +7,7 @@ import { MODULES, allLectures } from '../data/learnerModules';
             practice:   {itemId: true},
             tests:      {key: {count, last}},
             interviews: {key: slotLabel},
+            interviewScores: {key: score%}   (set once the interview is attended)
             mentorCredits:  {purchaseId: credits},   mentorBookings: {id: {focus, slot, agenda}},
             activity:   {'YYYY-MM-DD': {lecture, practice, test, interview,
                                          mods: {'lecture|dsa': n, …}}} }
@@ -17,7 +18,7 @@ import { MODULES, allLectures } from '../data/learnerModules';
    ────────────────────────────────────────────────────────────── */
 
 const KEY = 'cs_demo_progress';
-const EMPTY = { watched: {}, practice: {}, tests: {}, interviews: {}, activity: {}, mentorCredits: {}, mentorBookings: {} };
+const EMPTY = { watched: {}, practice: {}, tests: {}, interviews: {}, interviewScores: {}, activity: {}, mentorCredits: {}, mentorBookings: {} };
 
 // Which heatmap category each progress bucket counts towards
 const BUCKET_KIND = { watched: 'lecture', practice: 'practice', tests: 'test', interviews: 'interview' };
@@ -101,7 +102,7 @@ export const useLearnerProgress = () => {
 
 /* "Experience before you pay": a guest's progress lives only for this visit
    (never saved, never logged as activity), so trying the open items works. */
-const PREVIEW_EMPTY = { watched: {}, practice: {}, tests: {}, interviews: {}, activity: {}, mentorCredits: {}, mentorBookings: {} };
+const PREVIEW_EMPTY = { watched: {}, practice: {}, tests: {}, interviews: {}, interviewScores: {}, activity: {}, mentorCredits: {}, mentorBookings: {} };
 
 export const useSessionProgress = () => {
   const [progress, setProgress] = useState(PREVIEW_EMPTY);

@@ -10,7 +10,7 @@ const COUPONS = {
   WELCOME500: { type: 'flat', value: 500, label: '₹500 off' }
 };
 
-const REFERRAL_OFF = 300; // what a friend's referral code takes off
+export const REFERRAL_OFF = 300; // what a friend's referral code takes off
 
 /* → { ok: true, code, label, off(amount) } or { ok: false, error } */
 export const checkCoupon = (raw) => {

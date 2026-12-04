@@ -36,7 +36,7 @@ export const PREVIEW_ENROLLMENT = {
 
 // Empty progress; nothing a guest does is saved
 export const PREVIEW_PROGRESS = {
-  watched: {}, practice: {}, tests: {}, interviews: {}, activity: {}, mentorCredits: {}, mentorBookings: {}
+  watched: {}, practice: {}, tests: {}, interviews: {}, interviewScores: {}, activity: {}, mentorCredits: {}, mentorBookings: {}
 };
 
 // Plans that include a module, cheapest first (ids as in PLANS_12M_DATA)

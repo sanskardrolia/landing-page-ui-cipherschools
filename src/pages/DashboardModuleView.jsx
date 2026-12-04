@@ -11,7 +11,7 @@ import {
 } from '../data/learnerModules';
 import ModuleIcon from '../components/ModuleIcon';
 import { WORKSPACE_KINDS, practiceForUnit, problemOfTheDay } from '../data/practiceBank';
-import { ADDITIONAL_META, TEST_PASS_PCT, demoTestScore, stageTests } from '../data/testBank';
+import { ADDITIONAL_META, INTERVIEW_PASS_PCT, TEST_AVG_PCT, demoTestScore, stageTests } from '../data/testBank';
 import { newInUnit } from '../data/newProblems';
 import { previewFree } from '../utils/previewAccess';
 import { PRO_TRACKS } from '../data/proTracks';
@@ -714,19 +714,12 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
                   <td><span className="dx-chip-format">{r.format}</span></td>
                   <td className="dx-muted dx-small">Chrome Browser</td>
                   <td>
-                    {used === 0
-                      ? <span className="dx-chip-result">Unattempted</span>
-                      : record.score == null
-                        ? <span className="dx-chip-result ok">Attempted{attemptsAllowed > 1 ? ` ${used}/${attemptsAllowed}` : ''}</span>
-                        : (
-                          <span className={`dx-chip-result ${record.score >= TEST_PASS_PCT ? 'ok' : 'is-low'}`}
-                            title={record.score >= TEST_PASS_PCT ? `Passed (${TEST_PASS_PCT}% needed)` : `Below the ${TEST_PASS_PCT}% pass mark`}>
-                            {record.score >= TEST_PASS_PCT ? 'Passed' : 'Not passed'}{attemptsAllowed > 1 ? ` · ${used}/${attemptsAllowed}` : ''}
-                          </span>
-                        )}
+                    {used > 0
+                      ? <span className="dx-chip-result ok">Attempted{attemptsAllowed > 1 ? ` ${used}/${attemptsAllowed}` : ''}</span>
+                      : <span className="dx-chip-result">Unattempted</span>}
                   </td>
                   <td className={used > 0 ? 'dx-small' : 'dx-muted'}>
-                    {used === 0 ? 'N/A' : record.score == null ? 'Pending' : <strong className={`dx-tmarks ${record.score >= TEST_PASS_PCT ? 'ok' : 'is-low'}`}>{record.score}%</strong>}
+                    {used === 0 ? 'N/A' : record.score == null ? 'Pending' : <strong className={`dx-tmarks ${record.score >= TEST_AVG_PCT ? 'ok' : 'is-low'}`} title={`Certificates need a ${TEST_AVG_PCT}% average across this subject's tests`}>{record.score}%</strong>}
                   </td>
                   <td className="dx-col-link">
                     {pvLocked || !open ? (
@@ -832,7 +825,7 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             I understand the proctoring rules
           </label>
-          <div className="dx-demo-note">The proctored test environment launches here. In this demo, starting records an attempt with a sample score; you need {TEST_PASS_PCT}% to pass.</div>
+          <div className="dx-demo-note">The proctored test environment launches here. In this demo, starting records an attempt with a sample score. For the certificate, your scores in this subject need to average {TEST_AVG_PCT}% or more.</div>
           <div className="dx-dialog-actions">
             <button type="button" className="dx-btn dx-btn-ghost" onClick={() => setActive(null)}>Cancel</button>
             <button
@@ -889,6 +882,7 @@ const InterviewTab = ({ mod, subject, ctx, isExt }) => {
         {Array.from({ length: rounds }, (_, i) => {
           const key = `${mod.id}:interview:${scope.id}:${i + 1}`;
           const booked = progress.interviews[key];
+          const score = progress.interviewScores?.[key];
           // Preview: the open round can be booked straight away; others stay locked
           const free = ctx.preview && ctx.free?.has(key);
           const complete = ctx.preview ? free : subjectDone;
@@ -896,7 +890,9 @@ const InterviewTab = ({ mod, subject, ctx, isExt }) => {
             <div key={key} className={`dx-card dx-test ${complete ? '' : 'locked'} ${free ? 'is-free' : ''}`} data-free={free || undefined}>
               <div className="dx-set-top">
                 <h3>{iv.label}{rounds > 1 ? ` · Round ${i + 1}` : ''}</h3>
-                {!complete ? <Lock size={15} className="dx-muted" /> : booked && <CalendarClock size={16} className="dx-done-icon" />}
+                {!complete ? <Lock size={15} className="dx-muted" /> : score != null
+                  ? <strong className={`dx-tmarks ${score >= INTERVIEW_PASS_PCT ? 'ok' : 'is-low'}`} title={`Certificates need ${INTERVIEW_PASS_PCT}% or more in the mock interview`}>{score}%</strong>
+                  : booked && <CalendarClock size={16} className="dx-done-icon" />}
               </div>
               <p className="dx-muted dx-small">{scope.name} · {iv.mins} min{isExt && i === 1 ? ' · Ultra' : ''}</p>
               {!complete ? (
@@ -906,10 +902,24 @@ const InterviewTab = ({ mod, subject, ctx, isExt }) => {
                     {ctx.preview ? 'Locked' : `${watched}/${scope.lectures.length} lectures watched — finish all to unlock`}
                   </p>
                 </div>
+              ) : booked && score != null ? (
+                <>
+                  <p className="dx-small"><strong>Attended:</strong> {booked} · {score >= INTERVIEW_PASS_PCT ? 'passed' : `below ${INTERVIEW_PASS_PCT}%`}</p>
+                  {score < INTERVIEW_PASS_PCT && (
+                    <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => { set('interviewScores', key, null); set('interviews', key, null); }}>
+                      <CalendarClock size={15} /> Book a retake
+                    </button>
+                  )}
+                </>
               ) : booked ? (
                 <>
                   <p className="dx-small"><strong>Booked:</strong> {booked}</p>
-                  <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => set('interviews', key, null)}>Cancel booking</button>
+                  <div className="dx-iv-actions">
+                    {/* DEMO: stands in for the live interview; the interviewer's score lands here */}
+                    <button type="button" className="dx-btn dx-btn-primary dx-btn-sm" onClick={() => set('interviewScores', key, Math.max(score ?? 0, demoTestScore()))}>Attend now (demo)</button>
+                    <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => set('interviews', key, null)}>Cancel booking</button>
+                  </div>
+                  <p className="dx-small dx-muted">Score {INTERVIEW_PASS_PCT}% or more to count toward your certificate.</p>
                 </>
               ) : (
                 <button type="button" className="dx-btn dx-btn-primary dx-btn-sm" onClick={() => { setSlot(''); setBooking({ key, round: i + 1 }); }}>

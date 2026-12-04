@@ -1,33 +1,35 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Check, Copy, Flame, Lock } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Check, Copy, Flame, Lock, Wallet } from 'lucide-react';
 import { CheckinDots, Coin, LevelBadge, MissionRow } from '../components/CipherCoinParts';
 import {
-  CHECKIN_LADDER, LEVELS, REFERRAL_FRIEND, REFERRAL_REWARD, buildMissions, fmtCoins, referralCode
+  CHECKIN_LADDER, DAILY_REWARD, LEVELS, WEEKLY_TIERS, buildMissions, fmtCoins, referralCode
 } from '../utils/cipherCoins';
+import { REFERRAL_CASH, rupees, useWallet } from '../utils/wallet';
+import { REFERRAL_OFF } from '../checkout/codes';
 
 /* ══════════════════════════════════════════════════════════════
    CipherCoins — /dashboard/coins
-   Top: streak card + level card. Tabs: Missions · Levels ·
-   How to earn · Rewards (coming soon) · History.
+   Top: streak card + level card + wallet card. Tabs: Missions ·
+   Wallet · Levels · How to earn · Rewards (coming soon) · History.
+   Coins come from learning; wallet cash (₹) comes from referrals.
    Check-in is automatic on the first visit of the day.
    ══════════════════════════════════════════════════════════════ */
 
 const TABS = [
   { id: 'missions', label: 'Missions' },
+  { id: 'wallet', label: 'Wallet' },
   { id: 'levels', label: 'Levels' },
   { id: 'earn', label: 'How to earn' },
-  { id: 'rewards', label: 'Rewards', soon: true },
+  { id: 'rewards', label: 'Goodies', soon: true },
   { id: 'history', label: 'History' }
 ];
 
 const EARN = [
-  { title: 'Daily check-in', coins: `${CHECKIN_LADDER[0]}–${CHECKIN_LADDER[CHECKIN_LADDER.length - 1]}`, how: 'Automatic when you open the dashboard. Each day in a row pays more; day 7 pays 75.' },
-  { title: 'Daily missions', coins: '20–50', how: 'Watch 2 lectures, solve 3 questions, attempt a test. Clear all three for a 50-coin bonus.' },
-  { title: 'Practice missions', coins: '20–1,200', how: '15 questions in a week, and 1, 10, 25, 50, 100 and 250 questions solved.' },
-  { title: 'Learning streaks', coins: '40–750', how: '3, 7, 14 and 30 days in a row with a lecture, question, test or mock.' },
-  { title: 'Milestones', coins: '20–200', how: 'First lecture, 25 lectures, a full section, first and fifth test, first mock interview.' },
-  { title: 'Referrals', coins: `${REFERRAL_REWARD} each`, how: `When a friend buys a plan with your code; they get ${REFERRAL_FRIEND} too.` },
+  { title: 'Daily missions', coins: `+${DAILY_REWARD} each`, how: 'Sign in, solve the Problem of the Day and share your progress on LinkedIn. Resets at midnight.' },
+  { title: 'Weekly practice', coins: WEEKLY_TIERS.map(([, r]) => `+${r}`).join(' · '), how: `Solve ${WEEKLY_TIERS.map(([n]) => n).join(', ')} questions in a week (Monday to Sunday).` },
+  { title: 'Learning streaks', coins: '+3 · +7 · +14 · +30', how: '3, 7, 14 and 30 days in a row with a question, test or mock: one coin per day of the streak.' },
+  { title: 'Referrals', coins: `${rupees(REFERRAL_CASH)} cash`, cash: true, how: `Paid into your wallet, not as coins, when a friend buys a plan with your code. They get ${rupees(REFERRAL_OFF)} off.` },
   { title: 'Bonuses', coins: '30–100', how: 'Welcome bonus, a complete profile, your first finished Planner task.' }
 ];
 
@@ -58,6 +60,7 @@ const DashboardCoins = ({ ctx }) => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
   };
   const today = CHECKIN_LADDER[coins.ladderPos];
+  const wallet = useWallet(ctx.preview);
 
   return (
     <div className="dx-cc">
@@ -87,6 +90,17 @@ const DashboardCoins = ({ ctx }) => {
             ) : <em>Top level reached</em>}
           </div>
         </div>
+
+        {/* Wallet: referral cash, spendable on any purchase */}
+        <button type="button" className="dx-cc-wallet" onClick={() => setTab('wallet')}>
+          <span className="dx-cc-wallet-ico"><Wallet size={22} /></span>
+          <span className="dx-cc-level-text">
+            <small>Wallet</small>
+            <strong>{rupees(wallet.balance)}</strong>
+            <em>Referral cash · use on any purchase</em>
+          </span>
+          <ArrowRight size={16} className="dx-cc-wallet-go" />
+        </button>
       </section>
 
       <div className="dx-cc-tabs" role="tablist">
@@ -111,12 +125,12 @@ const DashboardCoins = ({ ctx }) => {
             {groups.map((g) => (
               <section key={g.id} className="dx-cc-group">
                 <header><h3>{g.title}</h3><span>{g.note}</span></header>
-                {g.items.map((m) => <MissionRow key={m.key} m={m} onClaim={coins.claim} />)}
+                {g.items.map((m) => <MissionRow key={m.key} m={m} onClaim={coins.claim} onAction={m.action === 'linkedin' ? coins.submitLinkedIn : undefined} />)}
               </section>
             ))}
             <section className="dx-cc-group dx-cc-ref">
-              <header><h3>Refer a friend</h3><span>+{REFERRAL_REWARD} per friend</span></header>
-              <p>When a friend buys a plan with your code, you get {REFERRAL_REWARD} coins and they get {REFERRAL_FRIEND}.</p>
+              <header><h3>Refer a friend</h3><span>+{rupees(REFERRAL_CASH)} wallet cash per friend</span></header>
+              <p>When a friend buys a plan with your code, {rupees(REFERRAL_CASH)} goes into your wallet and they get {rupees(REFERRAL_OFF)} off.</p>
               <div className="dx-cc-code">
                 <strong>{code}</strong>
                 <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={copy}>{copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy invite link</>}</button>
@@ -124,6 +138,47 @@ const DashboardCoins = ({ ctx }) => {
               <small className="dx-cc-muted">Friends joined: 0</small>
             </section>
           </div>
+        </div>
+      )}
+
+      {tab === 'wallet' && (
+        <div className="dx-cc-walletp">
+          <section className="dx-cc-panel dx-wl-bal">
+            <span className="dx-cc-wallet-ico"><Wallet size={24} /></span>
+            <div>
+              <small>Wallet balance</small>
+              <strong>{rupees(wallet.balance)}</strong>
+              <p>Use it on any CipherSchools purchase: a plan, an upgrade or anything we launch later. It's applied at checkout.</p>
+            </div>
+            <Link to="/premium" className="dx-btn dx-btn-primary">Use on a plan <ArrowRight size={15} /></Link>
+          </section>
+
+          <section className="dx-cc-panel dx-wl-how">
+            <h3>Fill your wallet</h3>
+            <ol>
+              <li><span>1</span>Share your referral code</li>
+              <li><span>2</span>A friend buys a plan with it and gets {rupees(REFERRAL_OFF)} off</li>
+              <li><span>3</span>{rupees(REFERRAL_CASH)} lands in your wallet</li>
+            </ol>
+            <div className="dx-cc-code">
+              <strong>{code}</strong>
+              <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={copy}>{copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy invite link</>}</button>
+            </div>
+          </section>
+
+          <section className="dx-cc-panel dx-cc-history">
+            <h3 className="dx-wl-h">Transactions</h3>
+            {wallet.txns.length ? (
+              <ul>
+                {[...wallet.txns].reverse().map((t) => (
+                  <li key={`${t.id}:${t.at}`}>
+                    <span><strong>{t.label}</strong><small>{fmtWhen(t.at)}</small></span>
+                    <b className={t.amount < 0 ? 'is-out' : ''}>{t.amount < 0 ? '−' : '+'}{rupees(Math.abs(t.amount))}</b>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="dx-cc-muted">No transactions yet. Refer a friend to add cash.</p>}
+          </section>
         </div>
       )}
 
@@ -152,7 +207,7 @@ const DashboardCoins = ({ ctx }) => {
             {EARN.map((e) => (
               <li key={e.title}>
                 <span><strong>{e.title}</strong><small>{e.how}</small></span>
-                <span className="dx-ms-reward"><Coin size={13} /> {e.coins}</span>
+                <span className="dx-ms-reward">{e.cash ? <span className="dx-cash-ico"><Wallet size={11} /></span> : <Coin size={13} />} {e.coins}</span>
               </li>
             ))}
           </ul>

@@ -136,3 +136,50 @@
 @media (prefers-reduced-motion: reduce) {
   .ck-backdrop, .ck-dialog { animation: none; }
 }
+
+/* ══ Accents: minimal patterns that give the pop-up some character ══ */
+/* a thin brand stripe across the top */
+.ck-dialog::before { content: ''; position: sticky; top: 0; z-index: 3; display: block; height: 3px; margin-bottom: -3px; background: linear-gradient(90deg, #F3912E, #FFC27A 55%, #F3912E); }
+.ck-dialog:has(.ck-success)::before { margin: -28px -28px 25px; }
+
+/* left: a dotted corner that fades out, an eyebrow, and a trust row at the foot */
+.ck-left { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+.ck-left > * { position: relative; }
+.ck-left > .ck-dots { position: absolute; top: 0; right: 0; width: 240px; height: 200px; pointer-events: none;
+  background: radial-gradient(#E9CDB0 1.1px, transparent 1.5px) 0 0 / 14px 14px;
+  -webkit-mask: radial-gradient(100% 100% at 100% 0%, #000 0%, transparent 70%); mask: radial-gradient(100% 100% at 100% 0%, #000 0%, transparent 70%); }
+.ck-eyebrow { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 4px 10px; border: 1px solid #F6D3AE; border-radius: 999px; background: #FFF8F0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #C2620A; }
+.ck-trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: auto 0 0; padding: 22px 0 0; list-style: none; border-top: 1px dashed #ECE7E1; }
+.ck-left .ck-grid { margin-bottom: 28px; }
+.ck-trust li { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 500; color: #6B7280; }
+.ck-trust svg { color: #E07B19; }
+
+/* right: a faint grid behind the panel, and diagonal stripes in the plan card's corner */
+.ck-right { background:
+  linear-gradient(#F1ECE5 1px, transparent 1px) 0 0 / 28px 28px,
+  linear-gradient(90deg, #F1ECE5 1px, transparent 1px) 0 0 / 28px 28px,
+  #FBF9F6; }
+.ck-right::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(251, 249, 246, 0) 0, #FBF9F6 230px); }
+.ck-right { position: relative; }
+.ck-right > *:not(.ck-paybar) { position: relative; }
+.ck-plan-card { position: relative; overflow: hidden; box-shadow: 0 10px 24px -18px rgba(224, 123, 25, 0.55); }
+.ck-plan-card > * { position: relative; }
+.ck-plan-card > .ck-plan-stripes { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; pointer-events: none;
+  background: repeating-linear-gradient(-45deg, rgba(243, 145, 46, 0.11) 0 2px, transparent 2px 9px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 70%); mask: linear-gradient(90deg, transparent, #000 70%); }
+
+@media (max-width: 860px) {
+  .ck-trust { margin-top: 24px; }
+  .ck-left > .ck-dots { width: 180px; height: 150px; }
+}
+
+/* Wallet cash (from referrals) */
+.ck-wallet { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border: 1px solid #ECE7E1; border-radius: 6px; background: #fff; cursor: pointer; }
+.ck-wallet.is-on { border-color: #111827; }
+.ck-wallet input { width: 16px; height: 16px; margin: 0; accent-color: #111827; flex: none; }
+.ck-wallet-ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #F4F2EF; color: #111827; }
+.ck-wallet-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ck-wallet-text strong { font-size: 0.86rem; font-weight: 600; }
+.ck-wallet-text small { font-size: 0.76rem; color: #6B7280; }
+.ck-wallet b { font-size: 0.86rem; font-weight: 600; color: #6B7280; font-variant-numeric: tabular-nums; }
+.ck-wallet.is-on b { color: #15803D; }

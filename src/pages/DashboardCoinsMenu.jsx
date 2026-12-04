@@ -26,7 +26,7 @@ const CoinsMenu = ({ ctx }) => {
 
   const all = buildMissions(ctx, coins).groups.flatMap((g) => g.items);
   const ready = all.filter((m) => m.status === 'ready');
-  const nextDaily = all.find((m) => m.group === 'daily' && m.status === 'open');
+  const nextDaily = all.find((m) => m.group === 'daily' && m.status === 'open' && m.to);
   const { level } = coins;
   const close = () => setOpen(false);
 
@@ -82,7 +82,7 @@ export const CoinToast = ({ coins }) => (coins.toast ? (
   <div className="dx-coin-toast" role="status" key={coins.toast.id}>
     {coins.toast.kind === 'checkin' ? <span className="dx-coin-toast-flame"><Flame size={18} /></span> : <Coin size={22} />}
     <span>
-      <strong>{coins.toast.kind === 'checkin' ? 'Daily check-in' : coins.toast.label} <b>+{coins.toast.amount}</b></strong>
+      <strong>{coins.toast.kind === 'checkin' ? 'Daily sign-in' : coins.toast.label} <b>+{coins.toast.amount}</b></strong>
       <small>{coins.toast.kind === 'checkin' ? coins.toast.label : 'Added to your CipherCoins'}</small>
     </span>
     <button type="button" className="dx-icon-btn" onClick={coins.dismissToast} aria-label="Dismiss">×</button>
