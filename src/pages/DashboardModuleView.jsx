@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, Building2, CalendarClock, CalendarDays, Camera, ChevronDown, Circle, CircleCheck, CirclePlay,
+  ArrowLeft, ArrowRight, CalendarClock, CalendarDays, Camera, ChevronDown, Circle, CircleCheck, CirclePlay,
   ClipboardCheck, ExternalLink, Info, ListChecks, Lock, Mic, Monitor,
   Timer, X
 } from 'lucide-react';
@@ -11,9 +11,10 @@ import {
 } from '../data/learnerModules';
 import ModuleIcon from '../components/ModuleIcon';
 import { WORKSPACE_KINDS, practiceForUnit, problemOfTheDay } from '../data/practiceBank';
-import { ADDITIONAL_META, stageTests } from '../data/testBank';
+import { ADDITIONAL_META, TEST_PASS_PCT, demoTestScore, stageTests } from '../data/testBank';
 import { newInUnit } from '../data/newProblems';
 import { previewFree } from '../utils/previewAccess';
+import { PRO_TRACKS } from '../data/proTracks';
 
 /* One module = four steps: Watch → Practice → Test → Mock Interview.
    Tests unlock at TEST_UNLOCK_AT of the subject watched; mock interviews at 100%. */
@@ -238,16 +239,25 @@ const ModuleView = ({ ctx }) => {
   );
 };
 
-/* /dashboard/practice/dsa-pro: the DSA module's Problem view on its own (Practice › DSA Pro).
-   Same units, problems, "Newly added" labels, company tags and locking as Content › DSA › Problem. */
-export const DsaProView = ({ ctx }) => {
+/* Practice › Pro: one subject area's practice on its own, with the same units, problems,
+   "Newly added" labels, company tags and locking as its Content › module › Practice tab.
+   DSA Pro shows both DSA subjects (Basics / Advanced); Programming Pro and SQL Pro show
+   one subject of Computer Fundamentals each. */
+
+export const ProView = ({ ctx, track = 'dsa' }) => {
   const [params, setParams] = useSearchParams();
+  const pro = PRO_TRACKS[track];
   const { planId, extended } = ctx;
-  const fullMod = ctx.preview ? ctx.modules.find((m) => m.id === 'dsa') || null : findModule('dsa');
+  // Preview only carries a few modules; Pro is shown locked there anyway, so fall back to the full module
+  const fullMod = (ctx.preview && ctx.modules.find((m) => m.id === pro.moduleId)) || findModule(pro.moduleId) || null;
   const mod = fullMod ? moduleForPlan(fullMod, planId, ctx.devTrack) : null;
   if (!mod) return <Navigate to="/dashboard/practice" replace />;
 
-  const subject = fullMod.subjects.find((s) => s.id === params.get('subject')) || mod.subjects[0];
+  const pick = (list) => (pro.subjects ? list.filter((s) => pro.subjects.includes(s.id)) : list);
+  const allSubjects = pick(fullMod.subjects);
+  const planSubjects = pick(mod.subjects);
+  const subject = allSubjects.find((s) => s.id === params.get('subject')) || planSubjects[0] || allSubjects[0];
+  if (!subject) return <Navigate to="/dashboard/practice" replace />;
   const subjectLocked = !ctx.preview && !subjectUnlocked(fullMod, subject, planId, ctx.devTrack);
   const viewMod = subjectLocked ? fullMod : mod;
   const lockedCtx = subjectLocked ? { ...ctx, preview: true, lockedView: true, lockedTap: () => {} } : ctx;
@@ -255,26 +265,27 @@ export const DsaProView = ({ ctx }) => {
   const viewCtx = ctx.preview ? { ...lockedCtx, free: previewFree(viewMod, subject, isExt) } : lockedCtx;
   const items = subject.units.flatMap((u) => practiceForUnit(viewMod, u, isExt));
   const solved = items.filter((i) => ctx.progress.practice[i.id]).length;
+  const where = allSubjects.length > 1 ? ` in ${subject.title}` : '';
 
-  // Not enrolled in a plan (free / preview): DSA Pro is locked. The problem list shows blurred behind an upgrade card.
+  // Not enrolled in a plan (free / preview): Pro is locked. The practice list shows blurred behind an upgrade card.
   if (ctx.preview) {
     return (
       <div className="dx-module dx-dsapro is-locked">
         <header className="dx-mod-head">
           <span className="dx-mc-icon dx-mc-icon-lg"><ModuleIcon mod={mod} size={22} /></span>
           <div className="dx-mod-head-text">
-            <h1>DSA Pro <Lock size={18} className="dx-dsapro-lock" aria-label="Locked" /></h1>
-            <p className="dx-muted">Module-wise DSA problems, unit by unit · {items.length}+ problems in {subject.title}</p>
+            <h1>{pro.label} <Lock size={18} className="dx-dsapro-lock" aria-label="Locked" /></h1>
+            <p className="dx-muted">{pro.blurb} · {items.length}+ items{where}</p>
           </div>
         </header>
         <div className="dx-dsapro-gate">
           <div className="dx-dsapro-blur" aria-hidden="true" inert>
             <PracticeTab key={subject.id} mod={viewMod} subject={subject} ctx={{ ...viewCtx, lockedView: true }} isExt={isExt} />
           </div>
-          <div className="dx-card dx-dsapro-card" role="region" aria-label="Unlock DSA Pro">
+          <div className="dx-card dx-dsapro-card" role="region" aria-label={`Unlock ${pro.label}`}>
             <span className="dx-dsapro-card-ico"><Lock size={20} /></span>
-            <h2>Unlock DSA Pro with a plan</h2>
-            <p className="dx-muted">Unit-wise DSA problems with company tags, Problem of the Day and the coding workspace. Included in every plan.</p>
+            <h2>Unlock {pro.label} with a plan</h2>
+            <p className="dx-muted">{pro.pitch} Included in every plan.</p>
             <div className="dx-dsapro-card-btns">
               <button type="button" className="dx-btn dx-btn-primary" onClick={() => ctx.lockedTap(mod)}>See plans</button>
               <Link to="/dashboard/practice" className="dx-btn dx-btn-ghost">Start FREE Practicing</Link>
@@ -290,14 +301,14 @@ export const DsaProView = ({ ctx }) => {
       <header className="dx-mod-head">
         <span className="dx-mc-icon dx-mc-icon-lg"><ModuleIcon mod={mod} size={22} /></span>
         <div className="dx-mod-head-text">
-          <h1>DSA Pro</h1>
-          <p className="dx-muted">Module-wise DSA problems, unit by unit · {solved}/{items.length} solved in {subject.title}</p>
+          <h1>{pro.label}</h1>
+          <p className="dx-muted">{pro.blurb} · {solved}/{items.length} done{where}</p>
         </div>
       </header>
 
-      {fullMod.subjects.length > 1 && (
+      {allSubjects.length > 1 && (
         <div className="dx-subjects" role="group" aria-label="Module">
-          {fullMod.subjects.map((s) => {
+          {allSubjects.map((s) => {
             const locked = !ctx.preview && !subjectUnlocked(fullMod, s, planId, ctx.devTrack);
             return (
               <button key={s.id} type="button" className={`dx-subject ${s.id === subject.id ? 'active' : ''} ${locked ? 'is-locked' : ''}`}
@@ -511,10 +522,6 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
       {/* No Problem of the Day on a locked subject of a paid plan: it would only say "Unlock to solve" */}
       {!ctx.lockedView && <ProblemOfTheDay mod={mod} isExt={isExt} progress={progress} preview={ctx.preview} free={ctx.free} />}
 
-      {!ctx.preview && !ctx.lockedView && units.some(({ items }) => items.some((i) => i.companies)) && (
-        <p className="dx-co-open"><Building2 size={14} /> Company tags unlocked on every problem</p>
-      )}
-
       <div className="dx-units">
         {units.map(({ unit: u, items }, idx) => {
           const solved = items.filter((i) => progress.practice[i.id]).length;
@@ -707,11 +714,20 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
                   <td><span className="dx-chip-format">{r.format}</span></td>
                   <td className="dx-muted dx-small">Chrome Browser</td>
                   <td>
-                    {used > 0
-                      ? <span className="dx-chip-result ok">Attempted{attemptsAllowed > 1 ? ` ${used}/${attemptsAllowed}` : ''}</span>
-                      : <span className="dx-chip-result">Unattempted</span>}
+                    {used === 0
+                      ? <span className="dx-chip-result">Unattempted</span>
+                      : record.score == null
+                        ? <span className="dx-chip-result ok">Attempted{attemptsAllowed > 1 ? ` ${used}/${attemptsAllowed}` : ''}</span>
+                        : (
+                          <span className={`dx-chip-result ${record.score >= TEST_PASS_PCT ? 'ok' : 'is-low'}`}
+                            title={record.score >= TEST_PASS_PCT ? `Passed (${TEST_PASS_PCT}% needed)` : `Below the ${TEST_PASS_PCT}% pass mark`}>
+                            {record.score >= TEST_PASS_PCT ? 'Passed' : 'Not passed'}{attemptsAllowed > 1 ? ` · ${used}/${attemptsAllowed}` : ''}
+                          </span>
+                        )}
                   </td>
-                  <td className={used > 0 ? 'dx-small' : 'dx-muted'}>{used > 0 ? 'Pending' : 'N/A'}</td>
+                  <td className={used > 0 ? 'dx-small' : 'dx-muted'}>
+                    {used === 0 ? 'N/A' : record.score == null ? 'Pending' : <strong className={`dx-tmarks ${record.score >= TEST_PASS_PCT ? 'ok' : 'is-low'}`}>{record.score}%</strong>}
+                  </td>
                   <td className="dx-col-link">
                     {pvLocked || !open ? (
                       <button type="button" className="dx-btn dx-btn-locked dx-btn-sm" disabled={!pvLocked} title={pvLocked ? 'Unlock with a plan' : r.reason}>
@@ -816,7 +832,7 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             I understand the proctoring rules
           </label>
-          <div className="dx-demo-note">The proctored test environment launches here. In this demo, starting records an attempt; marks show once it's evaluated.</div>
+          <div className="dx-demo-note">The proctored test environment launches here. In this demo, starting records an attempt with a sample score; you need {TEST_PASS_PCT}% to pass.</div>
           <div className="dx-dialog-actions">
             <button type="button" className="dx-btn dx-btn-ghost" onClick={() => setActive(null)}>Cancel</button>
             <button
@@ -824,7 +840,9 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
               className="dx-btn dx-btn-primary"
               disabled={!agreed}
               onClick={() => {
-                set('tests', active.id, { count: active.used + 1, last: new Date().toISOString() });
+                const prev = progress.tests[active.id];
+                const score = Math.max(prev?.score ?? 0, demoTestScore());
+                set('tests', active.id, { count: active.used + 1, last: new Date().toISOString(), score });
                 setActive(null);
               }}
             >

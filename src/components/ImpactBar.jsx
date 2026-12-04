@@ -9,6 +9,7 @@ import HeroFlow from './HeroFlow';
 import PlacedLogos from './PlacedLogos';
 import WhyCipher from './WhyCipher';
 import './ImpactBar.css';
+import { useCheckout } from '../checkout/checkoutContext';
 
 /* The founder's "Daily Dispatch" newspaper card under the hero — switched off for now (set true to bring it back) */
 const SHOW_FOUNDER_STORY = false;
@@ -187,6 +188,7 @@ const ThanosParagraphReveal = ({ scrollToSection, inView }) => {
 /* part: 'hero' = hero + founder story · 'proof' = reach & outcomes · 'all' = both */
 const ImpactBar = ({ diwali = false, part = 'all' }) => {
   const navigate = useNavigate();
+  const { openCheckout } = useCheckout();
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
   const [scrollY, setScrollY] = useState(0);
@@ -224,7 +226,7 @@ const ImpactBar = ({ diwali = false, part = 'all' }) => {
   // Primary CTA: straight to the Plus checkout (same as the sticky bar for new learners)
   // Secondary: try the dashboard free ("Experience before you pay")
   const startFree = () => { startPreview(); navigate('/dashboard'); };
-  const upgradePlus = () => navigate('/premium/checkout/plus', { state: { fromPremiumCta: true } });
+  const upgradePlus = () => openCheckout('plus');
 
   return (
     <section className={`impact-section modern-bento-light-theme ${diwali ? 'diwali-on' : ''}`} ref={sectionRef}>

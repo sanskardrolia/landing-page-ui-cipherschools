@@ -79,7 +79,7 @@ const NAV_ITEMS = [
     cardBadge: 'PAID PLANS',
     cardTitle: 'CipherSchools Premium',
     cardDesc: 'Core, Plus & Ultra plans: lectures, up to 2,000 DSA questions, proctored tests, mock interviews and mentorship.',
-    cardTags: ['Core ₹174/mo', 'Plus ₹350/mo', 'Ultra ₹490/mo']
+    cardTags: ['Core ₹292/mo', 'Plus ₹375/mo', 'Ultra ₹583/mo']
   },
   { 
     id: 'practice', 

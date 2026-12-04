@@ -1,0 +1,301 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, Crown, Flame, Loader2, Lock, ShieldCheck, Tag, Users, X, Zap } from 'lucide-react';
+import { CheckoutContext } from './checkoutContext';
+import { payWithRazorpay } from './razorpay';
+import { checkCoupon, checkReferral } from './codes';
+import { getEnrollment, saveEnrollment } from '../utils/enrollment';
+import { DEV_TRACKS, DEV_TRACK_LABELS } from '../data/learnerModules';
+import { isUpgrade, planById, upgradeQuote } from '../data/upgrade';
+import './CheckoutModal.css';
+
+/* ══════════════════════════════════════════════════════════════
+   Checkout pop-up, opened from every "buy / upgrade" button.
+   It collects only who is buying. Razorpay's own window takes the
+   payment, so there is no UPI / card / bank form here.
+   ══════════════════════════════════════════════════════════════ */
+
+const PLAN_ICONS = { starter: Zap, plus: Flame, compete: Crown };
+const EMPTY = { name: '', phone: '', email: '', linkedin: '', college: '' };
+
+const validate = (f) => {
+  const e = {};
+  if (f.name.trim().length < 2) e.name = 'Enter your full name';
+  if (!/^[6-9]\d{9}$/.test(f.phone)) e.phone = 'Enter a valid 10-digit mobile number';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Enter a valid email address';
+  if (f.linkedin.trim() && !/^(https?:\/\/)?([\w-]+\.)?linkedin\.com\/.+/i.test(f.linkedin.trim())) e.linkedin = 'Enter a valid LinkedIn profile URL';
+  if (f.college.trim().length < 2) e.college = 'Enter your college or company';
+  return e;
+};
+
+const Field = ({ label, optional, half, error, children }) => (
+  <label className={`ck-field ${half ? 'is-half' : ''} ${error ? 'has-error' : ''}`}>
+    <span className="ck-label">{label}{optional && <em> (optional)</em>}</span>
+    {children}
+    {error && <span className="ck-error">{error}</span>}
+  </label>
+);
+
+const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
+/* One code row: input + Apply, or the applied code with Remove */
+const CodeRow = ({ Icon, label, placeholder, applied, check, onApply, onRemove, disabled }) => {
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+  const apply = () => {
+    if (!value.trim()) return;
+    const r = check(value);
+    if (!r.ok) { setError(r.error); return; }
+    setError('');
+    setValue('');
+    onApply(r);
+  };
+  return (
+    <div className="ck-code">
+      <span className="ck-code-label"><Icon size={13} /> {label}</span>
+      {applied ? (
+        <div className="ck-code-applied">
+          <span><b>{applied.code}</b> · {applied.label}</span>
+          <button type="button" onClick={onRemove} disabled={disabled}>Remove</button>
+        </div>
+      ) : (
+        <div className={`ck-code-input ${error ? 'has-error' : ''}`}>
+          <input
+            type="text" value={value} placeholder={placeholder} disabled={disabled}
+            onChange={(e) => { setValue(e.target.value.toUpperCase()); setError(''); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }}
+          />
+          <button type="button" onClick={apply} disabled={disabled || !value.trim()}>Apply</button>
+        </div>
+      )}
+      {error && <span className="ck-error">{error}</span>}
+    </div>
+  );
+};
+
+const CheckoutDialog = ({ request, onClose }) => {
+  const navigate = useNavigate();
+  const [enrollment] = useState(getEnrollment);
+  const upgradeFrom = request.upgradeFrom && enrollment?.planId === request.upgradeFrom ? request.upgradeFrom : null;
+
+  const { planId } = request;
+  const [form, setForm] = useState(() => ({ ...EMPTY, ...(enrollment?.learner || {}) }));
+  const [devTrack, setDevTrack] = useState(enrollment?.devTrack || null);
+  const [agreed, setAgreed] = useState(false);
+  const [touched, setTouched] = useState({});
+  const [status, setStatus] = useState('idle'); // idle | paying | success | failed
+  const [payError, setPayError] = useState('');
+  const [txnId, setTxnId] = useState('');
+  const [coupon, setCoupon] = useState(null);
+  const [referral, setReferral] = useState(null);
+  const firstInput = useRef(null);
+
+  const plan = planById(planId);
+  const PlanIcon = PLAN_ICONS[planId] || Zap;
+  const quote = upgradeQuote(upgradeFrom, planId);
+  const needsTrack = planId === 'plus';
+  // coupon first, then the referral, never below zero
+  const couponOff = coupon ? Math.min(coupon.off(quote.payable), quote.payable) : 0;
+  const referralOff = referral ? Math.min(referral.off(quote.payable - couponOff), quote.payable - couponOff) : 0;
+  const total = quote.payable - couponOff - referralOff;
+  const totalLabel = rupees(total);
+  const errors = validate(form);
+  if (needsTrack && !devTrack) errors.devTrack = 'Choose MERN or JFS';
+  if (!agreed) errors.agreed = 'Please accept to continue';
+  const show = (k) => touched[k] && errors[k];
+
+  const busy = status === 'paying';
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && !busy) onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [busy, onClose]);
+  useEffect(() => { firstInput.current?.focus({ preventScroll: true }); }, []);
+
+  const set = (k, fmt = (v) => v) => (ev) => setForm((f) => ({ ...f, [k]: fmt(ev.target.value) }));
+  const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
+
+  const onPay = async (ev) => {
+    ev.preventDefault();
+    setTouched({ name: true, phone: true, email: true, linkedin: true, college: true, devTrack: true, agreed: true });
+    if (Object.keys(errors).length) return;
+    setStatus('paying');
+    setPayError('');
+    const learner = { ...form, name: form.name.trim(), email: form.email.trim(), college: form.college.trim(), linkedin: form.linkedin.trim() };
+    try {
+      const { paymentId } = await payWithRazorpay({
+        amount: total,
+        description: `${plan.name} · 12 months${upgradeFrom ? ' (upgrade)' : ''}`,
+        prefill: { name: learner.name, email: learner.email, contact: learner.phone },
+        notes: { plan: plan.id, college_or_company: learner.college, linkedin: learner.linkedin, ...(needsTrack ? { track: devTrack } : {}), ...(coupon ? { coupon: coupon.code } : {}), ...(referral ? { referral: referral.code } : {}) }
+      });
+      saveEnrollment({
+        planId: plan.id,
+        planName: plan.name,
+        durationLabel: plan.durationLabel,
+        amount: totalLabel,
+        txnId: paymentId,
+        ...(coupon ? { coupon: coupon.code } : {}),
+        ...(referral ? { referral: referral.code } : {}),
+        paidAt: new Date().toISOString(), // validity (12 months) counts from here and resets on upgrade
+        learner: { ...(enrollment?.learner || {}), ...learner },
+        ...(needsTrack ? { devTrack } : enrollment?.devTrack ? { devTrack: enrollment.devTrack } : {}),
+        ...(upgradeFrom ? { upgradedFrom: upgradeFrom } : {})
+      });
+      setTxnId(paymentId);
+      setStatus('success');
+    } catch (err) {
+      setStatus('failed');
+      setPayError(err.message === 'dismissed' ? 'Payment was cancelled. You can try again.' : err.message);
+    }
+  };
+
+  const goDashboard = () => { onClose(); navigate('/dashboard'); };
+
+  return (
+    <div className="ck-backdrop">
+      <div className="ck-dialog" role="dialog" aria-modal="true" aria-label="Checkout" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="ck-close" onClick={onClose} aria-label="Close" disabled={busy}><X size={18} /></button>
+
+        {status === 'success' ? (
+          <div className="ck-success">
+            <CheckCircle2 size={44} className="ck-success-icon" />
+            <h2>{upgradeFrom ? `You're now on ${plan.name}` : 'Payment successful'}</h2>
+            <p className="ck-muted">Welcome to {plan.name}, {form.name.trim().split(' ')[0]}! Your access is active till {quote.validTillLabel}.</p>
+            <dl className="ck-receipt">
+              <div><dt>Amount paid</dt><dd>{totalLabel}</dd></div>
+              <div><dt>Payment ID</dt><dd>{txnId}</dd></div>
+              <div><dt>Receipt sent to</dt><dd>{form.email}</dd></div>
+            </dl>
+            <button type="button" className="ck-btn" onClick={goDashboard}>Go to my dashboard <ArrowRight size={16} /></button>
+          </div>
+        ) : (
+          <form className="ck-form" onSubmit={onPay} noValidate>
+            {/* ── Left: who is buying ── */}
+            <section className="ck-left">
+              <h2 className="ck-title">{upgradeFrom ? 'Upgrade your plan' : 'Checkout'}</h2>
+              <p className="ck-sub">Your details for the receipt and your account.</p>
+              <div className="ck-grid">
+                <Field label="Name" error={show('name')}>
+                  <input ref={firstInput} type="text" value={form.name} onChange={set('name')} onBlur={blur('name')} autoComplete="name" placeholder="Your full name" />
+                </Field>
+                <Field label="Phone" error={show('phone')}>
+                  <div className="ck-phone">
+                    <span>+91</span>
+                    <input type="tel" inputMode="numeric" maxLength={10} value={form.phone} onChange={set('phone', (v) => v.replace(/\D/g, ''))} onBlur={blur('phone')} autoComplete="tel-national" placeholder="10-digit mobile" />
+                  </div>
+                </Field>
+                <Field label="Email" error={show('email')}>
+                  <input type="email" value={form.email} onChange={set('email')} onBlur={blur('email')} autoComplete="email" placeholder="you@example.com" />
+                </Field>
+                <Field label="College / Company" error={show('college')}>
+                  <input type="text" value={form.college} onChange={set('college')} onBlur={blur('college')} autoComplete="organization" placeholder="Where you study or work" />
+                </Field>
+                <Field label="LinkedIn" optional error={show('linkedin')}>
+                  <input type="url" value={form.linkedin} onChange={set('linkedin')} onBlur={blur('linkedin')} placeholder="linkedin.com/in/your-name" />
+                </Field>
+              </div>
+            </section>
+
+            {/* ── Right: plan, codes, total, pay ── */}
+            <aside className="ck-right">
+              <div className="ck-plan-card">
+                <span className="ck-plan-icon"><PlanIcon size={18} /></span>
+                <div className="ck-plan-info">
+                  <span className="ck-plan-name">{plan.name}</span>
+                  <span className="ck-plan-meta">
+                    {upgradeFrom
+                      ? <>Upgrade from {planById(upgradeFrom).name} · 12 months</>
+                      : <>Billed annually · only {plan.monthlyPriceFormatted}/mo</>}
+                  </span>
+                </div>
+              </div>
+
+              {needsTrack && (
+                <div className={`ck-track ${show('devTrack') ? 'has-error' : ''}`}>
+                  <span className="ck-label">Full Stack track</span>
+                  <div className="ck-seg" role="radiogroup" aria-label="Full Stack track">
+                    {DEV_TRACKS.map((t) => (
+                      <button key={t} type="button" role="radio" aria-checked={devTrack === t} className={devTrack === t ? 'is-on' : ''} onClick={() => setDevTrack(t)} title={DEV_TRACK_LABELS[t]}>
+                        {t.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                  {show('devTrack') && <span className="ck-error">{errors.devTrack}</span>}
+                </div>
+              )}
+
+              <div className="ck-codes">
+                <CodeRow Icon={Tag} label="Coupon code" placeholder="Enter coupon" applied={coupon} check={checkCoupon} onApply={setCoupon} onRemove={() => setCoupon(null)} disabled={busy} />
+                <CodeRow Icon={Users} label="Referral code" placeholder="Friend's code" applied={referral} check={checkReferral} onApply={setReferral} onRemove={() => setReferral(null)} disabled={busy} />
+              </div>
+
+              <dl className="ck-lines">
+                {upgradeFrom ? (
+                  <>
+                    <div><dt>{plan.name} · 12 months</dt><dd>{quote.priceLabel}</dd></div>
+                    <div className="is-save"><dt>{planById(upgradeFrom).name} plan credit</dt><dd>−{quote.creditLabel}</dd></div>
+                  </>
+                ) : (
+                  <>
+                    <div><dt>{plan.name} · 12 months</dt><dd>{quote.listLabel}</dd></div>
+                    <div className="is-save"><dt>Launch offer · {plan.discount}</dt><dd>−{quote.discountLabel}</dd></div>
+                  </>
+                )}
+                {coupon && <div className="is-save"><dt>Coupon {coupon.code}</dt><dd>−{rupees(couponOff)}</dd></div>}
+                {referral && <div className="is-save"><dt>Referral {referral.code}</dt><dd>−{rupees(referralOff)}</dd></div>}
+                <div className="ck-total"><dt>Total</dt><dd>{totalLabel}</dd></div>
+              </dl>
+
+              <label className={`ck-agree ${show('agreed') ? 'has-error' : ''}`}>
+                <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                <span>I agree to the CipherSchools Terms of Service and the 7-day refund policy.</span>
+              </label>
+
+              {status === 'failed' && <p className="ck-pay-error" role="alert">{payError}</p>}
+
+              <div className="ck-paybar">
+              <button type="submit" className="ck-btn ck-pay" disabled={busy}>
+                {busy
+                  ? <><Loader2 size={16} className="ck-spin" /> Opening secure payment…</>
+                  : <><Lock size={15} /> {upgradeFrom ? 'Upgrade' : 'Pay'} {totalLabel}</>}
+              </button>
+              <p className="ck-secure">
+                <ShieldCheck size={14} /> Secured by Razorpay · UPI, cards, net banking
+              </p>
+              </div>
+            </aside>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* Wraps the app. Any button calls useCheckout().openCheckout(planId, { upgradeFrom }) */
+export const CheckoutProvider = ({ children }) => {
+  const [request, setRequest] = useState(null);
+
+  const openCheckout = useCallback((planId, opts = {}) => {
+    if (!planById(planId)) return;
+    const from = opts.upgradeFrom && isUpgrade(opts.upgradeFrom, planId) ? opts.upgradeFrom : null;
+    setRequest({ planId, upgradeFrom: from, key: Date.now() });
+  }, []);
+  const close = useCallback(() => setRequest(null), []);
+
+  // keep the page behind still while the pop-up is open
+  useEffect(() => {
+    if (!request) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [request]);
+
+  const value = useMemo(() => ({ openCheckout }), [openCheckout]);
+  return (
+    <CheckoutContext.Provider value={value}>
+      {children}
+      {request && <CheckoutDialog key={request.key} request={request} onClose={close} />}
+    </CheckoutContext.Provider>
+  );
+};

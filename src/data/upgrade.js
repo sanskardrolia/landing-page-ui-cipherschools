@@ -4,7 +4,7 @@
    Rules:
    • A learner can upgrade to any higher tier at any time.
    • They pay only the difference: new plan price − price of the
-     plan they're on (both 12-month prices, after the 30% discount).
+     plan they're on (both 12-month prices, after the 50% discount).
    • Validity resets to 12 months from the upgrade date.
    ══════════════════════════════════════════════════════════════ */
 
@@ -32,8 +32,8 @@ export const isUpgrade = (fromId, toId) =>
 export const upgradeQuote = (fromId, toId, now = new Date()) => {
   const target = planById(toId);
   const current = fromId ? planById(fromId) : null;
-  const list = toNumber(target.originalPrice);          // before the 30% discount
-  const planDiscount = list - target.price;             // the 30% saving
+  const list = toNumber(target.originalPrice);          // before the 50% discount
+  const planDiscount = list - target.price;             // the 50% saving
   const credit = current ? current.price : 0;           // what they already paid
   const payable = Math.max(0, target.price - credit);
   const validTill = new Date(now);
@@ -70,7 +70,6 @@ export const upgradeBenefits = (fromId, toId, devTrack) => {
   }
   if (toId === 'compete') {
     if (fromId === 'plus') add(`Full Stack ${TRACK_NAME[DEV_TRACKS.find((t) => t !== (devTrack || 'mern'))]} track`);
-    add('DSA Mastery module');
     add(`1:1 Mentorship · ${MENTOR_CREDITS_INCLUDED} meeting credits`);
     add('2 attempts on every test & mock interview');
   }
@@ -81,5 +80,5 @@ export const upgradeBenefits = (fromId, toId, devTrack) => {
 export const PLAN_BLURBS = {
   starter: 'CS Fundamentals, DBMS & DSA with recorded lectures and tests.',
   plus: 'Everything in Core plus 6 job-ready modules and one Full Stack track (MERN or JFS).',
-  compete: 'Everything in Plus, both Full Stack tracks, DSA Mastery and 1:1 Mentorship.'
+  compete: 'Everything in Plus, both Full Stack tracks and 1:1 Mentorship.'
 };

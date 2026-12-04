@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Building2, Check, CircleCheck, Loader2, Lock, Sparkles, X } from 'lucide-react';
 import { FREE_PROBLEMS } from '../data/freePractice';
 import { COMPANY_PRICE, allCompaniesOpen, plusQuote, readCompanyUnlocks, rupees, unlockCompanies } from '../data/companyUnlock';
+import { useCheckout } from '../checkout/checkoutContext';
 
 /* ══════════════════════════════════════════════════════════════
    /dashboard/practice/unlock — unlock company tags on free Practice
@@ -18,11 +19,11 @@ const COUNTS = FREE_PROBLEMS.reduce((n, p) => { p.companies.forEach((c) => { n[c
 const ALL_COMPANIES = Object.keys(COUNTS).sort((a, b) => COUNTS[b] - COUNTS[a] || a.localeCompare(b));
 
 export const PlusCard = ({ ctx, compare, featured, onLeave }) => {
-  const navigate = useNavigate();
+  const { openCheckout } = useCheckout();
   const quote = plusQuote(ctx);
   const goPlus = () => { onLeave?.(); return ctx.preview
-    ? navigate('/premium/checkout/plus', { state: { fromPremiumCta: true } })
-    : navigate('/premium/checkout/plus/payment', { state: { fromPremiumCta: true, details: ctx.enrollment.learner, upgradeFrom: ctx.planId } }); };
+    ? openCheckout('plus')
+    : openCheckout('plus', { upgradeFrom: ctx.planId }); };
   return (
     <section className={`dx-card dx-cu-plus ${featured ? 'is-featured' : ''}`}>
       {compare && <span className="dx-cu-rec"><Sparkles size={12} /> Recommended</span>}

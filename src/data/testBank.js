@@ -62,3 +62,10 @@ export const ADDITIONAL_META = {
   vibe: { testType: 'Vibe Coding', format: 'Build Task' },
   sd: { testType: 'Interactive Design', format: 'Design Canvas' }
 };
+
+/* A test counts as passed at this score (%) or more; certificates need every test passed */
+export const TEST_PASS_PCT = 60;
+
+/* DEMO: the proctored environment isn't wired up, so an attempt gets a made-up score (45–95%).
+   The record keeps the best score across attempts. */
+export const demoTestScore = () => 45 + Math.floor(Math.random() * 51);

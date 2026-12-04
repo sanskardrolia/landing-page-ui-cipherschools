@@ -75,8 +75,8 @@ const ResumePlusBanner = ({ context = 'landing', newTab = false, onShownChange }
           <span className="rpb-tag"><Sparkles size={12} /> Plus</span>
           <span key={context} className="rpb-line"><Icon size={15} className="rpb-icon" /> <span>{line.text}</span></span>
           <span className="rpb-price">
-            <strong>{PLUS.monthlyPriceFormatted}</strong>/mo <s>{PLUS.originalMonthlyPrice}</s>
-            <em>{PLUS.discount}</em>
+            <strong>{PLUS.priceFormatted}</strong>/yr <s>{PLUS.originalPrice}</s>
+            <em>{PLUS.discount}</em> · {PLUS.monthlyPriceFormatted}/mo
           </span>
           <a className="rpb-cta" href="/premium#plans" {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
             See Plus <ArrowRight size={14} />

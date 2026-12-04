@@ -32,7 +32,8 @@ export function useSmoothScroll() {
       while (el && el !== document.body && el !== document.documentElement) {
         if (
           el.classList?.contains('bm-modal-overlay') ||
-          el.classList?.contains('bm-modal-content')
+          el.classList?.contains('bm-modal-content') ||
+          el.classList?.contains('ck-backdrop')
         ) {
           return true;
         }

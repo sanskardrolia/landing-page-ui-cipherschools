@@ -1,0 +1,138 @@
+/* Checkout pop-up */
+.ck-backdrop { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; background: rgba(17, 24, 39, 0.55); backdrop-filter: blur(3px); animation: ck-fade 0.18s ease; }
+.ck-dialog { position: relative; width: 100%; max-width: 520px; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 28px; border-radius: 8px; background: #fff; box-shadow: 0 30px 80px -30px rgba(17, 24, 39, 0.5); font-family: 'Inter', sans-serif; color: #111827; text-align: left; animation: ck-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ck-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 4px; background: none; color: #6B7280; cursor: pointer; }
+.ck-close:hover { background: #F3F4F6; color: #111827; }
+.ck-close:disabled { opacity: 0.4; cursor: default; }
+
+.ck-title { margin: 0 0 18px; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.ck-muted { color: #6B7280; }
+
+/* the selected plan: name + price */
+.ck-plan-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid #F6D3AE; border-radius: 6px; background: #FFF8F0; }
+.ck-plan-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 6px; background: #fff; color: #E07B19; box-shadow: 0 0 0 1px #F6D3AE inset; }
+.ck-plan-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ck-plan-name { font-size: 1rem; font-weight: 700; color: #111827; }
+.ck-plan-meta { font-size: 0.78rem; color: #6B7280; }
+.ck-off { font-weight: 700; color: #16A34A; }
+.ck-plan-amount { display: flex; flex-direction: column; align-items: flex-end; flex: none; line-height: 1.2; }
+.ck-plan-amount .ck-was { font-size: 0.74rem; }
+.ck-plan-amount s { color: #9CA3AF; }
+.ck-plan-amount strong { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; color: #111827; }
+
+.ck-track { display: flex; flex-direction: column; align-items: flex-start; margin-top: 18px; }
+.ck-seg { display: inline-flex; gap: 4px; margin-top: 6px; padding: 3px; border-radius: 6px; background: #F3F4F6; }
+.ck-seg button { padding: 6px 14px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 0.82rem; font-weight: 600; color: #6B7280; cursor: pointer; }
+.ck-seg button.is-on { background: #fff; color: #111827; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.12); }
+
+/* fields */
+.ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin-top: 22px; }
+.ck-grid .ck-field { grid-column: 1 / -1; }
+.ck-grid .ck-field.is-half { grid-column: auto; }
+.ck-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ck-label { font-size: 0.8rem; font-weight: 600; color: #374151; }
+.ck-label em { font-style: normal; font-weight: 400; color: #9CA3AF; }
+.ck-field input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; font: inherit; font-size: 0.92rem; color: #111827; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.ck-field input::placeholder { color: #B0B4BB; }
+.ck-field input:focus { border-color: #F3912E; box-shadow: 0 0 0 3px rgba(243, 145, 46, 0.15); }
+.ck-field.has-error input, .ck-field.has-error .ck-phone { border-color: #DC2626; }
+.ck-phone { display: flex; align-items: center; border: 1px solid #E5E7EB; border-radius: 4px; transition: border-color 0.15s, box-shadow 0.15s; }
+.ck-phone:focus-within { border-color: #F3912E; box-shadow: 0 0 0 3px rgba(243, 145, 46, 0.15); }
+.ck-phone span { padding: 0 2px 0 12px; font-size: 0.92rem; color: #6B7280; }
+.ck-phone input, .ck-phone input:focus { border: 0; box-shadow: none; }
+.ck-error { font-size: 0.75rem; color: #DC2626; }
+
+.ck-agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; font-size: 0.85rem; line-height: 1.45; color: #374151; cursor: pointer; }
+.ck-agree input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: #F3912E; cursor: pointer; }
+.ck-agree.has-error { color: #DC2626; }
+
+.ck-pay-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 4px; background: #FEF2F2; font-size: 0.85rem; color: #B91C1C; }
+
+.ck-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border: 0; border-radius: 4px; background: #F3912E; font: inherit; font-size: 0.95rem; font-weight: 700; color: #fff; cursor: pointer; transition: background 0.15s; }
+.ck-btn:hover { background: #E07B19; }
+.ck-btn:disabled { opacity: 0.75; cursor: progress; }
+.ck-pay { width: 100%; margin-top: 20px; }
+.ck-secure { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 0.75rem; text-align: center; color: #6B7280; }
+.ck-secure svg { color: #16A34A; }
+.ck-secure span { color: #9CA3AF; }
+.ck-spin { animation: ck-spin 0.8s linear infinite; }
+
+/* success */
+.ck-success { display: flex; flex-direction: column; align-items: center; padding: 8px 0 4px; text-align: center; }
+.ck-success-icon { color: #16A34A; }
+.ck-success h2 { margin: 14px 0 6px; font-size: 1.35rem; font-weight: 800; }
+.ck-success p { margin: 0; font-size: 0.92rem; }
+.ck-receipt { width: 100%; margin: 20px 0 22px; padding: 0; border-top: 1px solid #F0F0F0; }
+.ck-receipt div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F0F0F0; font-size: 0.85rem; }
+.ck-receipt dt { color: #6B7280; }
+.ck-receipt dd { margin: 0; font-weight: 600; word-break: break-all; text-align: right; }
+
+@keyframes ck-fade { from { opacity: 0; } }
+@keyframes ck-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes ck-spin { to { transform: rotate(360deg); } }
+
+/* ══ two columns: details | plan, codes, total, pay ══ */
+.ck-dialog { max-width: 920px; padding: 0; }
+.ck-dialog:has(.ck-success) { max-width: 520px; padding: 28px; }
+.ck-close { z-index: 2; }
+.ck-form { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+.ck-left { padding: 32px; }
+.ck-left .ck-title { margin-bottom: 4px; }
+.ck-sub { margin: 0; font-size: 0.86rem; color: #6B7280; }
+.ck-left .ck-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+.ck-right { display: flex; flex-direction: column; padding: 56px 28px 24px; border-left: 1px solid #F0EDE8; background: #FBF9F6; }
+.ck-right .ck-plan-card { background: #fff; }
+.ck-right .ck-track { margin-top: 16px; }
+
+.ck-codes { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px dashed #E5E1DA; }
+.ck-code { display: flex; flex-direction: column; gap: 6px; }
+.ck-code-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: #374151; }
+.ck-code-label svg { color: #E07B19; }
+.ck-code-input { display: flex; height: 38px; overflow: hidden; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; transition: border-color 0.15s, box-shadow 0.15s; }
+.ck-code-input:focus-within { border-color: #F3912E; box-shadow: 0 0 0 3px rgba(243, 145, 46, 0.15); }
+.ck-code-input.has-error { border-color: #DC2626; }
+.ck-code-input input { flex: 1; min-width: 0; padding: 0 10px; border: 0; background: none; font: inherit; font-size: 0.85rem; letter-spacing: 0.03em; color: #111827; outline: none; }
+.ck-code-input input::placeholder { letter-spacing: 0; color: #B0B4BB; }
+.ck-code-input button { padding: 0 14px; border: 0; border-left: 1px solid #E5E7EB; background: #F9FAFB; font: inherit; font-size: 0.8rem; font-weight: 700; color: #E07B19; cursor: pointer; }
+.ck-code-input button:disabled { color: #C4C7CC; cursor: default; }
+.ck-code-applied { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 38px; padding: 0 10px; border: 1px solid #BBF7D0; border-radius: 4px; background: #F0FDF4; font-size: 0.8rem; color: #166534; }
+.ck-code-applied b { letter-spacing: 0.03em; }
+.ck-code-applied button { border: 0; background: none; font: inherit; font-size: 0.78rem; font-weight: 600; color: #6B7280; text-decoration: underline; cursor: pointer; }
+
+.ck-lines { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px dashed #E5E1DA; }
+.ck-lines div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 0.84rem; color: #4B5563; }
+.ck-lines dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ck-lines .is-save dd { color: #16A34A; font-weight: 600; }
+.ck-lines .ck-total { margin-top: 8px; padding-top: 10px; border-top: 1px solid #E5E1DA; font-size: 1rem; font-weight: 800; color: #111827; }
+.ck-lines .ck-total dd { font-size: 1.35rem; letter-spacing: -0.01em; }
+
+.ck-right .ck-agree { margin-top: 16px; font-size: 0.8rem; }
+.ck-right .ck-pay { margin-top: 0; }
+/* Pay stays in view while the pop-up scrolls */
+.ck-paybar { position: sticky; bottom: 0; z-index: 1; margin: 14px -28px -24px; padding: 12px 28px 16px; background: #FBF9F6; box-shadow: 0 -10px 16px -12px rgba(17, 24, 39, 0.18); }
+.ck-paybar .ck-secure { margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .ck-dialog { max-width: 560px; }
+  .ck-form { grid-template-columns: 1fr; }
+  .ck-left { padding: 28px 24px 8px; }
+  .ck-right { padding: 20px 24px 24px; border-left: 0; border-top: 1px solid #F0EDE8; }
+  .ck-paybar { margin: 14px -24px -24px; padding: 12px 24px 16px; }
+}
+
+/* phones: a bottom sheet */
+@media (max-width: 560px) {
+  .ck-backdrop { align-items: flex-end; padding: 0; }
+  .ck-dialog { max-width: none; max-height: 92vh; padding: 0; border-radius: 12px 12px 0 0; animation-name: ck-sheet; }
+  .ck-left { padding: 24px 18px 8px; }
+  .ck-right { padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); }
+  .ck-paybar { margin: 14px -18px calc(-20px - env(safe-area-inset-bottom)); padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
+  .ck-grid { grid-template-columns: 1fr; }
+  .ck-plan-card { gap: 12px; padding: 12px; }
+  .ck-plan-amount strong { font-size: 1.1rem; }
+}
+@keyframes ck-sheet { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-backdrop, .ck-dialog { animation: none; }
+}

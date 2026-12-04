@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Check, Crown, Flame, Sparkles, X } from 'lucide-react';
-import { planSlug, upgradeBenefits, upgradeQuote, upgradeTargets } from '../data/upgrade';
+import { upgradeBenefits, upgradeQuote, upgradeTargets } from '../data/upgrade';
+import { useCheckout } from '../checkout/checkoutContext';
 
 /* ══════════════════════════════════════════════════════════════
    Smart upgrade pop-up (dashboard). Shows only higher tiers, what
@@ -13,7 +13,7 @@ const ICONS = { plus: Flame, compete: Crown };
 
 const DashboardUpgrade = ({ ctx, initialTarget, onClose }) => {
   const { planId, enrollment } = ctx;
-  const navigate = useNavigate();
+  const { openCheckout } = useCheckout();
   const targets = upgradeTargets(planId);
   const [selected, setSelected] = useState(
     targets.some((t) => t.id === initialTarget) ? initialTarget : targets[0]?.id
@@ -35,13 +35,11 @@ const DashboardUpgrade = ({ ctx, initialTarget, onClose }) => {
 
   const goCheckout = () => {
     onClose();
-    navigate(`/premium/checkout/${planSlug(selected)}/payment`, {
-      state: { fromPremiumCta: true, details: enrollment.learner, upgradeFrom: planId }
-    });
+    openCheckout(selected, { upgradeFrom: planId });
   };
 
   return (
-    <div className="dx-dialog-backdrop" onClick={onClose}>
+    <div className="dx-dialog-backdrop">
       <div className="dx-dialog dx-upg" role="dialog" aria-modal="true" aria-label="Upgrade your plan" onClick={(e) => e.stopPropagation()}>
         <div className="dx-dialog-head">
           <div>

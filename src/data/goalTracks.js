@@ -12,7 +12,6 @@ export const CATALOG = {
   dbms: { title: 'DBMS', note: 'SQL, normalisation, transactions', plan: 'Core' },
   dsa: { title: 'DSA · Core', note: 'Arrays to graphs, 600+ questions', plan: 'Core' },
   dsaAdv: { title: 'DSA · Advanced', note: 'Heaps, DP, graphs, 1,200+ questions', plan: 'Plus' },
-  dsaMastery: { title: 'DSA Mastery', note: 'Hard, interview-level patterns', plan: 'Ultra' },
   dev: { title: 'Full Stack Development', note: 'MERN or Java (JFS)', plan: 'Plus' },
   devops: { title: 'DevOps & Cloud', note: 'Linux, Docker, CI/CD, cloud', plan: 'Plus' },
   sd: { title: 'System Design', note: 'HLD & LLD with interactive practice', plan: 'Plus' },
@@ -46,7 +45,6 @@ export const GOAL_TRACKS = [
     stages: [
       S('Core DSA, fast', 'dsa', ['Patterns over problems', 'Time & space'], 4),
       S('Advanced DSA', 'dsaAdv', ['Graphs', 'DP', 'Segment trees'], 6),
-      S('Hard problem sets', 'dsaMastery', ['Hashing', 'Heaps', 'DP & greedy'], 6),
       S('System design depth', 'sd', ['Scalability', 'Caching', 'LLD'], 4),
       S('Company-style mock rounds', 'mock', ['2 rounds per company', 'A.I. feedback'], 3)
     ]

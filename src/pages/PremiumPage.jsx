@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, BadgePercent, BarChart2, Bot, Check, ChevronDown, ClipboardCheck, ListChecks, Clock, Crown, Database, Eye,
-  Flame, Info, Laptop, Layers, Lock, Maximize2, Mic, PlayCircle, RefreshCw, ShieldCheck, Sparkles, Terminal,
+  ArrowRight, BadgePercent, BarChart2, Bot, Check, ChevronDown, CircleCheck, ClipboardCheck, ListChecks, Clock, Crown, Database, Eye,
+  Flame, Info, Laptop, Layers, Lock, Mic, Minus, PlayCircle, RefreshCw, ShieldCheck, Sparkles, Terminal,
   Users, Workflow, X, Zap
 } from 'lucide-react';
 import { getEnrollment } from '../utils/enrollment';
-import { PLAN_ROWS } from '../data/planRows';
+import { PLAN_COMPARE } from '../data/planRows';
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
 import './PremiumRedesign.css';
+import { useCheckout } from '../checkout/checkoutContext';
 
 /* ── Topic lists shown in the (i) hover tooltip next to DSA ── */
 const DSA_INFO_CORE = {
@@ -45,7 +46,7 @@ const GENERIC_AND_COMPANY = 'Test Type: Generic + Company Specific';
 const recordedLectures = () => ({ text: 'Recorded Lectures' });
 
 const dsaAdvancedModule = (info) => ({
-  text: 'DSA Advanced Module',
+  text: 'DSA Core + Advanced Module',
   info,
   children: [recordedLectures(), aiAssistedTest(), { text: GENERIC_AND_COMPANY }, { text: '1,200 DSA Questions + 20 new questions/mon' }]
 });
@@ -54,7 +55,7 @@ const systemDesignModule = () => ({
   text: 'System Design Module',
   children: [
     recordedLectures(),
-    { text: 'Interactive System Design Practice' },
+    { text: 'HLD System Design Practice (AI)' },
     { text: 'Interactive System Design Test (Proctored)' }
   ]
 });
@@ -64,7 +65,7 @@ const commBehaviouralModule = () => ({ text: 'Communication & Behavioural Module
 /* Plus includes ONE Full Stack track, picked at checkout */
 const fullStackChoiceModule = () => ({
   text: 'Full Stack Development Module — choose MERN or JFS',
-  children: [recordedLectures(), proctoredTest(), { text: GENERIC_AND_COMPANY }]
+  children: [recordedLectures(), { text: 'Debugging Practice (AI)' }, { text: 'Feature Development Practice (AI)' }, proctoredTest(), { text: GENERIC_AND_COMPANY }]
 });
 
 /* Everything Plus adds on top of Core */
@@ -92,12 +93,8 @@ const ultraModules = (info) => [
     swap: { '1,200 DSA Questions + 20 new questions/mon': '2,000 DSA Questions + 30 new questions/mon' }
   }),
   {
-    text: 'DSA Mastery Module',
-    children: [recordedLectures(), { text: 'Hard Problem Sets — Hashing, Heaps, Graphs, DP & Greedy' }, aiAssistedTest(), { text: 'DSA Mastery Mock Interview' }]
-  },
-  {
     text: 'Full Stack Development — both MERN & JFS',
-    children: [recordedLectures(), proctoredTest(), { text: 'Additional Proctored AI Assisted Tests (Debugging & Vibe Coding)' }]
+    children: [recordedLectures(), { text: 'Debugging Practice (AI)' }, { text: 'Feature Development Practice (AI)' }, proctoredTest(), { text: 'Additional Proctored AI Assisted Tests (Debugging & Vibe Coding)' }]
   },
   withHigherLimits(devopsModule(), { add: ['More Cloud Sandbox Hours'] }),
   withHigherLimits(systemDesignModule(), { add: ['Additional Interactive System Design Tests (Proctored)'] }),
@@ -109,7 +106,7 @@ const ultraModules = (info) => [
   }
 ];
 
-/* ── 12-Month Commitment Plans Data (Max 30% Discount) ── */
+/* ── 12-Month Commitment Plans Data (50% launch discount) ── */
 export const PLANS_12M_DATA = [
   {
     id: 'starter',
@@ -119,17 +116,17 @@ export const PLANS_12M_DATA = [
     durationMonths: 12,
     durationLabel: '12 Months',
     commitmentText: 'with a commitment of 12 months',
-    price: 2088, // 30% off ₹249/mo (₹174 x 12)
-    priceFormatted: '₹2,088',
-    monthlyPrice: 174,
-    monthlyPriceFormatted: '₹174',
-    originalPrice: '₹2,988',
-    originalMonthlyPrice: '₹249',
-    discount: '30% OFF',
+    price: 3500, // 50% off ₹7,000/yr · ~₹292/mo billed annually
+    priceFormatted: '₹3,500',
+    monthlyPrice: 292,
+    monthlyPriceFormatted: '₹292',
+    originalPrice: '₹7,000',
+    originalMonthlyPrice: '₹583',
+    discount: '50% OFF',
     period: 'mon',
-    dailyCost: 5,
-    dailyText: '~₹5 / day',
-    chaiComparison: 'Barely ₹5 a day! Cheaper than any tapri chai ☕',
+    dailyCost: 10,
+    dailyText: '~₹10 / day',
+    chaiComparison: 'Barely ₹10 a day! Cheaper than any tapri chai ☕',
     pitch: 'Full 365-day placement runway. Master foundational CS & DSA with zero pressure.',
     accentColor: '#3B82F6',
     extensionCost: 99,
@@ -147,7 +144,7 @@ export const PLANS_12M_DATA = [
           recordedLectures(),
           aiAssistedTest(),
           { text: 'Test Type: Generic' },
-          { text: '600 DSA Questions + 10 new questions/mon' },
+          { text: '600 DSA Questions' },
           { text: 'Company Specific Tests', excluded: true }
         ]
       },
@@ -164,16 +161,16 @@ export const PLANS_12M_DATA = [
     durationMonths: 12,
     durationLabel: '12 Months',
     commitmentText: 'with a commitment of 12 months',
-    price: 4200, // 30% off ₹500/mo (₹350 x 12)
-    priceFormatted: '₹4,200',
-    monthlyPrice: 350,
-    monthlyPriceFormatted: '₹350',
-    originalPrice: '₹6,000',
-    originalMonthlyPrice: '₹500',
-    discount: '30% OFF',
+    price: 4500, // 50% off ₹9,000/yr · ₹375/mo billed annually
+    priceFormatted: '₹4,500',
+    monthlyPrice: 375,
+    monthlyPriceFormatted: '₹375',
+    originalPrice: '₹9,000',
+    originalMonthlyPrice: '₹750',
+    discount: '50% OFF',
     period: 'mon',
-    dailyCost: 11,
-    dailyText: '~₹11 / day',
+    dailyCost: 12,
+    dailyText: '~₹12 / day',
     chaiComparison: 'Less than 1 single cup of canteen tea ☕',
     pitch: 'A full year of 100+ proctored tests, system design & AI mock interview feedback.',
     accentColor: '#F3912E',
@@ -195,16 +192,16 @@ export const PLANS_12M_DATA = [
     durationMonths: 12,
     durationLabel: '12 Months',
     commitmentText: 'with a commitment of 12 months',
-    price: 5880, // 30% off ₹700/mo (₹490 x 12)
-    priceFormatted: '₹5,880',
-    monthlyPrice: 490,
-    monthlyPriceFormatted: '₹490',
-    originalPrice: '₹8,400',
-    originalMonthlyPrice: '₹700',
-    discount: '30% OFF',
+    price: 7000, // 50% off ₹14,000/yr · ~₹583/mo billed annually
+    priceFormatted: '₹7,000',
+    monthlyPrice: 583,
+    monthlyPriceFormatted: '₹583',
+    originalPrice: '₹14,000',
+    originalMonthlyPrice: '₹1,167',
+    discount: '50% OFF',
     period: 'mon',
-    dailyCost: 16,
-    dailyText: '~₹16 / day',
+    dailyCost: 19,
+    dailyText: '~₹19 / day',
     chaiComparison: 'Just 1 tapri tea with a friend ☕',
     pitch: 'The gold-standard 365-day placement program covering every FAANG & Tier-1 assessment.',
     accentColor: '#10B981',
@@ -214,7 +211,7 @@ export const PLANS_12M_DATA = [
     // Ultra = Plus with higher limits + both tracks + Ultra modules (see ultraModules)
     features: [
       ...ultraModules(DSA_INFO_PLUS),
-      { text: 'Company Specific Mock Interview — 2 rounds' },
+      { text: 'Company Specific Mock Interview' },
     ],
     ctaText: 'Go All-In for 1 Year',
     ctaVariant: 'slate'
@@ -274,7 +271,7 @@ export const FeatureTree = ({ nodes, level = 0, excluded = false }) => (
 
 /* Hero offer card: the four strongest reasons to buy each plan */
 const HERO_POINTS = {
-  plus: ['1,200 DSA questions + 20 new every month', '9 modules incl. DSA Advanced & System Design', 'Your Full Stack track: MERN or JFS', 'Company-specific tests & mock interviews'],
+  plus: ['1,200 DSA questions + 20 new every month', '9 modules incl. DSA Core + Advanced & System Design', 'Your Full Stack track: MERN or JFS', 'Company-specific tests & mock interviews'],
   compete: ['Everything in Plus, with higher limits', 'Both Full Stack tracks: MERN + JFS', '2,000 DSA questions + 30 new every month', '1:1 Mentorship with 3 meeting credits']
 };
 
@@ -297,10 +294,10 @@ const resetCard = (e) => {
 const PLAN_META = {
   starter: { Icon: Zap, tagline: 'Build strong CS & DSA foundations', cta: 'Get Core' },
   plus: { Icon: Flame, tagline: 'Everything you need to get placed', cta: 'Get Plus' },
-  compete: { Icon: Crown, tagline: 'All-in: both tracks, mastery & mentorship', cta: 'Get Ultra' }
+  compete: { Icon: Crown, tagline: 'All-in: both tracks & 1:1 mentorship', cta: 'Get Ultra' }
 };
 
-/* 30% launch offer countdown — set OFFER_ENDS to the real end date of the offer */
+/* 50% launch offer countdown — set OFFER_ENDS to the real end date of the offer */
 const endOfThisMonth = () => {
   const d = new Date();
   return new Date(d.getFullYear(), d.getMonth() + 1, 1, 0, 0, 0).getTime();
@@ -318,7 +315,7 @@ const splitTime = (ms) => {
 };
 
 const STATS = [
-  { value: '11', label: 'Modules across CS, DSA, development & career' },
+  { value: '10', label: 'Modules across CS, DSA, development & career' },
   { value: '2,000+', label: 'Curated DSA questions in Ultra' },
   { value: '100+', label: 'Proctored tests with A.I. assistance' },
   { value: '1,20,000+', label: 'Learners preparing with CipherSchools' }
@@ -330,7 +327,7 @@ const VALUE_COMPARE = [
 ];
 
 export const FAQS = [
-  { q: 'How does pricing work?', a: 'Every plan is a 12-month plan at 30% off, billed once: Core ₹2,088 (₹174/month), Plus ₹4,200 (₹350/month) and Ultra ₹5,880 (₹490/month).' },
+  { q: 'How does pricing work?', a: 'Every plan is a 12-month plan at 50% off, billed once a year: Core ₹3,500 (about ₹292/month), Plus ₹4,500 (₹375/month) and Ultra ₹7,000 (about ₹583/month).' },
   { q: 'Can I upgrade later?', a: 'Yes, any time from your dashboard. You pay only the difference between the two plans, and your validity resets to 12 months from the day you upgrade.' },
   { q: 'Which Full Stack track do I get with Plus?', a: 'Plus includes one Full Stack track, MERN or JFS, which you pick at checkout. Ultra includes both.' },
   { q: 'What is 1:1 Mentorship?', a: 'Ultra includes 3 meeting credits for 1:1 sessions with a mentor on DSA, development, system design or your career. Each meeting uses one credit, cancelling refunds it, and you can buy more credits any time.' },
@@ -364,153 +361,11 @@ export const GrawlixWord = ({ text }) => {
   );
 };
 
-/* ══════════════════════════════════════════════════════════════
-   Full-size "See everything in {plan}" pop-up: headline numbers,
-   then every module as a card, then what's carried over from the
-   lower plan. Tabs switch between plans without closing.
-   ══════════════════════════════════════════════════════════════ */
-const OFFER_HIGHLIGHTS = {
-  starter: [['3', 'Core modules'], ['600 + 10/mo', 'DSA questions'], ['Generic', 'Mock interview']],
-  plus: [['9', 'Modules'], ['1,200 + 20/mo', 'DSA questions'], ['+ Company', 'Mock interviews & tests'], ['MERN or JFS', 'Full Stack track']],
-  compete: [['11', 'Modules + mentorship'], ['2,000 + 30/mo', 'DSA questions'], ['2 rounds', 'Company mock interviews'], ['3 credits', '1:1 Mentorship']]
-};
-const OFFER_SECTIONS = {
-  starter: [{ title: 'Core modules', from: 'starter' }],
-  plus: [{ title: 'Plus modules', from: 'plus' }, { title: 'Also included from Core', from: 'starter', muted: true }],
-  compete: [{ title: 'Ultra: every Plus module with higher limits, plus Ultra-only modules', from: 'compete' }, { title: 'Also included from Core', from: 'starter', muted: true }]
-};
-const moduleIcon = (text) => {
-  const t = text.toLowerCase();
-  if (t.includes('mentor')) return Users;
-  if (t.includes('mock')) return Mic;
-  if (t.includes('attempt')) return RefreshCw;
-  if (t.includes('dsa') || t.includes('data structures')) return Workflow;
-  if (t.includes('full stack')) return Layers;
-  if (t.includes('dbms')) return Database;
-  if (t.includes('computer fundamentals')) return Laptop;
-  if (t.includes('system design')) return BarChart2;
-  if (t.includes('generative') || t.includes('genai')) return Bot;
-  if (t.includes('devops')) return Terminal;
-  return Sparkles;
-};
-
-const PlanOfferingModal = ({ planId, onSwitch, onClose, ctaFor, onBuy }) => {
-  const plan = PLANS_12M_DATA.find((p) => p.id === planId);
-  const meta = PLAN_META[planId];
-
-  // Lock page scroll and close on Escape while open
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
-  }, [onClose]);
-
-  return (
-    <div className="pr-om" role="dialog" aria-modal="true" aria-label={`Everything in ${plan.name}`} onClick={onClose}>
-      <div className="pr-om-sheet" onClick={(e) => e.stopPropagation()}>
-        {/* Sticky header: plan switcher, price, buy */}
-        <header className="pr-om-head">
-          <div className="pr-om-tabs" role="tablist" aria-label="Plans">
-            {PLANS_12M_DATA.map((p) => {
-              const I = PLAN_META[p.id].Icon;
-              return (
-                <button key={p.id} type="button" role="tab" aria-selected={p.id === planId} className={p.id === planId ? 'active' : ''} onClick={() => onSwitch(p.id)}>
-                  <I size={15} /> {p.name}
-                </button>
-              );
-            })}
-          </div>
-          <div className="pr-om-buy">
-            <span className="pr-om-price"><strong>{plan.monthlyPriceFormatted}</strong>/mo <s>{plan.originalMonthlyPrice}</s></span>
-            <button type="button" className="pr-btn pr-btn-primary pr-btn-sm" onClick={() => onBuy(plan)}>
-              {ctaFor(plan)} <ArrowRight size={15} />
-            </button>
-          </div>
-          <button type="button" className="pr-om-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
-        </header>
-
-        <div className="pr-om-body" key={planId}>
-          <div className="pr-om-intro">
-            <span className={`pr-om-badge pr-om-badge-${planId}`}><meta.Icon size={16} /> {plan.name}{plan.isPopular ? ' · Most popular' : ''}</span>
-            <h2>Everything in {plan.name}</h2>
-            <p>{meta.tagline}. {plan.priceFormatted} for 12 months, about ₹{plan.dailyCost} a day, with a 7-day money-back guarantee.</p>
-          </div>
-
-          <div className="pr-om-highlights" style={{ '--n': OFFER_HIGHLIGHTS[planId].length }}>
-            {OFFER_HIGHLIGHTS[planId].map(([value, label], i) => (
-              <div key={label} className="pr-om-hl" style={{ '--i': i }}>
-                <strong>{value}</strong><span>{label}</span>
-              </div>
-            ))}
-          </div>
-
-          {OFFER_SECTIONS[planId].map((sec) => {
-            const nodes = PLANS_12M_DATA.find((p) => p.id === sec.from).features;
-            const modules = nodes.filter((n) => n.children);
-            const extras = nodes.filter((n) => !n.children);
-            return (
-              <section key={sec.title} className={`pr-om-section ${sec.muted ? 'is-muted' : ''}`}>
-                <h3>{sec.title}</h3>
-                <div className="pr-om-grid">
-                  {modules.map((m, i) => {
-                    const I = moduleIcon(m.text);
-                    return (
-                      <article key={m.text} className="pr-om-card" style={{ '--i': i }}>
-                        <div className="pr-om-card-head">
-                          <span className="pr-om-icon"><I size={17} /></span>
-                          <h4>{m.text}</h4>
-                        </div>
-                        {m.info && (
-                          <div className="pr-om-topics">
-                            {m.info.topics.map((t) => <span key={t}>{t}</span>)}
-                          </div>
-                        )}
-                        <ul>
-                          {/* Carried-over Core modules: drop Core-only limits (its question count, ✗ lines) — the higher plan replaces them */}
-                          {m.children.filter((c) => !sec.muted || (!c.excluded && !c.text.includes('DSA Questions'))).map((c) => (
-                            <li key={c.text} className={c.excluded ? 'is-off' : ''}>
-                              {c.excluded ? <X size={14} /> : <Check size={14} />}
-                              <span>
-                                {c.text}
-                                {c.children && <span className="pr-om-sub">{c.children.map((g) => g.text).join(' · ')}</span>}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </article>
-                    );
-                  })}
-                </div>
-                {extras.length > 0 && (
-                  <ul className="pr-om-extras">
-                    {extras.map((x) => {
-                      const I = moduleIcon(x.text);
-                      return <li key={x.text}><I size={15} /> {x.text}</li>;
-                    })}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
-
-          <div className="pr-om-foot">
-            <p><ShieldCheck size={16} /> 7-day 100% money-back guarantee · Instant access · Upgrade any time, pay only the difference</p>
-            <button type="button" className="pr-btn pr-btn-primary pr-btn-lg" onClick={() => onBuy(plan)}>
-              {ctaFor(plan)} · {plan.priceFormatted} <ArrowRight size={17} />
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 /* Everything the plan CTAs need: the learner's current plan, CTA labels, checkout routing,
    the featured plan and the offer countdown. Shared by /premium and the home page. */
 const usePlanActions = () => {
   const navigate = useNavigate();
+  const { openCheckout } = useCheckout();
   const [enrollment] = useState(getEnrollment); // existing plan, if any — drives CTA labels and routing
   const [left, setLeft] = useState(msLeft);
 
@@ -545,15 +400,9 @@ const usePlanActions = () => {
     const slug = PLAN_SLUGS[planId];
     if (!slug) return;
     const rel = planRelation(planId);
-    if (rel === 'new') {
-      navigate(`/premium/checkout/${slug}`, { state: { fromPremiumCta: true } });
-    } else if (rel === 'upgrade') {
-      navigate(`/premium/checkout/${slug}/payment`, {
-        state: { fromPremiumCta: true, details: enrollment.learner, upgradeFrom: enrollment.planId }
-      });
-    } else {
-      navigate('/dashboard');
-    }
+    if (rel === 'new') openCheckout(planId);
+    else if (rel === 'upgrade') openCheckout(planId, { upgradeFrom: enrollment.planId });
+    else navigate('/dashboard');
   };
 
   // "Experience before you pay": open the full dashboard as a guest, everything locked
@@ -610,17 +459,17 @@ export const PremiumHero = ({ actions, onCompare, onHome = false }) => {
               <span className="pr-oc-badge">{featured.id === 'plus' ? 'Most popular' : 'Best value'}</span>
             </div>
             <div className="pr-oc-price">
-              <strong>{featured.monthlyPriceFormatted}</strong><span>/month</span>
-              <s>{featured.originalMonthlyPrice}</s>
+              <strong>{featured.priceFormatted}</strong><span>/year</span>
+              <s>{featured.originalPrice}</s>
               <span className="pr-oc-off">{featured.discount}</span>
             </div>
-            <p className="pr-oc-billed">{featured.priceFormatted} billed for 12 months · just ₹{featured.dailyCost}/day</p>
+            <p className="pr-oc-billed">Billed annually · only {featured.monthlyPriceFormatted}/month</p>
             <ul className="pr-oc-points">
               {HERO_POINTS[featured.id].map((pt, i) => <li key={pt} style={{ '--i': i }}><Check size={15} /> {pt}</li>)}
             </ul>
             {offerOn && (
               <div className="pr-oc-timer">
-                <Clock size={14} /> 30% off ends in
+                <Clock size={14} /> 50% off ends in
                 <b>{clock[0][1]}d</b><b>{String(clock[1][1]).padStart(2, '0')}h</b><b>{String(clock[2][1]).padStart(2, '0')}m</b><b key={clock[3][1]} className="pr-tick">{String(clock[3][1]).padStart(2, '0')}s</b>
               </div>
             )}
@@ -635,7 +484,7 @@ export const PremiumHero = ({ actions, onCompare, onHome = false }) => {
               <span className="pr-oc-plan"><Crown size={16} /> Ultra</span>
               <span className="pr-oc-badge">Your plan</span>
             </div>
-            <p className="pr-oc-billed">You have every module, both Full Stack tracks, DSA Mastery and 1:1 Mentorship.</p>
+            <p className="pr-oc-billed">You have every module, both Full Stack tracks and 1:1 Mentorship.</p>
             <Link to="/dashboard" className="pr-btn pr-btn-primary pr-btn-lg pr-btn-block">Go to dashboard <ArrowRight size={17} /></Link>
           </aside>
         )}
@@ -644,91 +493,159 @@ export const PremiumHero = ({ actions, onCompare, onHome = false }) => {
 };
 
 /* Pricing: the three plan cards, offer countdown and assurances, with the full-offering pop-up */
-export const PremiumPricing = ({ actions, sectionRef, id = 'plans' }) => {
+export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false }) => {
   const { planRelation, ctaLabel, handleOpenCheckout, offerOn, clock } = actions;
-  const [detailsFor, setDetailsFor] = useState(null); // plan id shown in the full-size offering pop-up
+  // The slim table header shows only after the plan cards have scrolled up under the navbar
+  const cardsRef = useRef(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = cardsRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-72px 0px 0px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
     <>
       <section className="pr-section pr-pricing" id={id} ref={sectionRef}>
-        <div className="pr-head">
-          <span className="pr-pill">Pricing Plans</span>
-          <h2>Pick your plan, <span className="pr-hl">save 30%</span></h2>
-          <p>12-month plans, billed once. Start with Core, or go straight to Plus or Ultra.</p>
-        </div>
-
-        {offerOn && (
-          <div className="pr-offer" role="timer" aria-label="Offer countdown">
-            <span className="pr-offer-text"><BadgePercent size={16} /> <strong>30% OFF</strong> on all 12-month plans · offer ends in</span>
-            <span className="pr-clock">
-              {clock.map(([unit, n]) => (
-                <span key={unit} className="pr-clock-cell"><strong>{String(n).padStart(2, '0')}</strong><small>{unit}</small></span>
-              ))}
-            </span>
-          </div>
+        {page ? (
+          /* Pricing page hero: centered, with dotted shapes behind it */
+          <header className="pr-phero">
+            <span className="pr-phero-dots is-left" aria-hidden="true" />
+            <span className="pr-phero-dots is-right" aria-hidden="true" />
+            <span className="pr-phero-eyebrow">Pricing</span>
+            <h1>Simple pricing. <span className="pr-hl">Serious prep.</span></h1>
+            <p>One plan for your whole placement year: lectures, practice, proctored tests and A.I. mock interviews. Upgrade any time and pay only the difference.</p>
+            {offerOn && (
+              <div className="pr-phero-offer" role="timer" aria-label="Offer countdown">
+                <BadgePercent size={15} /> <strong>50% off</strong> all 12-month plans · ends in
+                {clock.map(([unit, n]) => <b key={unit}>{String(n).padStart(2, '0')}{unit[0].toLowerCase()}</b>)}
+              </div>
+            )}
+            <ul className="pr-phero-trust">
+              <li><Users size={15} /> 1,20,000+ learners</li>
+              <li><ShieldCheck size={15} /> 7-day money-back guarantee</li>
+              <li><RefreshCw size={15} /> Upgrade any time</li>
+            </ul>
+          </header>
+        ) : (
+          <>
+            <div className="pr-head">
+              <span className="pr-pill">Pricing Plans</span>
+              <h2>Pick your plan, <span className="pr-hl">save 50%</span></h2>
+              <p>12-month plans, billed once. Start with Core, or go straight to Plus or Ultra.</p>
+            </div>
+            {offerOn && (
+              <div className="pr-offer" role="timer" aria-label="Offer countdown">
+                <span className="pr-offer-text"><BadgePercent size={16} /> <strong>50% OFF</strong> on all 12-month plans · offer ends in</span>
+                <span className="pr-clock">
+                  {clock.map(([unit, n]) => (
+                    <span key={unit} className="pr-clock-cell"><strong>{String(n).padStart(2, '0')}</strong><small>{unit}</small></span>
+                  ))}
+                </span>
+              </div>
+            )}
+          </>
         )}
 
-        {/* Applies to every plan: each subject is taught through the same four pillars */}
-        <div className="pr-pillars" aria-label="Every subject in every plan includes">
-          <span className="pr-pillars-lead">Every subject, in every plan, includes</span>
-          <ul>
-            {[[PlayCircle, 'Lectures'], [ListChecks, 'Practice'], [ClipboardCheck, 'Tests'], [Mic, 'A.I. Mock interviews']].map(([I, t]) => (
-              <li key={t}><I size={15} /> {t}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="pr-cards">
-          {PLANS_12M_DATA.map((plan, col) => {
-            const meta = PLAN_META[plan.id];
-            const rel = planRelation(plan.id);
-            return (
-              <article key={plan.id} className={`pr-card pr-card-${plan.id} ${plan.isPopular ? 'is-popular' : ''} ${rel === 'current' ? 'is-current' : ''}`}>
-                {plan.isPopular && <div className="pr-card-flag">Most popular</div>}
-                {rel === 'current' && <div className="pr-card-flag pr-card-flag-current">Your plan</div>}
-                <div className="pr-card-top">
-                  <h3><meta.Icon size={19} /> {plan.name}</h3>
-                  <p className="pr-card-tag">{meta.tagline}</p>
-
-                  <div className="pr-price">
-                    <strong>{plan.monthlyPriceFormatted}</strong><span>/month</span>
-                  </div>
-                  <div className="pr-price-sub">
-                    <s>{plan.originalMonthlyPrice}</s>
-                    <span className="pr-off">{plan.discount}</span>
-                  </div>
-                  <p className="pr-billed">{plan.priceFormatted} billed for 12 months · about ₹{plan.dailyCost}/day</p>
-
-                  <button
-                    type="button"
-                    className={`pr-btn pr-btn-block ${plan.isPopular ? 'pr-btn-primary' : 'pr-btn-dark'} ${rel === 'included' ? 'is-muted' : ''}`}
-                    onClick={() => handleOpenCheckout(plan)}
-                  >
-                    {ctaLabel(plan, meta.cta)} <ArrowRight size={16} />
-                  </button>
+        {/* Plan cards sit on top of the comparison table's columns */}
+        <div className="pr-plans" id="compare-plans">
+          <div className="pr-plans-row" ref={cardsRef}>
+            <div className="pr-plans-lead">
+              <h2>Choose your plan</h2>
+              <p>12 months, billed once a year.</p>
+              <span className="pr-plans-inc">Every subject includes</span>
+              <ul>
+                {[[PlayCircle, 'Lectures'], [ListChecks, 'Practice'], [ClipboardCheck, 'Tests'], [Mic, 'A.I. Mock interviews']].map(([I, t]) => (
+                  <li key={t}><I size={14} /> {t}</li>
+                ))}
+              </ul>
+            </div>
+            {PLANS_12M_DATA.map((plan) => {
+              const meta = PLAN_META[plan.id];
+              const rel = planRelation(plan.id);
+              return (
+                <div key={plan.id} className="pr-pc-col">
+                  <article className={`pr-pc ${plan.isPopular ? 'is-popular' : ''} ${rel === 'current' ? 'is-current' : ''}`}>
+                    <div className="pr-pc-head">
+                      <h3><meta.Icon size={16} /> {plan.name}</h3>
+                      {rel === 'current'
+                        ? <span className="pr-pc-badge is-current">Your plan</span>
+                        : plan.isPopular && <span className="pr-pc-badge">Most popular</span>}
+                    </div>
+                    <p className="pr-pc-tag">{meta.tagline}</p>
+                    <p className="pr-pc-was"><s>{plan.originalPrice}</s> <span>{plan.discount}</span></p>
+                    <p className="pr-pc-price"><strong>{plan.priceFormatted}</strong> per year</p>
+                    <p className="pr-pc-month">Billed annually · only {plan.monthlyPriceFormatted}/month</p>
+                    <button
+                      type="button"
+                      className={`pr-pc-btn ${plan.isPopular ? 'is-primary' : ''} ${rel === 'included' || rel === 'current' ? 'is-muted' : ''}`}
+                      onClick={() => handleOpenCheckout(plan)}
+                    >
+                      {ctaLabel(plan, meta.cta)}
+                    </button>
+                  </article>
                 </div>
+              );
+            })}
+          </div>
 
-                <ul className="pr-rows">
-                  {PLAN_ROWS.map((row) => {
-                    const v = row.v[col];
-                    return (
-                      <li key={row.label} className={v ? '' : 'is-off'}>
-                        {v ? <Check size={15} className="pr-yes" /> : <X size={15} className="pr-no" />}
-                        <span className="pr-row-label">
-                          {row.labels?.[col] ?? row.label}{row.note && <em> · {row.note}</em>}
-                          {row.stack && typeof v === 'string' && <small className="pr-row-sub">{v}</small>}
+          <table className={`pr-ctable ${stuck ? 'is-stuck' : ''}`}>
+            <colgroup><col className="pr-ct-label" />{PLANS_12M_DATA.map((p) => <col key={p.id} className="pr-ct-plan" />)}</colgroup>
+            {/* slim header: plan names stay in view while the rows scroll */}
+            <thead>
+              <tr>
+                <th scope="col" className="pr-ct-corner"><span className="pr-sr">Feature</span></th>
+                {PLANS_12M_DATA.map((plan) => {
+                  const meta = PLAN_META[plan.id];
+                  return (
+                    <th key={plan.id} scope="col">
+                      <div className="pr-ct-head">
+                        <span className="pr-ct-id">
+                          <span className="pr-ct-name"><meta.Icon size={14} /> {plan.name}</span>
+                          <span className="pr-ct-price">{plan.priceFormatted}<small>/yr</small></span>
                         </span>
-                        {!row.stack && typeof v === 'string' && <b className="pr-row-val">{v}</b>}
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <button type="button" className="pr-more" aria-haspopup="dialog" onClick={() => setDetailsFor(plan.id)}>
-                  See everything in {plan.name} <Maximize2 size={14} />
-                </button>
-              </article>
-            );
-          })}
+                        {(() => {
+                          const rel = planRelation(plan.id);
+                          const label = { new: 'Get', upgrade: 'Upgrade', current: 'Your plan', included: 'Included' }[rel];
+                          return (
+                            <button
+                              type="button"
+                              className={`pr-ct-btn ${plan.isPopular ? 'is-primary' : ''} ${rel === 'included' || rel === 'current' ? 'is-muted' : ''}`}
+                              onClick={() => handleOpenCheckout(plan)}
+                              disabled={rel === 'included'}
+                              aria-label={rel === 'new' ? `Get ${plan.name}` : undefined}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })()}
+                      </div>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            {PLAN_COMPARE.map(({ group, rows }) => (
+              <tbody key={group}>
+                <tr className="pr-ct-group"><th scope="rowgroup" colSpan={PLANS_12M_DATA.length + 1}>{group}</th></tr>
+                {rows.map(([label, note, v, ai]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}{ai && <span className="pr-ct-ai">AI</span>}{note && <small>{note}</small>}</th>
+                    {PLANS_12M_DATA.map((plan, i) => (
+                      <td key={plan.id}>
+                        {v[i] === true
+                          ? <CircleCheck size={19} className="pr-yes" aria-label="Included" />
+                          : v[i] === false
+                            ? <Minus size={17} className="pr-no" aria-label="Not included" />
+                            : <span className="pr-ct-val">{v[i]}</span>}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
         </div>
 
         <ul className="pr-assure">
@@ -738,15 +655,6 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans' }) => {
           <li><Lock size={16} /> Secure payments via UPI, cards & net banking</li>
         </ul>
       </section>
-      {detailsFor && (
-        <PlanOfferingModal
-          planId={detailsFor}
-          onSwitch={setDetailsFor}
-          onClose={() => setDetailsFor(null)}
-          ctaFor={(plan) => ctaLabel(plan, PLAN_META[plan.id].cta)}
-          onBuy={(plan) => { setDetailsFor(null); handleOpenCheckout(plan); }}
-        />
-      )}
     </>
   );
 };
@@ -762,8 +670,8 @@ export const PremiumStickyBar = ({ actions, onHome = false }) => {
           <div className="pr-sticky-inner">
             <span className="pr-sticky-tag"><Flame size={14} /> Upgrade to {featured.name}</span>
             <span className="pr-sticky-price">
-              <strong>{featured.monthlyPriceFormatted}</strong>/mo <s>{featured.originalMonthlyPrice}</s>
-              <span className="pr-sticky-off">{featured.discount}</span>
+              <strong>{featured.priceFormatted}</strong>/yr <s>{featured.originalPrice}</s>
+              <span className="pr-sticky-off">{featured.discount}</span> · {featured.monthlyPriceFormatted}/mo
             </span>
             {offerOn && <span className="pr-sticky-timer"><Clock size={13} /> ends in {clock[0][1]}d {clock[1][1]}h {String(clock[2][1]).padStart(2, '0')}m</span>}
             <button type="button" className="pr-sticky-btn" onClick={() => handleOpenCheckout(featured)}>
@@ -815,7 +723,7 @@ const PremiumPage = () => {
 
   return (
     <div className="pr">
-      <PremiumPricing actions={actions} sectionRef={plansRef} />
+      <PremiumPricing actions={actions} sectionRef={plansRef} page />
 
       {/* ── Numbers ── */}
       <section className="pr-section pr-stats-wrap">

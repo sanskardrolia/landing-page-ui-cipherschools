@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, ChevronDown, ClipboardCheck, Code2, Flame, Lock, Mic, PlayCircle } from 'lucide-react';
 import { MODULES, subjectLectures } from '../data/learnerModules';
 import { MODULE_ICONS } from '../data/moduleIcons';
 import './CuratedJourney.css';
+import { useCheckout } from '../checkout/checkoutContext';
 
 /* ══════════════════════════════════════════════════════════════
    Home: "Learn from a curated journey". A peek at the learner dashboard
@@ -48,7 +48,7 @@ const Ring = ({ p }) => (
 );
 
 const CuratedJourney = () => {
-  const navigate = useNavigate();
+  const { openCheckout } = useCheckout();
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
   const [hover, setHover] = useState(false);
@@ -191,7 +191,7 @@ const CuratedJourney = () => {
 
           {/* same checkout as the hero's Upgrade to Plus */}
           <div className="cj-cta">
-            <button type="button" className="cj-cta-btn" onClick={() => navigate('/premium/checkout/plus', { state: { fromPremiumCta: true } })}>
+            <button type="button" className="cj-cta-btn" onClick={() => openCheckout('plus')}>
               <Flame size={18} /> Upgrade to Plus <ArrowRight size={15} />
             </button>
           </div>

@@ -13,7 +13,8 @@ import {
   MODULES, PLAN_LABELS, allLectures, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectTests
 } from '../data/learnerModules';
 import ModuleIcon from '../components/ModuleIcon';
-import ModuleView, { DsaProView } from './DashboardModuleView';
+import ModuleView, { ProView } from './DashboardModuleView';
+import { PRO_TRACKS, PRO_ORDER } from '../data/proTracks';
 import DashboardPlayer from './DashboardPlayer';
 import DashboardWorkspace from './DashboardWorkspace';
 import DashboardMentorship from './DashboardMentorship';
@@ -129,7 +130,7 @@ const LearnerDashboardPage = () => {
 
   // The lecture player and coding workspace take the full width, so the sidebar collapses
   const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname);
-  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice)|practice(?!\/(unlock|dsa-pro))|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
+  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice)|practice(?!\/(unlock|dsa-pro|programming-pro|sql-pro))|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
 
   const sidebarCollapsed = onPlayer || (onFreePractice ? !practiceSidebar : collapsed);
   const planId = enrollment.planId;
@@ -142,7 +143,7 @@ const LearnerDashboardPage = () => {
     modules: preview ? previewModules() : MODULES.map((m) => moduleForPlan(m, planId, enrollment.devTrack)),
     preview,
     // Preview: a plain "Get plan" goes to the premium page's plan comparison; a locked item asks for its plan
-    openUpgrade: (target) => (target ? setPurchase({ target }) : navigate('/premium#plans')),
+    openUpgrade: (target) => setPurchase({ target }),
     lockedTap: (mod) => setPurchase({ mod }),
     theme, toggleTheme,
     // My Account: save edited details back to the (demo) enrollment
@@ -177,7 +178,9 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/course/:courseId/practice/:problemId" element={<CourseSolve ctx={ctx} />} />
             <Route path="/dashboard/practice" element={<DashboardPractice ctx={ctx} />} />
             <Route path="/dashboard/practice/unlock" element={<DashboardCompanyUnlock ctx={ctx} />} />
-            <Route path="/dashboard/practice/dsa-pro" element={<DsaProView ctx={ctx} />} />
+            {PRO_ORDER.map((t) => (
+              <Route key={t} path={PRO_TRACKS[t].path} element={<ProView key={t} ctx={ctx} track={t} />} />
+            ))}
             <Route path="/dashboard/practice/:problemId" element={<FreePracticeSolve ctx={ctx} />} />
             <Route path="/dashboard/planner" element={PLANNER_LIVE ? <DashboardPlanner ctx={ctx} /> : <Navigate to="/dashboard" replace />} />
             <Route path="/dashboard/activity" element={<DashboardActivity ctx={ctx} />} />
@@ -257,7 +260,6 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
   const [practiceOpen, setPracticeOpen] = useState(true);
   // Practice › Sheet (the free starter lists, by ?track=) and DSA Pro (the DSA problem view)
   const onPractice = location.pathname.startsWith('/dashboard/practice');
-  const onDsaPro = location.pathname.startsWith('/dashboard/practice/dsa-pro');
   const sheetTrack = location.pathname === '/dashboard/practice' ? (new URLSearchParams(location.search).get('track') || 'DSA') : null;
   const SHEETS = [
     { label: 'Programming Starter', track: 'Programming' },
@@ -322,11 +324,21 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
                 </ul>
               </li>
               <li>
-                <Link to="/dashboard/practice/dsa-pro" className={`dx-nav-subitem ${onDsaPro ? 'active' : ''} ${ctx.preview ? 'is-locked' : ''}`} onClick={onClose}
-                  title={ctx.preview ? 'Pro is included in every plan' : 'Pro'}>
-                  <span className="dx-nav-text">PRO</span>
-                  {ctx.preview && <Lock size={12} className="dx-nav-lock" aria-label="Locked: needs a plan" />}
-                </Link>
+                <span className="dx-nav-subhead">Pro</span>
+                <ul className="dx-nav-sub dx-nav-sub2">
+                  {PRO_ORDER.map((t) => {
+                    const pro = PRO_TRACKS[t];
+                    return (
+                      <li key={t}>
+                        <Link to={pro.path} className={`dx-nav-subitem ${location.pathname.startsWith(pro.path) ? 'active' : ''} ${ctx.preview ? 'is-locked' : ''}`} onClick={onClose}
+                          title={ctx.preview ? `${pro.label} is included in every plan` : pro.label}>
+                          <span className="dx-nav-text">{pro.label}</span>
+                          {ctx.preview && <Lock size={12} className="dx-nav-lock" aria-label="Locked: needs a plan" />}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             </ul>
           )}
@@ -479,7 +491,8 @@ const pageTitle = (pathname, ctx) => {
   const m = pathname.match(/^\/dashboard\/m\/([^/]+)/);
   const oc = pathname.match(/^\/dashboard\/course\/([^/]+)/);
   if (oc) return { title: 'Content', sub: findPurchase(oc[1])?.title, subTo: `/dashboard/course/${oc[1]}` };
-  if (pathname.startsWith('/dashboard/practice/dsa-pro')) return { title: 'Practice', sub: 'DSA Pro', subTo: '/dashboard/practice/dsa-pro' };
+  const pro = PRO_ORDER.map((t) => PRO_TRACKS[t]).find((p) => pathname.startsWith(p.path));
+  if (pro) return { title: 'Practice', sub: pro.label, subTo: pro.path };
   if (pathname.startsWith('/dashboard/practice/unlock')) return { title: 'Practice', sub: 'Unlock companies', subTo: '/dashboard/practice' };
   if (pathname.startsWith('/dashboard/practice/')) return { title: 'Practice', sub: 'Free DSA', subTo: '/dashboard/practice' };
   if (m) return { title: 'Content', sub: ctx.modules.find((x) => x.id === m[1])?.title, subTo: `/dashboard/m/${m[1]}` };

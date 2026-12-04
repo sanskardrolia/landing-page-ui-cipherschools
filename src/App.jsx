@@ -7,8 +7,7 @@ import UniversityPage from './pages/UniversityPage';
 import LoginPage from './pages/LoginPage';
 import GuideMePage from './pages/GuideMePage';
 import PremiumPage from './pages/PremiumPage';
-import PlanCheckoutPage from './pages/PlanCheckoutPage';
-import PlanPaymentPage from './pages/PlanPaymentPage';
+import CheckoutRedirect from './checkout/CheckoutRedirect';
 import LearnerDashboardPage from './pages/LearnerDashboardPage';
 import FeedbackDrawer from './components/FeedbackDrawer';
 import ResumePage from './pages/ResumePage';
@@ -38,8 +37,7 @@ function App() {
 
   const isLoginPage = location.pathname === '/login';
   const isResumeBuilder = location.pathname.startsWith('/resume/builder');
-  // Checkout payment is a single-screen page: no site footer under it
-  const hideFooter = isResumeBuilder || /^\/premium\/checkout\/[^/]+\/payment$/.test(location.pathname);
+  const hideFooter = isResumeBuilder;
 
   useEffect(() => {
     if (isLoginPage || location.pathname === '/guide-me' || location.pathname === '/guide' || location.pathname === '/practice' || location.pathname === '/premium' || location.pathname.startsWith('/premium/checkout') || location.pathname === '/feedback' || location.pathname === '/resume' || location.pathname === '/resume/templates' || location.pathname === '/online-compiler' || location.pathname === '/compiler' || location.pathname.startsWith('/resume/ats-checker')) return;
@@ -126,8 +124,9 @@ function App() {
             <Route path="/courses" element={<Navigate to="/premium" replace />} />
             <Route path="/practice" element={<PracticePage />} />
             <Route path="/premium" element={<PremiumPage />} />
-            <Route path="/premium/checkout/:planSlug" element={<PlanCheckoutPage />} />
-            <Route path="/premium/checkout/:planSlug/payment" element={<PlanPaymentPage />} />
+            {/* Checkout is a pop-up now; old links open it on /premium */}
+            <Route path="/premium/checkout/:planSlug" element={<CheckoutRedirect />} />
+            <Route path="/premium/checkout/:planSlug/payment" element={<CheckoutRedirect />} />
             <Route path="/guide-me" element={<GuideMePage />} />
             <Route path="/guide" element={<GuideMePage />} />
             <Route path="/resume" element={<ResumePage />} />
