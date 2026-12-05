@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# taste-skill run history and headless Chrome profile
+.taste-skill/

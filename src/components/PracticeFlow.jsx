@@ -68,7 +68,8 @@ const Highlight = ({ text }) => {
   return out;
 };
 
-const PracticeFlow = () => {
+/* part: 'all' (heading + coding + system design), 'coding' (the coding window only) or 'design' (system design only) */
+const PracticeFlow = ({ part = 'all' }) => {
   const ref = useRef(null); // the coding window: it plays while on screen
   const clock = useLoopClock(T.end, ref);
 
@@ -117,14 +118,10 @@ const PracticeFlow = () => {
     }
   }, [readLine]);
 
-  return (
-    <section className="hs-section pf" id="practice-flow">
-      <div className="container">
-        <header className="hs-head">
-          <h2 className="hs-title">Practice <span className="hs-accent">beyond lectures</span></h2>
-        </header>
+  if (part === 'design') return <div className="pf pf-solo"><SystemDesignFlow /></div>;
+  const solo = part === 'coding';
 
-        <h3 className="pf-label">Coding Practice</h3>
+  const coding = (
         <div ref={ref} className={`pf-window ${aiOpen ? 'is-ai' : ''}`} data-focus={step === 0 ? 'problem' : step === 3 ? 'ai' : 'editor'} aria-hidden="true">
           {/* toolbar */}
           <div className="pf-bar">
@@ -213,7 +210,7 @@ const PracticeFlow = () => {
               {accepted && (
                 <div className="pf-accepted">
                   <span className="pf-accepted-icon"><Check size={18} strokeWidth={3} /></span>
-                  <div><b>Accepted</b><small>3/3 tests · hidden tests passed · +10 CipherCoins</small></div>
+                  <div><b>Accepted</b><small>3/3 tests · hidden tests passed · 12/15 this week</small></div>
                 </div>
               )}
             </div>
@@ -230,6 +227,19 @@ const PracticeFlow = () => {
             </div>
           </div>
         </div>
+  );
+
+  if (solo) return <div className="pf pf-solo">{coding}</div>;
+
+  return (
+    <section className="hs-section pf" id="practice-flow">
+      <div className="container">
+        <header className="hs-head">
+          <h2 className="hs-title">Practice <span className="hs-accent">beyond lectures</span></h2>
+        </header>
+
+        <h3 className="pf-label">Coding Practice</h3>
+        {coding}
 
         {/* system design practice: canvas + load test */}
         <h3 className="pf-label is-next">System Design Practice</h3>

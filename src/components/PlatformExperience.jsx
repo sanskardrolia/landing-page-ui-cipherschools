@@ -91,21 +91,22 @@ const CurriculumCanvas = ({ done }) => (
 
 /* ── Canvas 4 · CipherCoins (same ideas as the dashboard: daily check-in ladder,
    missions, streak bonuses and levels) ── */
-const LADDER = [10, 15, 20, 25, 30, 40, 75];
+/* Same economy as the dashboard: +1 a day for sign-in, POTD and LinkedIn; weekly practice +7/+14/+28; streak of N days = +N */
+const LADDER = [1, 1, 1, 1, 1, 1, 1];
 const MISSIONS = [
-  ['Solve 3 questions today', '3/3', 30, 'ready'],
-  ['Watch 2 lectures today', '1/2', 20],
-  ['Finish a full section', 'Milestone', 200],
-  ['Take your first test', 'Milestone', 60]
+  ['Solve the Problem of the Day', 'Daily', 1, 'ready'],
+  ['Share #Day6 at CipherSchools on LinkedIn', 'Daily', 1],
+  ['Solve 15 questions this week', '11/15', 7],
+  ['Solve 25 questions this week', '11/25', 14]
 ];
 const CoinsCanvas = ({ done }) => {
-  const bal = 1625 + (done[0] ? 40 : 0) + (done[1] ? 30 : 0) + (done[2] ? 75 : 0);
-  const pct = Math.min(100, ((bal - 1000) / 750) * 100);
+  const bal = 241 + (done[0] ? 1 : 0) + (done[1] ? 1 : 0) + (done[2] ? 7 : 0);
+  const pct = Math.min(100, ((bal - 100) / 150) * 100);
   return (
     <>
       <section className="pe-panel pe-checkin" style={{ left: 20, top: 20, width: 440, height: 160 }}>
         <p className="pe-ph"><CalendarCheck size={14} /> Daily check-in
-          <span className={`pe-ck-btn ${done[0] ? 'is-on' : ''}`} data-pe="checkin">{done[0] ? <><Check size={12} /> +40 claimed</> : 'Check in · +40'}</span>
+          <span className={`pe-ck-btn ${done[0] ? 'is-on' : ''}`} data-pe="checkin">{done[0] ? <><Check size={12} /> +1 claimed</> : 'Check in · +1'}</span>
         </p>
         <div className="pe-ladder">
           {LADDER.map((c, i) => (
@@ -121,10 +122,10 @@ const CoinsCanvas = ({ done }) => {
       <section className="pe-panel pe-balance" style={{ left: 480, top: 20, width: 260, height: 160 }}>
         <p className="pe-ph"><Coins size={14} /> Balance</p>
         <span className="pe-bal"><Coins size={20} /> <b key={bal}>{bal.toLocaleString('en-IN')}</b></span>
-        <span className="pe-lvl"><span>{done[3] ? 'Level 6 · Achiever' : 'Level 5 · Consistent'}</span><i><b style={{ width: done[3] ? '6%' : `${pct}%` }} /></i>
-          <small>{done[3] ? '1,770 / 2,750 to Level 7' : `${bal.toLocaleString('en-IN')} / 1,750 to Level 6`}</small></span>
+        <span className="pe-lvl"><span>{done[3] ? 'Level 3' : 'Level 2'}</span><i><b style={{ width: done[3] ? '6%' : `${pct}%` }} /></i>
+          <small>{done[3] ? `${bal} / 500 to Level 4` : `${bal} / 250 to Level 3`}</small></span>
         {pct >= 100 && !done[3] && <span className="pe-lvlup" data-pe="levelup">Level up!</span>}
-        {done[3] && <span className="pe-lvlup is-done"><Award size={12} /> Level 6</span>}
+        {done[3] && <span className="pe-lvlup is-done"><Award size={12} /> Level 3</span>}
       </section>
 
       <section className="pe-panel" style={{ left: 20, top: 200, width: 440, height: 240 }}>
@@ -148,7 +149,7 @@ const CoinsCanvas = ({ done }) => {
         <p className="pe-ph"><Flame size={14} /> Learning streak</p>
         <span className="pe-flame"><Flame size={30} /><b>{done[2] ? 7 : 6}</b><small>days</small></span>
         <span className="pe-week">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <i key={i} className={i < 6 || done[2] ? 'is-on' : ''}>{d}</i>)}</span>
-        <span className={`pe-bonus ${done[2] ? 'is-on' : ''}`} data-pe="bonus">{done[2] ? <><Check size={12} /> 7-day bonus · +75</> : '7-day bonus · +75 tomorrow'}</span>
+        <span className={`pe-bonus ${done[2] ? 'is-on' : ''}`} data-pe="bonus">{done[2] ? <><Check size={12} /> 7-day streak · +7</> : '7-day streak · +7 tomorrow'}</span>
       </section>
     </>
   );
@@ -180,7 +181,7 @@ const PracticeCanvas = ({ done }) => (
     <section className="pe-panel pe-streak" style={{ left: 20, top: 360, width: 250, height: 80 }}>
       <p className="pe-ph"><Flame size={14} /> {done[3] ? '7-day streak' : '6-day streak'}</p>
       <span className="pe-dots">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < 6 || done[3] ? 'is-on' : ''} />)}</span>
-      {done[3] && <span className="pe-pop"><Coins size={12} /> +10 CipherCoins</span>}
+      {done[3] && <span className="pe-pop"><Coins size={12} /> +7 CipherCoins</span>}
     </section>
 
     <section className="pe-panel pe-editor" style={{ left: 290, top: 20, width: 450, height: 300 }}>
@@ -438,9 +439,9 @@ const TABS = [
 TABS.push({
   id: 'coins', label: 'CipherCoins', Icon: Coins, Canvas: CoinsCanvas, title: 'CipherCoins',
   steps: [
-    { t: 'Check in every day', d: 'Daily check-ins pay more the longer your streak runs.', cam: [240, 100, 1.45], cur: [392, 52] },
-    { t: 'Missions that pay', d: 'Solve, watch and test to complete missions and claim coins.', cam: [240, 300, 1.5], cur: [405, 268] },
-    { t: 'Streak bonuses', d: 'Keep a 7-day learning streak for a big bonus.', cam: [610, 320, 1.6], cur: [612, 362] },
+    { t: 'Check in every day', d: 'Sign in every day for +1.', cam: [240, 100, 1.45], cur: [392, 52] },
+    { t: 'Missions that pay', d: 'Problem of the Day, LinkedIn posts and weekly practice targets pay coins.', cam: [240, 300, 1.5], cur: [405, 268] },
+    { t: 'Streak bonuses', d: 'Learn N days in a row for +N coins.', cam: [610, 320, 1.6], cur: [612, 362] },
     { t: 'Level up as you go', d: 'Coins move you through levels from Beginner to Legend.', cam: [610, 100, 1.6], cur: [694, 52] }
   ]
 });
@@ -566,3 +567,71 @@ const PlatformExperience = () => {
 };
 
 export default PlatformExperience;
+
+/* One feature canvas on its own (used by the home "Built for students" rows).
+   Plays that feature's steps on a loop, same screen-recording style, once in view. */
+export const PlatformCanvas = ({ id }) => {
+  const T = TABS.find((x) => x.id === id) || TABS[0];
+  const [step, setStep] = useState(0);
+  const [clicked, setClicked] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const [cursor, setCursor] = useState([380, 520]);
+  const [pressing, setPressing] = useState(false);
+  const [live, setLive] = useState(false);
+  const [fit, setFit] = useState(1);
+  const stageRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(([e]) => setFit(e.contentRect.width / W));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // play only while on screen
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setLive(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!live) return undefined;
+    const s = T.steps[step];
+    const still = reducedMotion();
+    const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    at(0, () => { setClicked(false); setZoomed(false); setCursor(s.cur); });
+    at(still ? 0 : 750, () => setZoomed(true));
+    at(still ? 0 : 1650, () => setPressing(true));
+    at(still ? 10 : 1820, () => { setPressing(false); setClicked(true); });
+    at(STEP_MS, () => setStep((n) => (n + 1) % T.steps.length));
+    return () => timers.forEach(clearTimeout);
+  }, [live, step, T]);
+
+  const s = T.steps[step];
+  const done = T.steps.map((_, i) => i < step || (i === step && clicked));
+  const z = zoomed && !reducedMotion() ? s.cam[2] : 1;
+  const k = fit * z;
+  const clamp = (v, lo) => Math.min(0, Math.max(lo, v));
+  const tx = clamp((W * fit) / 2 - s.cam[0] * k, W * fit - W * k);
+  const ty = clamp((H * fit) / 2 - s.cam[1] * k, H * fit - H * k);
+
+  return (
+    <div className="pe-window pe-window-solo">
+      <div className="pe-window-bar"><em>{T.title}</em><span className="pe-solo-step">{s.t}</span></div>
+      <div className="pe-stage" ref={stageRef} style={{ height: H * fit }} aria-hidden="true">
+        <div className="pe-canvas" style={{ width: W, height: H, transform: `translate(${tx}px, ${ty}px) scale(${k})` }}>
+          <T.Canvas done={done} />
+          <span className={`pe-cursor ${pressing ? 'is-down' : ''}`} style={{ left: cursor[0], top: cursor[1] }}>
+            <svg width="18" height="20" viewBox="0 0 18 20"><path d="M1.5 1.5 16 9.2l-6.4 1.6-3 6.7z" fill="#111827" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+            <i className={`pe-click ${pressing ? 'is-on' : ''}`} />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};

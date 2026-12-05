@@ -6,6 +6,7 @@ import PracticeFlow from '../components/PracticeFlow';
 import GoalAdvisor from '../components/GoalAdvisor';
 import { PremiumOnHome } from './PremiumPage';
 import { useHashScroll } from '../utils/sectionNav';
+import Landing from '../home/Landing';
 import './HomeGrid.css';
 
 /* Home: students only (universities live on /university).
@@ -26,6 +27,9 @@ const Band = ({ plain = false, children }) => (
   </div>
 );
 
+/* New home (codeant-style structure, src/home/Landing.jsx). Set to false to bring back the previous page. */
+const NEW_LANDING = true;
+
 const SHOW_HOW_IT_WORKS = false;
 const SHOW_PROBLEM_SOLUTION = false;
 const SHOW_CURATED_JOURNEY = false;
@@ -33,6 +37,7 @@ const SHOW_CURATED_JOURNEY = false;
 const MainPage = () => {
   useHashScroll(); // e.g. /#student-section when coming back from /university
   // Intersection Observer for scroll reveal is handled in App.jsx
+  if (NEW_LANDING) return <><Landing /><GoalAdvisor /></>;
   return (
     <div className="home-grid">
       <div id="hero-impact-section">

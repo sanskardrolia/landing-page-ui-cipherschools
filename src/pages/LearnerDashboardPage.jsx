@@ -648,12 +648,7 @@ const Overview = ({ ctx }) => {
         </section>
       )}
 
-      <div className="dx-ov-row">
-        <ProgressChart ctx={ctx} mods={mods} />
-        {/* What's next: next lecture, practice question, test and mock for the current section */}
-        <WhatsNext ctx={ctx} mods={mods} />
-      </div>
-
+      {/* Modules first: the main way into learning */}
       <section className="dx-ov-modules">
         <div className="dx-ov-tabs" role="tablist" aria-label="Filter modules">
           {(ctx.preview ? MODULE_TABS.slice(0, 1) : MODULE_TABS).map((t) => {
@@ -672,6 +667,12 @@ const Overview = ({ ctx }) => {
             : <ModuleCard key={mod.id} mod={mod} progress={progress} shown={prog} highlight={mod.id === startHere} />))}
         </div>
       </section>
+
+      <div className="dx-ov-row">
+        <ProgressChart ctx={ctx} mods={mods} />
+        {/* What's next: next lecture, practice question, test and mock for the current section */}
+        <WhatsNext ctx={ctx} mods={mods} />
+      </div>
     </div>
   );
 };

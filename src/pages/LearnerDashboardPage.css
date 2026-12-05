@@ -4555,3 +4555,6 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 
 /* Mock interview card: attend / cancel side by side */
 .dx-iv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Collapsed sidebar: the Practice link wraps its icon, so centre it like the other icons */
+.dx-collapsed .dx-nav-groupbtn .dx-nav-grouplink { flex: 0 0 auto; justify-content: center; gap: 0; }

@@ -2237,3 +2237,31 @@
 .navbar.navbar-theme-notion.scrolled .navbar-container > :last-child button { border-radius: 999px !important; }
 /* beats the site-wide `button { border-radius: 4px !important }` rule, only inside the pill */
 #root .navbar.navbar-theme-notion.scrolled .navbar-container button { border-radius: 999px !important; }
+
+/* ═══════════════════════════════════════════
+   Top of the page: no bar at all (transparent, no line, no shadow).
+   Scrolled: a translucent, blurred pill.
+   ═══════════════════════════════════════════ */
+.navbar.navbar-theme-notion:not(.scrolled) {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+.navbar.navbar-theme-notion.scrolled .navbar-container {
+  background-color: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: saturate(1.8) blur(18px);
+  backdrop-filter: saturate(1.8) blur(18px);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 32px -14px rgba(17, 24, 39, 0.28);
+}
+
+/* Home page (dark hero): light words while the bar sits on the hero */
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .logo-text,
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .notion-nav-link { color: #FFF6EF; }
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .notion-nav-link:hover,
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .notion-nav-link.dropdown-open { background-color: rgba(255, 246, 239, 0.12); color: #FFFFFF; }
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .notion-nav-link.active { background-color: rgba(243, 145, 46, 0.22); color: #FFD3A8; }
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .nav-chevron-icon { color: rgba(255, 246, 239, 0.6); }
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .npm-btn { border-color: rgba(255, 246, 239, 0.18); background: rgba(255, 246, 239, 0.08); }
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .npm-chev { color: rgba(255, 246, 239, 0.7); }
+body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .mobile-menu-btn { color: #FFF6EF; }
