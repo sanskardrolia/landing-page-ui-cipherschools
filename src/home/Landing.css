@@ -157,6 +157,16 @@ body.lp-home .footer-wrapper { display: none; }   /* the home page has its own f
 .lp-numbers li:last-child { border-right: 0; }
 .lp-numbers strong { font-size: clamp(26px, 1vw + 20px, 34px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .lp-numbers small { font-size: 14px; color: var(--lp-mut); }
+/* trust card: stand off the cream page with a firmer edge, a deeper shadow and a tinted logo band */
+.lp-trust-card { border-color: rgba(26, 18, 12, 0.12); box-shadow: 0 1px 2px rgba(26, 18, 12, 0.06), 0 2px 6px rgba(26, 18, 12, 0.04), 0 24px 48px -24px rgba(26, 18, 12, 0.28); }
+.lp-trust-card .lp-marquee { background: linear-gradient(180deg, #FBF7F2, #F7F1EA); border-bottom-color: rgba(26, 18, 12, 0.1); }
+.lp-trust-card .lp-logos img { opacity: .82; filter: grayscale(1) contrast(1.15); }
+.lp-trust-card .lp-logos li:hover img { opacity: 1; filter: none; }
+.lp-numbers li { position: relative; }
+.lp-numbers li::before { content: ''; position: absolute; left: 32px; top: 0; width: 28px; height: 2px; background: var(--lp-acc); border-radius: 0 0 2px 2px; }
+.lp-numbers strong .lp-plus { color: var(--lp-acc-tx); }
+.lp-trust-card .lp-marquee::before { background: linear-gradient(90deg, #F9F4EE, rgba(249, 244, 238, 0)); }
+.lp-trust-card .lp-marquee::after { background: linear-gradient(270deg, #F9F4EE, rgba(249, 244, 238, 0)); }
 
 /* ── 3. how it works: feature cards, visual panel + text, alternating ── */
 .lp-features { display: flex; flex-direction: column; gap: 24px; }
@@ -333,6 +343,7 @@ body.lp-home .footer-wrapper { display: none; }   /* the home page has its own f
   .lp-logos li { width: 150px; height: 84px; }
   .lp-marquee::before, .lp-marquee::after { width: 40px; }
   .lp-numbers li { padding: 20px; }
+  .lp-numbers li::before { left: 20px; }
   .lp-footer { padding-top: 72px; }
   .lp-footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lp-footer-legal { flex-direction: column; align-items: flex-start; margin-top: 48px; }

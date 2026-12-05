@@ -72,7 +72,7 @@ const Trust = () => {
             </ul>
           </div>
           <ul className="lp-numbers">
-            {NUMBERS.map((n) => <li key={n.label}><strong>{n.value}</strong><small>{n.label}</small></li>)}
+            {NUMBERS.map((n) => <li key={n.label}><strong>{n.value.replace(/\+$/, '')}{n.value.endsWith('+') && <span className="lp-plus">+</span>}</strong><small>{n.label}</small></li>)}
           </ul>
         </div>
       </div>
