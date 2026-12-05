@@ -115,6 +115,25 @@ body.lp-home .footer-wrapper { display: none; }   /* the home page has its own f
   .lp-window { animation: lp-settle 900ms var(--ease-enter) both; }
 }
 @keyframes lp-rise { from { opacity: 0; transform: translateY(12px); } }
+/* hero highlights: an orange marker stroke draws in under each phrase once the heading has risen,
+   and the phrase warms to a light orange as it lands; hovering the heading thickens the stroke */
+.lp-hero .lp-h1 { position: relative; isolation: isolate; }
+.lp-hl { position: relative; white-space: nowrap; color: #FFD9B3; }
+.lp-hl::after {
+  content: ''; position: absolute; z-index: -1; left: -0.08em; right: -0.08em; bottom: 0.04em; height: 0.3em;
+  background: linear-gradient(90deg, rgba(243, 145, 46, 0.9), rgba(255, 184, 103, 0.75));
+  border-radius: 0.08em; transform-origin: left center;
+  transition: height 260ms var(--ease), bottom 260ms var(--ease);
+}
+.lp-hero .lp-h1:hover .lp-hl::after { height: 0.42em; bottom: 0.02em; }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-hl { animation: lp-hl-warm 600ms ease 700ms both; }
+  .lp-hl::after { animation: lp-hl-draw 650ms var(--ease-enter) 700ms both; }
+  .lp-hl.is-second { animation-delay: 1000ms; }
+  .lp-hl.is-second::after { animation-delay: 1000ms; }
+}
+@keyframes lp-hl-draw { from { transform: scaleX(0); } }
+@keyframes lp-hl-warm { from { color: #FFF6EF; } }
 @keyframes lp-settle { from { transform: scale(.98); } }
 
 /* ── 2. trust ── */

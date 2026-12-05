@@ -31,7 +31,7 @@ const Hero = () => {
     <section className="lp-hero" id="hero-impact-section">
       <div className="lp-wrap lp-hero-in">
         <a href="#plans-section" className="lp-hero-pill"><b>Plans from ₹3,500 a year</b> <span>See plans</span> <ArrowRight size={13} /></a>
-        <h1 className="lp-h1">The placement prep platform for college students</h1>
+        <h1 className="lp-h1">The <span className="lp-hl">placement prep</span> platform for <span className="lp-hl is-second">college students</span></h1>
         <p className="lp-sub">Lectures, practice, proctored tests and mock interviews in one plan, from your first lecture to the final round.</p>
         <div className="lp-ctas">
           <button type="button" className="lp-btn lp-btn-light" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>

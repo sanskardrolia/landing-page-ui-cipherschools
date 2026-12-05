@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUp, Check, Clock, Compass, Download, Loader2, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, Clock, Compass, Download, Loader2, Search, X } from 'lucide-react';
 import { CATALOG, GOAL_SUGGESTIONS } from '../data/goalTracks';
 import { matchGoal, timeframeWeeks, trackById } from '../utils/goalMatch';
 import { downloadRoadmap } from '../utils/roadmapImage';
@@ -21,7 +21,7 @@ import './GoalAdvisor.css';
    2. Submitting opens a Notion-like sheet: the goal is matched to a
       roadmap built only from our catalog (roadmap.sh style), with the
       courses it uses and the plan that covers them.
-   3. The roadmap downloads as a PNG with a QR code that reopens it here
+   3. The roadmap downloads as a one-page PDF with a QR code that reopens it here
       (/?goal=<id>#roadmap) to get started.
    No match never dead-ends: one-tap goals, the general placement path
    and Guide me. Every search is tracked (and logged on-device) so the
@@ -157,8 +157,8 @@ const GoalAdvisor = () => {
         tabIndex={shown && !open ? 0 : -1}
         aria-label="Describe your learning goal"
       >
-        <Sparkles size={16} className="ga-pill-ico" />
-        <span className="ga-pill-text" key={ph}>Describe your goal, e.g. {PLACEHOLDERS[ph]}</span>
+        <Compass size={17} className="ga-pill-ico" />
+        <span className="ga-pill-text" key={ph}><b>Find your roadmap</b> · e.g. {PLACEHOLDERS[ph]}</span>
         <span className="ga-pill-go"><ArrowUp size={16} /></span>
       </button>
 
@@ -174,7 +174,7 @@ const GoalAdvisor = () => {
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="What do you want to achieve? e.g. become a backend developer in 6 months"
+                  placeholder="Your goal, e.g. backend developer in 6 months"
                   aria-label="Describe your learning goal"
                 />
                 <button type="submit" className="ga-go" disabled={!query.trim()}>Find roadmap <ArrowRight size={14} /></button>
@@ -185,7 +185,7 @@ const GoalAdvisor = () => {
             <div className="ga-body">
               {thinking && (
                 <div className="ga-build" aria-live="polite">
-                  <p className="ga-build-h"><Sparkles size={16} /> Building your roadmap</p>
+                  <p className="ga-build-h"><Loader2 size={18} className="ga-spin" /> Building your roadmap</p>
                   <div className="ga-build-status">
                     {BUILD_STEPS.map((t, i) => <span key={t} style={{ '--i': i }}>{t}…</span>)}
                   </div>
@@ -202,17 +202,17 @@ const GoalAdvisor = () => {
 
               {!thinking && !result && (
                 <div className="ga-empty is-compact">
-                  <p>Describe your goal in your own words. We&apos;ll build a roadmap from our courses, step by step.</p>
-                  <p className="ga-try">Try</p>
-                  <div className="ga-chips">{GOAL_SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => pickSuggestion(s, 'empty')}><Sparkles size={12} /> {s}</button>)}</div>
+                  <p>Tell us what you want to become. We&apos;ll lay out the courses, in order, with the weeks each one takes.</p>
+                  <p className="ga-try">Popular goals</p>
+                  <div className="ga-chips">{GOAL_SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => pickSuggestion(s, 'empty')}>{s} <ArrowUpRight size={16} aria-hidden="true" /></button>)}</div>
                 </div>
               )}
 
               {!thinking && result && !active && (
                 <div className="ga-empty ga-nomatch">
-                  <h2>We couldn&apos;t map that to a roadmap yet.</h2>
-                  <p>We&apos;ve noted <b>&ldquo;{result.query}&rdquo;</b> to help us plan new courses. Meanwhile, one of these may be close:</p>
-                  <div className="ga-chips">{GOAL_SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => pickSuggestion(s, 'no_match')}>{s}</button>)}</div>
+                  <h2>No roadmap for that goal yet</h2>
+                  <p>We noted <b>&ldquo;{result.query}&rdquo;</b> for new courses. One of these may be close:</p>
+                  <div className="ga-chips">{GOAL_SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => pickSuggestion(s, 'no_match')}>{s} <ArrowUpRight size={16} aria-hidden="true" /></button>)}</div>
                 </div>
               )}
 
@@ -224,13 +224,13 @@ const GoalAdvisor = () => {
                     <h2>{active.title}</h2>
                     <p className="ga-blurb">{active.blurb}</p>
                     <p className="ga-meta">
-                      <span><Clock size={13} /> About {weeks} weeks at 8–10 hrs/week</span>
-                      {hrs && <span className="is-hot">For your timeline: about {hrs} hrs/week</span>}
+                      <span><Clock size={14} /> {active.stages.length} stages · about {weeks} weeks at 8–10 hrs a week</span>
+                      {hrs && <span className="is-hot">Your timeline: about {hrs} hrs a week</span>}
                     </p>
 
                     {result.matches.length > 1 && (
                       <div className="ga-alt">
-                        <span>Also matches:</span>
+                        <span>Also fits:</span>
                         {result.matches.slice(0, 4).map((m, i) => (
                           <button key={m.track.id} type="button" className={i === result.active ? 'is-on' : ''}
                             onClick={() => { trackHomeGoalTrackSwitched({ trackId: m.track.id }); setResult({ ...result, active: i }); }}>
@@ -257,14 +257,14 @@ const GoalAdvisor = () => {
                   {/* recommendations */}
                   <aside className="ga-side">
                     <button type="button" className="ga-dl" onClick={onDownload} disabled={downloading}>
-                      {downloading ? <Loader2 size={15} className="ga-spin" /> : <Download size={15} />} Download roadmap
+                      {downloading ? <Loader2 size={15} className="ga-spin" /> : <Download size={16} />} Download PDF
                     </button>
-                    <p className="ga-dl-note">PNG with a QR code that brings you back here to start.</p>
+                    <p className="ga-dl-note">One page, with a QR code to start here.</p>
 
                     <p className="ga-side-h">Courses in this roadmap</p>
                     <ul className="ga-courses">
                       {courses.map((c) => (
-                        <li key={c.id}><Check size={14} /><span><b>{c.title}</b><small>{c.note}</small></span><em className={`is-${c.plan.toLowerCase()}`}>{c.plan}</em></li>
+                        <li key={c.id}><Check size={12} /><span><b>{c.title}</b><small>{c.note}</small></span><em className={`is-${c.plan.toLowerCase()}`}>{c.plan}</em></li>
                       ))}
                     </ul>
 
@@ -272,9 +272,9 @@ const GoalAdvisor = () => {
                       <div className="ga-plan">
                         <p className="ga-side-h">Best plan for this</p>
                         <div className="ga-plan-row"><b>{plan.name}</b><span><strong>{plan.monthlyPriceFormatted}</strong>/mo</span></div>
-                        <p className="ga-plan-note">{plan.priceFormatted} for 12 months · covers every course above</p>
+                        <p className="ga-plan-note">{plan.priceFormatted} a year · covers every course above</p>
                         <button type="button" className="ga-cta" onClick={goPlans}>Get {plan.name} <ArrowRight size={14} /></button>
-                        <button type="button" className="ga-cta is-ghost" onClick={goFree}>Start free</button>
+                        <button type="button" className="ga-cta is-ghost" onClick={goFree}>Start learning free</button>
                       </div>
                     )}
                   </aside>
