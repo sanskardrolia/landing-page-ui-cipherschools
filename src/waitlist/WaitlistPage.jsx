@@ -5,9 +5,10 @@ import { markWaitlistSeen } from './waitlistGate';
 import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
 import WaitlistGuess from './WaitlistGuess';
+import { trackWaitlistHearAboutSubmitted } from './waitlistTracking';
 import WaitlistEmailPreview from './WaitlistEmailPreview';
 import { WaitlistVoicesCycle, WaitlistVoicesFloat } from './WaitlistVoices';
-import { downloadPass, isEmail, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, shareText, shareUrl, waitingCount } from './waitlistUtils';
+import { downloadPass, isEmail, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, saveSource, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -159,7 +160,7 @@ const WaitlistPage = () => {
       {state !== 'done' && state !== 'guess' ? (
         <main className="wl-hero">
           {ref && <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span>}
-          {/* two lines on desktop, three on phones (the <br> only shows there); the font follows the screen width */}
+          {/* two lines on every screen; the font follows the screen width */}
           <h1 aria-label="CipherSchools is upgrading for an A.I. Era.">
             <span className="wl-h-line">
               <span className="wl-word" style={{ '--i': 0 }}>CipherSchools{' '}</span>
@@ -198,9 +199,12 @@ const WaitlistPage = () => {
           <WaitlistVoicesCycle />
         </main>
       ) : state === 'guess' ? (
-        <WaitlistGuess pass={pass} onDone={(amount) => {
+        <WaitlistGuess pass={pass} onDone={(amount, source) => {
           saveGuess(pass.email, amount);
-          setPass({ ...pass, guess: amount });
+          // where they heard about us (optional; "Other" counts only with words in it)
+          const heard = source && (source.id !== 'other' || source.text?.trim()) ? { ...source, ...(source.text ? { text: source.text.trim().slice(0, 80) } : {}) } : null;
+          if (heard) { saveSource(pass.email, heard); trackWaitlistHearAboutSubmitted({ source: heard.id, otherText: heard.text, referred: !!ref }); }
+          setPass({ ...pass, guess: amount, ...(heard ? { source: heard } : {}) });
           setState('done');
           window.scrollTo({ top: 0 });
         }} />

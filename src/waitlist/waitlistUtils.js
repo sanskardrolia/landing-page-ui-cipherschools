@@ -51,6 +51,14 @@ export const saveGuess = (email, amount) => {
   all[key] = { ...all[key], guess: amount };
   writeAll(all);
 };
+/* where they heard about the waitlist (asked on the price guess card; demo: this browser only) */
+export const saveSource = (email, source) => {
+  const key = email.trim().toLowerCase();
+  const all = readAll();
+  if (!all[key]) return;
+  all[key] = { ...all[key], source };
+  writeAll(all);
+};
 export const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
 /* "sanskar.drolia99@x.com" → "Sanskar Drolia" */

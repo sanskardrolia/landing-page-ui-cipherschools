@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Gift, Mail, Target } from 'lucide-react';
 import WaitlistComing from './WaitlistComing';
+import WaitlistSource from './WaitlistSource';
 import { pad, rupees } from './waitlistUtils';
 import { tick } from './sliderTick';
 
@@ -8,6 +9,9 @@ import { tick } from './sliderTick';
    Step between joining and the pass: what's coming, then a game:
    guess what 12 months of the new plan will cost. The real price
    stays hidden until launch. Skipping goes straight to the pass.
+   Under the slider: where they heard about us (required dropdown),
+   handed to onDone with the guess. Lock and Skip both need an answer
+   ("Other" needs a few words); without one the field shows an error.
    ══════════════════════════════════════════════════════════════ */
 
 const MIN = 1000;
@@ -16,6 +20,14 @@ const STEP = 500;
 
 const WaitlistGuess = ({ pass, onDone }) => {
   const [amount, setAmount] = useState(MIN);
+  const [source, setSource] = useState(null);
+  const [srcError, setSrcError] = useState(false);
+  const srcOk = !!source && (source.id !== 'other' || !!source.text?.trim());
+  // Lock and Skip both need the source; without it, show the error and focus the field
+  const finish = (guess) => {
+    if (!srcOk) { setSrcError(true); document.getElementById(source?.id === 'other' ? 'wl-src-other' : 'wl-src-select')?.focus(); return; }
+    onDone(guess, source);
+  };
   const pct = ((amount - MIN) / (MAX - MIN)) * 100;
 
   return (
@@ -40,8 +52,9 @@ const WaitlistGuess = ({ pass, onDone }) => {
           aria-label="Your guess for 12 months, in rupees" aria-valuetext={rupees(amount)}
         />
         <div className="wl-guess-scale" aria-hidden="true"><span>{rupees(MIN)}</span><span>{rupees(MAX)}</span></div>
-        <button type="button" className="wl-guess-go" onClick={() => onDone(amount)}>Lock my guess &amp; see my pass</button>
-        <button type="button" className="wl-guess-skip" onClick={() => onDone(null)}>Skip</button>
+        <WaitlistSource value={source} error={srcError} onChange={(v) => { setSource(v); setSrcError(false); }} />
+        <button type="button" className="wl-guess-go" onClick={() => finish(amount)}>Lock my guess &amp; see my pass</button>
+        <button type="button" className="wl-guess-skip" onClick={() => finish(null)}>Skip</button>
       </section>
       </div>
     </main>
