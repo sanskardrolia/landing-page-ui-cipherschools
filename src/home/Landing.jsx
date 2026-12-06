@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, Code2, Mic, Network, Pause, Play, PlayCircle, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
+import { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato } from 'react-icons/si';
 import HeroFlow from '../components/HeroFlow';
 import { PlatformCanvas } from '../components/PlatformExperience';
 import PracticeFlow from '../components/PracticeFlow';
 import { FAQS, PremiumOnHome } from '../pages/PremiumPage';
 import { startPreview } from '../utils/preview';
 import { STUDENT_FEEDBACK } from '../data/studentFeedback';
-import { COMPANY_LOGOS, FEATURES, FOOTER_LINKS, HOME_FAQS, NUMBERS, START_STEPS } from './landingData';
+import { COMPANY_LOGOS, FEATURES, FOOTER_LINKS, HOME_FAQS, KOBI_LINES, KOBI_POINTS, NUMBERS, START_STEPS, WHY_POINTS } from './landingData';
 import FreddyGuide from './FreddyGuide';
+import Freddy from '../components/Freddy';
 import './Landing.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -76,6 +78,26 @@ const Hero = () => {
 };
 
 /* ── 2. Trust: logo strip in one card, four figures under it ── */
+/* one company in the strip: its mark (file, Simple Icons glyph or Microsoft's squares) and its name */
+const SI = { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato };
+const MsSquares = () => (
+  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" className="lp-ms">
+    <rect x="0" y="0" width="9.2" height="9.2" fill="#F25022" /><rect x="10.8" y="0" width="9.2" height="9.2" fill="#7FBA00" />
+    <rect x="0" y="10.8" width="9.2" height="9.2" fill="#00A4EF" /><rect x="10.8" y="10.8" width="9.2" height="9.2" fill="#FFB900" />
+  </svg>
+);
+const CompanyLogo = ({ c, copy }) => {
+  const Icon = c.si && SI[c.si];
+  return (
+    <li aria-hidden={copy || undefined} style={c.color ? { '--brand': c.color } : undefined}>
+      {c.src && <img src={c.src} alt="" loading="lazy" />}
+      {Icon && <Icon size={20} aria-hidden="true" />}
+      {c.mark === 'ms' && <MsSquares />}
+      <span>{c.name}</span>
+    </li>
+  );
+};
+
 const Trust = () => {
   const [paused, setPaused] = useState(false);
   return (
@@ -90,9 +112,7 @@ const Trust = () => {
         <div className="lp-card lp-trust-card">
           <div className={`lp-marquee ${paused ? 'is-paused' : ''}`}>
             <ul className="lp-logos">
-              {[...COMPANY_LOGOS, ...COMPANY_LOGOS].map((c, i) => (
-                <li key={`${c.name}-${i}`} aria-hidden={i >= COMPANY_LOGOS.length}><img src={c.src} alt={i < COMPANY_LOGOS.length ? c.name : ''} loading="lazy" /></li>
-              ))}
+              {[...COMPANY_LOGOS, ...COMPANY_LOGOS].map((c, i) => <CompanyLogo key={`${c.name}-${i}`} c={c} copy={i >= COMPANY_LOGOS.length} />)}
             </ul>
           </div>
           <ul className="lp-numbers">
@@ -103,6 +123,48 @@ const Trust = () => {
     </section>
   );
 };
+
+/* ── 2b. Why: the problem, named before the plan that answers it ──
+   Each problem gets a small line drawing instead of more words:
+   scattered tabs, a test clock already running, an interviewer's first question. */
+const WhyArt = ({ kind }) => {
+  if (kind === 0) return (
+    <div className="lp-why-art is-pieces" aria-hidden="true">
+      <span className="lp-why-tab is-a"><PlayCircle size={12} /> Lecture</span>
+      <span className="lp-why-tab is-b"><Code2 size={12} /> Problems</span>
+      <span className="lp-why-tab is-c"><Layers size={12} /> Notes</span>
+    </div>
+  );
+  if (kind === 1) return (
+    <div className="lp-why-art is-clock" aria-hidden="true">
+      <span className="lp-why-ring"><Timer size={14} /> 44:59</span>
+      <span className="lp-why-chip is-rec">Webcam on</span>
+      <span className="lp-why-chip">Fullscreen</span>
+    </div>
+  );
+  return (
+    <div className="lp-why-art is-ask" aria-hidden="true">
+      <span className="lp-why-q">Walk me through your approach.</span>
+      <span className="lp-why-a"><i /><i /><i /></span>
+    </div>
+  );
+};
+const Why = () => (
+  <section className="lp-section lp-why" data-guide="why">
+    <div className="lp-wrap">
+      <h2 className="lp-h2">Most students prepare in pieces</h2>
+      <ul className="lp-why-list">
+        {WHY_POINTS.map((w, i) => (
+          <li key={w.title}>
+            <WhyArt kind={i} />
+            <b>{w.title}</b>
+            <p>{w.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
 
 /* ── 3. How it works: one card per part, text beside a peach visual panel ── */
 /* The workspace is drawn at a desktop width (DEV_W) and zoomed down to fit the
@@ -212,9 +274,40 @@ const HowItWorks = () => {
   return (
     <section className="lp-section lp-how" id="student-section" data-guide="how">
       <div className="lp-wrap">
-        <h2 className="lp-h2">How CipherSchools gets you placement-ready</h2>
+        <h2 className="lp-h2 has-sub">How CipherSchools gets you placement-ready</h2>
+        <p className="lp-h2-sub">One platform that fixes all three, in the order you&apos;ll need it: learn, practise, test, then interview.</p>
         <div className="lp-features is-stacked" ref={list}>
           {FEATURES.map((f, i) => <Feature key={f.id} f={f} flip={i % 2 === 1} />)}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ── 3b. Meet Kobi: the companion through every step, in the story itself ──
+   Tap him: a hop and his next line. He follows the pointer while on screen. */
+const MeetKobi = () => {
+  const me = useRef(null);
+  const [line, setLine] = useState(0);
+  const tap = () => { me.current?.poke('bounce'); setLine((n) => (n + 1) % KOBI_LINES.length); };
+  return (
+    <section className="lp-section lp-kobi" data-guide="kobi">
+      <div className="lp-wrap lp-kobi-in">
+        <div className="lp-kobi-me">
+          <p className="lp-kobi-say" key={line} aria-live="polite">{KOBI_LINES[line]}</p>
+          <div className="lp-kobi-orb">
+            <button type="button" className="lp-kobi-btn" onClick={tap} aria-label="Tap Kobi">
+              <Freddy ref={me} size="100%" state={line % 2 ? 'playful' : 'happy'} followPointer ariaLabel="Kobi" />
+            </button>
+          </div>
+        </div>
+        <div className="lp-kobi-text">
+          <p className="lp-label">Meet Kobi</p>
+          <h2 className="lp-h2">Not a chatbot. Your companion.</h2>
+          <p className="lp-kobi-lede">Kobi goes through the whole plan with you, from your first lecture to your last mock round.</p>
+          <ul className="lp-kobi-list">
+            {KOBI_POINTS.map((k) => <li key={k.step}><b>{k.step}</b><span>{k.text}</span></li>)}
+          </ul>
         </div>
       </div>
     </section>
@@ -353,7 +446,9 @@ const Landing = () => {
   <div className="lp">
     <Hero />
     <Trust />
+    <Why />
     <HowItWorks />
+    <MeetKobi />
     <Stories />
     <Start />
     <Pricing />

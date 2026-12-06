@@ -16,7 +16,9 @@ import './FreddyGuide.css';
 const STEPS = {
   hero: { state: 'happy', line: "Hi, I'm Kobi, your companion. Scroll and I'll walk you through CipherSchools." },
   trust: { state: 'proud', line: 'Our students work at these companies.' },
-  how: { state: 'coding', line: 'Lectures, practice, tests and mock interviews, in one plan.' },
+  why: { state: 'thinking', line: 'Sound familiar? Most students prepare in pieces.' },
+  how: { state: 'coding', line: 'Learn, practise, test, then interview. One plan, in that order.' },
+  kobi: { state: 'excited', line: "That's me! Tap the big me." },
   stories: { state: 'listening', line: 'Here is what students say about it.' },
   start: { state: 'excited', line: 'You can start learning in under a minute, for free.' },
   pricing: { state: 'curious', line: 'Compare the plans side by side.' },
