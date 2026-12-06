@@ -5,10 +5,11 @@ import { markWaitlistSeen } from './waitlistGate';
 import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
 import WaitlistGuess from './WaitlistGuess';
+import WaitlistHeardPopup from './WaitlistHeardPopup';
 import { trackWaitlistHearAboutSubmitted } from './waitlistTracking';
 import WaitlistEmailPreview from './WaitlistEmailPreview';
 import { WaitlistVoicesCycle, WaitlistVoicesFloat } from './WaitlistVoices';
-import { downloadPass, isEmail, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, saveSource, shareText, shareUrl, waitingCount } from './waitlistUtils';
+import { downloadPass, isEmail, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, saveSource, shareText, shareUrl, spotFor, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -90,6 +91,7 @@ const WaitlistPage = () => {
   const [email, setEmail] = useState('');
   const [state, setState] = useState('idle'); // idle · error · loading · guess · done
   const [phase, setPhase] = useState(null);   // pixel splash: cover · reveal · null
+  const [asking, setAsking] = useState(false); // "Where did you hear about us?" pop-up, after Join
   const [pass, setPass] = useState(null);
   const [qr, setQr] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -120,11 +122,23 @@ const WaitlistPage = () => {
   const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+  // Join: a new email answers "Where did you hear about us?" first (pop-up), then joins
   const submit = (e) => {
     e.preventDefault();
     if (!isEmail(email)) { setState('error'); return; }
+    if (spotFor(email)?.source) { join(null); return; }   // already answered with this email
+    setAsking(true);
+  };
+
+  const join = (heard) => {
+    setAsking(false);
     setState('loading');
-    const p = joinWaitlist(email, ref);
+    let p = joinWaitlist(email, ref);
+    if (heard) {
+      saveSource(p.email, heard);
+      trackWaitlistHearAboutSubmitted({ source: heard.id, detail: heard.detail, referred: !!ref });
+      p = { ...p, source: heard };
+    }
     QRCode.toDataURL(shareUrl(p.code), { margin: 0, width: 220, color: { dark: '#0B0B0D', light: '#FFFFFF' } }).then(setQr).catch(() => setQr(null));
     // first time: what's coming + the price guess; already guessed (same email again): straight to the pass
     const show = () => { setPass(p); setCount(waitingCount()); setState(p.guess === undefined ? 'guess' : 'done'); window.scrollTo({ top: 0 }); };
@@ -199,12 +213,9 @@ const WaitlistPage = () => {
           <WaitlistVoicesCycle />
         </main>
       ) : state === 'guess' ? (
-        <WaitlistGuess pass={pass} onDone={(amount, source) => {
+        <WaitlistGuess pass={pass} onDone={(amount) => {
           saveGuess(pass.email, amount);
-          // where they heard about us (optional; "Other" counts only with words in it)
-          const heard = source && (source.id !== 'other' || source.text?.trim()) ? { ...source, ...(source.text ? { text: source.text.trim().slice(0, 80) } : {}) } : null;
-          if (heard) { saveSource(pass.email, heard); trackWaitlistHearAboutSubmitted({ source: heard.id, otherText: heard.text, referred: !!ref }); }
-          setPass({ ...pass, guess: amount, ...(heard ? { source: heard } : {}) });
+          setPass({ ...pass, guess: amount });
           setState('done');
           window.scrollTo({ top: 0 });
         }} />
@@ -250,6 +261,7 @@ const WaitlistPage = () => {
       {/* dev tool: preview of the confirmation email this person gets (local, *.vercel.app or ?dev=1) */}
       {devTools && state === 'done' && pass && <WaitlistEmailPreview pass={pass} />}
       <CursorTrail />
+      {asking && <WaitlistHeardPopup onClose={() => setAsking(false)} onConfirm={join} />}
       {phase && <PixelSplash phase={phase} />}
     </div>
   );

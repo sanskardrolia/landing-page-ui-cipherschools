@@ -1,11 +1,11 @@
 /* /waitlist — minimal white theme. Everything is scoped under #root .wl so the main site is untouched.
    Fonts load only with this lazy chunk. */
-@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@500;700&display=swap');
 
 #root .wl {
   --o: #F3912E; --o2: #FDBA74; --hot: #FF5C8A; --vi: #8B5CF6;
   --ink: #0B0B0D; --mut: #6B7280; --line: #E8E6E3; --bg: #FFFFFF;
-  --display: 'Unbounded', 'Inter', sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --display: 'Unbounded', 'Inter', sans-serif; --head: 'Inter Tight', 'Inter', sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   position: relative; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
   color: var(--ink); background: var(--bg); font-family: 'Inter', sans-serif;
 }
@@ -731,10 +731,10 @@
   #root .wl-hero > .wl-cycle { order: 4; }
 }
 
-/* ═══ "Where did you hear about us?": an optional dropdown on the price
-   guess card, between the slider and the Lock button ═══ */
+/* ═══ "Where did you hear about us?": five buttons (+ a dropdown for Other),
+   shown in the pop-up between the price guess and the pass ═══ */
 #root .wl-src { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 18px 0 0; text-align: left; }
-#root .wl-src-label { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+#root .wl-src-label { margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
 #root .wl-src-select { position: relative; display: block; }
 #root .wl .wl-src-select select {
   width: 100%; height: 42px; padding: 0 38px 0 12px; appearance: none; -webkit-appearance: none;
@@ -747,18 +747,90 @@
 #root .wl .wl-src-select select:focus { border-color: var(--o); box-shadow: 0 0 0 3px rgba(243, 145, 46, 0.15); }
 #root .wl .wl-src-select select option { color: var(--ink); }
 #root .wl-src-select svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--mut); pointer-events: none; }
-#root .wl .wl-src-other {
-  width: 100%; height: 42px; padding: 0 12px; font: inherit; font-size: 0.88rem; color: var(--ink);
-  background: #fff; border: 1px solid var(--line); border-radius: 4px; outline: none; animation: wl-up 0.25s ease both;
-}
-#root .wl .wl-src-other:focus { border-color: var(--o); box-shadow: 0 0 0 3px rgba(243, 145, 46, 0.15); }
-#root .wl-src + .wl-guess-go { margin-top: 14px; }
 /* required: the asterisk, and the error state when Lock or Skip is pressed without an answer */
 #root .wl-src-req { color: #DC2626; font-weight: 700; }
 #root .wl .wl-src.is-error .wl-src-select select[aria-invalid],
-#root .wl .wl-src.is-error .wl-src-other[aria-invalid] { border-color: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12); }
+#root .wl .wl-src.is-error .wl-src-opts[aria-invalid] .wl-src-opt { border-color: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12); }
 #root .wl .wl-src.is-error .wl-src-select select[aria-invalid] { animation: wl-src-shake 0.35s ease; }
 #root .wl-src-err { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 0.78rem; color: #DC2626; }
 #root .wl-src-err svg { flex: none; }
 @keyframes wl-src-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { #root .wl .wl-src.is-error .wl-src-select select[aria-invalid] { animation: none; } }
+
+/* ═══ Headings: a tight grotesk at medium weight (Inter Tight 500) instead of
+   the heavy Unbounded 800. The pass card keeps its own lettering. ═══ */
+#root .wl h1, #root .wl-done h2, #root .wl-guess-h, #root .wl-guess-num {
+  font-family: var(--head); font-weight: 500; letter-spacing: -0.035em;
+}
+#root .wl h1 { line-height: 1.06; }
+#root .wl-done h2 { line-height: 1.04; }
+#root .wl-guess-num { letter-spacing: -0.02em; }
+/* Inter Tight runs about a third narrower than Unbounded: size the hero line
+   from its own width ("CipherSchools is upgrading" ≈ 11.2em) */
+#root .wl-hero h1 { font-size: min(4rem, calc((100vw - 40px) / 11.6), 8.5vh); }
+@media (max-width: 520px) {
+  #root .wl-hero h1 { font-size: calc((100vw - 32px) / 11.6); letter-spacing: -0.035em; line-height: 1.08; }
+}
+
+/* the five buttons: icon over label, one row of equal tiles */
+#root .wl-src-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+#root .wl .wl-src-opt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-width: 0; height: 60px; padding: 0 4px;
+  font: inherit; font-size: 0.76rem; font-weight: 500; color: var(--ink); white-space: nowrap;
+  background: #fff; border: 1px solid var(--line); border-radius: 4px !important; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+#root .wl .wl-src-opt span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#root .wl .wl-src-ic { width: 18px; height: 18px; flex: none; color: var(--mut); }
+#root .wl .wl-src-opt:hover { border-color: #D6D2CC; transform: translateY(-1px); }
+#root .wl .wl-src-opt:active { transform: translateY(0) scale(0.97); }
+#root .wl .wl-src-opt.is-on { border-color: var(--o); background: #FFF4E8; color: #7C3A0A; box-shadow: 0 0 0 3px rgba(243, 145, 46, 0.15); }
+#root .wl .wl-src-opt:focus-visible { outline: 2px solid var(--o); outline-offset: 2px; }
+#root .wl-src > .wl-src-select { margin-top: 2px; animation: wl-up 0.25s ease both; }
+#root .wl .wl-src.is-error .wl-src-opts[aria-invalid] .wl-src-opt { border-color: #FCA5A5; box-shadow: none; }
+#root .wl .wl-src.is-error .wl-src-opts[aria-invalid] { animation: wl-src-shake 0.35s ease; }
+@media (prefers-reduced-motion: reduce) { #root .wl .wl-src.is-error .wl-src-opts[aria-invalid] { animation: none; } }
+@media (max-width: 440px) { #root .wl .wl-src-opt { height: 56px; padding: 0 2px; font-size: 0.7rem; letter-spacing: -0.01em; } #root .wl-src-opts { gap: 5px; } }
+@media (max-width: 340px) { #root .wl .wl-src-opt { font-size: 0.6rem; letter-spacing: -0.02em; } #root .wl-src-opts { gap: 4px; } }
+
+/* ═══ the pop-up: opens on Lock / Skip, before the pass is revealed ═══ */
+#root .wl-heard {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(11, 11, 13, 0.42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  animation: wl-heard-fade 0.2s ease both;
+}
+#root .wl-heard-card {
+  position: relative; width: min(440px, 100%); padding: 26px 24px 22px; text-align: left;
+  background: #fff; border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 24px 60px -20px rgba(11, 11, 13, 0.45), 0 2px 8px rgba(11, 11, 13, 0.08);
+  animation: wl-heard-pop 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+#root .wl .wl-heard-x {
+  position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  color: var(--mut); background: none; border: 0; border-radius: 4px; cursor: pointer;
+}
+#root .wl .wl-heard-x:hover { color: var(--ink); background: #F5F3F0; }
+#root .wl-heard-kicker { margin: 0; font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--o); }
+#root .wl-heard-h { margin: 8px 0 0; font-family: var(--head); font-weight: 500; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.03em; color: var(--ink); }
+#root .wl-heard-sub { margin: 6px 0 0; font-size: 0.86rem; color: var(--mut); }
+#root .wl-heard-card .wl-src { margin-top: 18px; }
+#root .wl .wl-heard-go {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; margin-top: 18px;
+  font: inherit; font-size: 0.95rem; font-weight: 600; color: #fff; background: var(--ink); border: 0; border-radius: 4px !important; cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+#root .wl .wl-heard-go:hover { background: #26262B; }
+#root .wl .wl-heard-go.is-off { opacity: 0.45; }
+#root .wl .wl-heard-go svg { transition: transform 0.2s; }
+#root .wl .wl-heard-go:not(.is-off):hover svg { transform: translateX(2px); }
+@keyframes wl-heard-fade { from { opacity: 0; } }
+@keyframes wl-heard-pop { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@media (max-width: 480px) {
+  #root .wl-heard { align-items: flex-end; padding: 0; }
+  #root .wl-heard-card { width: 100%; padding: 24px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 12px 12px 0 0; border-bottom: 0; animation-name: wl-heard-up; }
+  #root .wl-heard-h { font-size: 1.35rem; }
+}
+@keyframes wl-heard-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { #root .wl-heard, #root .wl-heard-card { animation: none; } }
+#root .wl-heard-card:focus { outline: none; }
