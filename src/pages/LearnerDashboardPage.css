@@ -3934,7 +3934,7 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
 @keyframes dx-ai-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .dx-ai-skel i, .dx-ai-think-line { animation: none; } }
 
-/* Buddy A.I.: translucent glass card */
+/* Freddy A.I.: translucent glass card */
 .dx-lp-panel.has-ai .dx-ai {
   position: relative;
   background:
@@ -4186,8 +4186,8 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 /* price box: pinned to the bottom of the Top Companies panel */
 .dx-fp-co-buy { position: sticky; bottom: 0; z-index: 2; margin-top: auto; box-shadow: 0 -8px 16px -10px rgba(0, 0, 0, 0.12); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
 
-/* Ask Buddy A.I. on the problem page: a third tab on the left that fills the pane */
-/* Ask Buddy A.I. on the problem page: docked under the problem, resizable */
+/* Ask Freddy A.I. on the problem page: a third tab on the left that fills the pane */
+/* Ask Freddy A.I. on the problem page: docked under the problem, resizable */
 .dx-ws-ai-btn {
   margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
   font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--text); background: none;
@@ -4200,7 +4200,7 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 .dx-ws-ai[hidden] { display: none; }
 .dx-ai.dx-ai-ws { flex: 1 1 auto; animation: none; border: 0; border-radius: 0; }
 
-/* Buddy A.I. credits chip (header): icon, left/total, a thin bar of what's left */
+/* Freddy A.I. credits chip (header): icon, left/total, a thin bar of what's left */
 .dx-ai-credits {
   position: relative; margin-left: auto; display: inline-flex; align-items: baseline; gap: 3px; padding: 4px 8px 6px;
   font-size: 0.8rem; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font-variant-numeric: tabular-nums;
@@ -4216,7 +4216,7 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 @keyframes dx-ai-tick { from { opacity: 0; transform: translateY(-4px); } }
 .dx-ai-head .dx-ai-credits + .dx-ai-x { margin-left: 6px; }
 
-/* Problem page: give the docked Buddy chat a faint brand gradient so it reads as its own panel in both themes */
+/* Problem page: give the docked Freddy chat a faint brand gradient so it reads as its own panel in both themes */
 .dx-ws-ai {
   background:
     radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 60%),
@@ -4226,7 +4226,7 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 .dx-ws-ai .dx-ai.dx-ai-ws { background: transparent; }
 .dx-ws-ai .dx-ai-head { border-bottom-color: color-mix(in srgb, var(--accent) 14%, var(--line)); }
 
-/* Workspace with Buddy open: Problem | Editor | Buddy A.I. (three columns) */
+/* Workspace with Freddy open: Problem | Editor | Freddy A.I. (three columns) */
 .dx-ws.has-ai { grid-template-columns: var(--ws-left, 34%) 12px minmax(320px, 1fr) 12px var(--ws-ai, 380px); }
 .dx-ws > .dx-ws-ai { flex: none; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-top: 0; border-left: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); }
 .dx-ws > .dx-ws-ai[hidden], .dx-ws > .dx-ws-ai-edge[hidden] { display: none; }
@@ -4378,7 +4378,7 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
   content: ''; position: absolute; left: -12px; top: 50%; width: 8px; height: 1px; background: var(--line-strong);
 }
 
-/* Ask Buddy A.I. floating above the right end of the Test Cases bar */
+/* Ask Freddy A.I. floating above the right end of the Test Cases bar */
 .dx-console { position: relative; }
 .dx-ws-ai-float {
   position: absolute; right: 14px; bottom: calc(100% + 12px); z-index: 3; margin: 0;

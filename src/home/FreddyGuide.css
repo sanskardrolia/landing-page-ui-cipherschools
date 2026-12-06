@@ -1,0 +1,97 @@
+/* Freddy, the floating page guide: bottom right, above the plan bar and
+   the roadmap pill. Speech bubble and action menu open up and to the left. */
+.fg {
+  --fg-ink: #1A120C; --fg-mut: #7A6F66; --fg-acc: #F3912E; --fg-acc-tx: #A84F08;
+  --fg-size: 53px;
+  position: fixed; right: 24px; z-index: 42;
+  bottom: calc(44px + 20px + env(safe-area-inset-bottom, 0px));
+  font-family: 'Outfit', system-ui, sans-serif;
+  width: var(--fg-size); height: var(--fg-size);
+  translate: var(--fg-x, 0px) var(--fg-y, 0px);
+}
+body:not(:has(.pr-sticky)) .fg { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+
+.fg-btn {
+  display: block; width: var(--fg-size); height: var(--fg-size); padding: 0;
+  background: transparent; border: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* no backdrop: a soft shadow under the body keeps him readable on orange and cream */
+  filter: drop-shadow(0 6px 10px rgba(26, 18, 12, 0.28)) drop-shadow(0 1px 1px rgba(26, 18, 12, 0.18));
+  transition: transform 200ms cubic-bezier(.2,.7,.2,1);
+}
+.fg-btn.is-open { transform: translateY(-2px); }
+.fg-btn:hover { transform: translateY(-2px); }
+.fg-btn:active { transform: translateY(0) scale(.96); }
+.fg-btn:focus-visible { outline: 2px solid var(--fg-acc); outline-offset: 2px; }
+/* beat the site-wide button radius rule */
+html body button.fg-btn.fg-btn.fg-btn.fg-btn.fg-btn.fg-btn { border-radius: 50% !important; background: transparent !important; box-shadow: none !important; }
+.fg-avatar { display: block; pointer-events: none; transform: scale(1.15); }
+
+/* crawling: a little waddle while the page scrolls */
+@media (prefers-reduced-motion: no-preference) {
+  .fg.is-crawling .fg-btn { animation: fg-crawl 380ms ease-in-out infinite; }
+}
+@keyframes fg-crawl { 0%, 100% { rotate: -7deg; } 50% { rotate: 7deg; } }
+
+/* speech bubble */
+.fg-bubble {
+  position: absolute; right: calc(var(--fg-size) - 6px); bottom: calc(var(--fg-size) - 18px);
+  width: max-content; max-width: 240px; margin: 0; padding: 10px 14px;
+  font-size: 14px; line-height: 1.4; color: var(--fg-ink);
+  background: #fff; border: 1px solid rgba(26, 18, 12, 0.1); border-radius: 6px 6px 2px 6px;
+  box-shadow: 0 1px 2px rgba(26,18,12,.06), 0 16px 32px -16px rgba(26,18,12,.3);
+  cursor: pointer;
+}
+
+/* action menu */
+.fg-menu {
+  position: absolute; right: 8px; bottom: calc(var(--fg-size) + 6px);
+  width: 248px; padding: 8px; display: flex; flex-direction: column; gap: 2px;
+  background: #fff; border: 1px solid rgba(26, 18, 12, 0.1); border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(26,18,12,.06), 0 24px 48px -20px rgba(26,18,12,.35);
+}
+.fg-menu-head { margin: 4px 8px 6px; font-size: 12px; color: var(--fg-mut); }
+.fg-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--fg-ink); text-align: left;
+  background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+  transition: background 160ms, color 160ms;
+}
+.fg-item svg { flex-shrink: 0; color: var(--fg-acc-tx); transition: transform 200ms cubic-bezier(.2,.7,.2,1); }
+.fg-item svg.is-flip { transform: rotate(180deg); }
+.fg-item:hover { background: #FFF4EA; }
+.fg-item:hover svg:not(.is-flip) { transform: translateX(2px); }
+.fg-item:focus-visible { outline: 2px solid var(--fg-acc); outline-offset: -2px; }
+.fg-item.is-primary { margin-top: 4px; color: var(--fg-ink); background: var(--fg-acc); }
+.fg-item.is-primary svg { color: var(--fg-ink); }
+.fg-item.is-primary:hover { background: #F7A04A; }
+.fg-hide {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 6px 6px 2px; padding: 2px 4px;
+  font: inherit; font-size: 12px; color: var(--fg-mut); background: none; border: 0; cursor: pointer;
+}
+.fg-hide:hover { color: var(--fg-ink); text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fg { animation: fg-in 500ms cubic-bezier(.2,.7,.2,1) 900ms both; }
+  .fg-bubble { animation: fg-pop 260ms cubic-bezier(.2,.7,.2,1) both; transform-origin: bottom right; }
+  .fg-menu { animation: fg-pop 200ms cubic-bezier(.2,.7,.2,1) both; transform-origin: bottom right; }
+}
+@keyframes fg-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fg-pop { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+
+/* near the top: bubble and menu open below him instead of above */
+.fg.is-high .fg-bubble { bottom: auto; top: calc(var(--fg-size) - 8px); border-radius: 6px 2px 6px 6px; transform-origin: top right; }
+.fg.is-high .fg-menu { bottom: auto; top: calc(var(--fg-size) + 6px); transform-origin: top right; }
+
+/* on the left half (wandering the hero): bubble and menu open to his right */
+.fg.is-left .fg-bubble { right: auto; left: calc(var(--fg-size) - 6px); border-radius: 6px 6px 6px 2px; transform-origin: bottom left; }
+.fg.is-left.is-high .fg-bubble { border-radius: 2px 6px 6px 6px; transform-origin: top left; }
+.fg.is-left .fg-menu { right: auto; left: 8px; transform-origin: bottom left; }
+.fg.is-left.is-high .fg-menu { transform-origin: top left; }
+
+/* phone: smaller, and clear of the centred roadmap pill */
+@media (max-width: 640px) {
+  .fg { --fg-size: 42px; right: 10px; bottom: calc(44px + 84px + env(safe-area-inset-bottom, 0px)); }
+  body:not(:has(.pr-sticky)) .fg { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .fg-bubble { max-width: 200px; font-size: 13px; }
+}

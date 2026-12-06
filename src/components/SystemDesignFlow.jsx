@@ -1,11 +1,12 @@
 import { useRef, useSyncExternalStore } from 'react';
-import { Check, Database, Gauge, Globe, Layers, Loader2, Monitor, Network, Send, Server, Sparkles, X, Zap } from 'lucide-react';
+import { Check, Database, Gauge, Globe, Layers, Loader2, Monitor, Network, Send, Server, X, Zap } from 'lucide-react';
 import { useLoopClock } from './useLoopClock';
+import AiOrb from './AiOrb';
 
 /* ══════════════════════════════════════════════════════════════
    Home, under the coding mock-up: system design practice. Read the
    problem, drag components onto the canvas, run a load test (it fails:
-   one server, no cache), ask Buddy A.I., add a load balancer, more
+   one server, no cache), ask Freddy A.I., add a load balancer, more
    servers and a cache, re-run, submit. One clock drives it all.
    ══════════════════════════════════════════════════════════════ */
 
@@ -39,7 +40,7 @@ const NODES = [
   { id: 'client', kind: 'client', x: 180, y: 160, at: 4600 },
   { id: 'app0', kind: 'app', x: 424, y: 160, at: 5900 },
   { id: 'db', kind: 'db', x: 562, y: 224, at: 7200 },
-  // after Buddy's hint
+  // after Freddy's hint
   { id: 'lb', kind: 'lb', x: 300, y: 160, at: 17400 },
   { id: 'app1', kind: 'app', x: 424, y: 72, at: 18500 },
   { id: 'app2', kind: 'app', x: 424, y: 248, at: 19500 },
@@ -119,7 +120,7 @@ const SystemDesignFlow = () => {
   const fmtMs = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
   const tone = failed ? 'is-fail' : passed ? 'is-pass' : '';
 
-  // Buddy A.I.
+  // Freddy A.I.
   const aiOpen = clock >= T.ask && clock < T.fix;
   const asked = clock >= T.ask + 300;
   const reply = REPLY.slice(0, Math.round(clamp01((clock - T.reply) / (T.fix - T.reply - 400)) * REPLY.length));
@@ -265,7 +266,7 @@ const SystemDesignFlow = () => {
             </div>
           </div>
 
-          {!aiOpen && !accepted && <span className={`pf-ask ${failed ? 'is-nudge' : ''}`}><Sparkles size={13} /> Ask Buddy A.I.</span>}
+          {!aiOpen && !accepted && <span className={`pf-ask ${failed ? 'is-nudge' : ''}`}><AiOrb size={15} still /> Ask Freddy A.I.</span>}
 
           {accepted && (
             <div className="pf-accepted">
@@ -275,9 +276,9 @@ const SystemDesignFlow = () => {
           )}
         </div>
 
-        {/* Buddy A.I. */}
+        {/* Freddy A.I. */}
         <div className="pf-ai">
-          <div className="pf-ai-head"><span className="pf-ai-orb" /> <b>Buddy A.I.</b><small>Hints, not answers</small></div>
+          <div className="pf-ai-head"><AiOrb size={20} /> <b>Freddy A.I.</b><small>Hints, not answers</small></div>
           <div className="pf-ai-chat">
             {asked && <p className="pf-msg is-me">{ASK}</p>}
             {asked && clock < T.reply && <p className="pf-msg is-bot pf-typing"><i /><i /><i /></p>}

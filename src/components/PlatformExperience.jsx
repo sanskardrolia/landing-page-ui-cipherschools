@@ -8,7 +8,7 @@ import './PlatformExperience.css';
 
 /* ══════════════════════════════════════════════════════════════
    Home › Platform experience — "how it feels to use CipherSchools".
-   Feature tabs (Curriculum, Practice, Buddy A.I., A.I. Interview, Proctored Test, CipherCoins). Each tab is a
+   Feature tabs (Curriculum, Practice, Freddy A.I., A.I. Interview, Proctored Test, CipherCoins). Each tab is a
    small product canvas (fixed 760×460 design space) and a list of
    steps. Each step plays like a screen recording: the camera zooms
    out, the cursor travels to the feature, the camera zooms in on it,
@@ -290,7 +290,7 @@ const ProctoredCanvas = ({ done }) => (
   </>
 );
 
-/* ── Canvas · Ask Buddy A.I. (inside the lecture player) ──
+/* ── Canvas · Ask Freddy A.I. (inside the lecture player) ──
    Reply areas use a CSS-only beat: the orb "thinks" for a moment, then the answer fades in. */
 const BD_OPTIONS = ['Move right pointer left', 'Move left pointer right', 'Move both pointers', 'Restart from middle'];
 const BD_CODE = [
@@ -306,7 +306,7 @@ const BD_CODE = [
 const BdThink = ({ label }) => (
   <div className="pe-bd-think"><AiOrb size={18} thinking /><span>{label}</span><i /><i /></div>
 );
-const BuddyCanvas = ({ done }) => {
+const FreddyCanvas = ({ done }) => {
   const stage = !done[0] ? 'closed' : !done[1] ? 'hello' : !done[3] ? 'quiz' : 'code';
   return (
     <>
@@ -317,7 +317,7 @@ const BuddyCanvas = ({ done }) => {
       </section>
       <section className="pe-panel pe-bd-actions" style={{ left: 20, top: 286, width: 440, height: 46 }}>
         <span className="pe-mini-btn is-on"><Check size={12} /> Completed</span>
-        <span className={`pe-mini-btn pe-bd-ask ${done[0] ? 'is-ask' : ''}`} data-pe="ask"><AiOrb size={14} still /> Ask Buddy A.I.</span>
+        <span className={`pe-mini-btn pe-bd-ask ${done[0] ? 'is-ask' : ''}`} data-pe="ask"><AiOrb size={14} still /> Ask Freddy A.I.</span>
         <span className="pe-mini-btn">Report</span>
       </section>
       <section className="pe-panel" style={{ left: 20, top: 348, width: 440, height: 92 }}>
@@ -336,12 +336,12 @@ const BuddyCanvas = ({ done }) => {
         </section>
       ) : (
         <section className="pe-panel pe-bd-chat" style={{ left: 480, top: 20, width: 260, height: 420 }}>
-          <p className="pe-bd-head"><AiOrb size={20} /> <b>Ask Buddy A.I.</b><small>Two Pointers</small></p>
+          <p className="pe-bd-head"><AiOrb size={20} /> <b>Ask Freddy A.I.</b><small>Two Pointers</small></p>
 
           {stage === 'hello' && (
             <div key="hello" className="pe-bd-reply" style={{ top: 56 }}>
-              <BdThink label="Opening Buddy" />
-              <div className="pe-bd-msg"><AiOrb size={16} /> <span>Hi! I&apos;m Buddy. I can quiz you, write code or explain this lecture simply.</span></div>
+              <BdThink label="Opening Freddy" />
+              <div className="pe-bd-msg"><AiOrb size={16} /> <span>Hi! I&apos;m Freddy. I can quiz you, write code or explain this lecture simply.</span></div>
             </div>
           )}
 
@@ -407,10 +407,10 @@ const TABS = [
     ]
   },
   {
-    id: 'buddy', label: 'Buddy A.I.', Icon: Sparkles, Canvas: BuddyCanvas, title: 'Lecture · Two Pointers',
+    id: 'buddy', label: 'Freddy A.I.', Icon: Sparkles, Canvas: FreddyCanvas, title: 'Lecture · Two Pointers',
     steps: [
-      { t: 'Ask Buddy A.I., mid-lecture', d: 'One tap opens Buddy right beside the video.', cam: [240, 300, 1.75], cur: [207, 309] },
-      { t: 'Quiz yourself in a tap', d: 'Buddy turns the lecture into quick questions.', cam: [610, 330, 1.6], cur: [540, 399] },
+      { t: 'Ask Freddy A.I., mid-lecture', d: 'One tap opens Freddy right beside the video.', cam: [240, 300, 1.75], cur: [207, 309] },
+      { t: 'Quiz yourself in a tap', d: 'Freddy turns the lecture into quick questions.', cam: [610, 330, 1.6], cur: [540, 399] },
       { t: 'Instant feedback', d: 'Pick an answer and see why it is right.', cam: [610, 250, 1.6], cur: [600, 237] },
       { t: 'Ask for code', d: 'Get a snippet for the exact idea you just watched.', cam: [610, 330, 1.6], cur: [646, 399] },
       { t: 'Run it right in the chat', d: 'Press Run and see the output without leaving the lecture.', cam: [610, 200, 1.7], cur: [694, 147] }

@@ -284,7 +284,7 @@
 .pe-checkin .pe-ladder { margin-top: 14px; }
 .pe-head h2 { margin-top: 0; }
 
-/* ── Buddy A.I. canvas ── */
+/* ── Freddy A.I. canvas ── */
 .pe-bd-video { padding: 0; overflow: hidden; border: 0; background: radial-gradient(70% 90% at 70% 30%, #3B2A1A, #15120F 70%); }
 .pe-bd-play { position: absolute; left: 50%; top: 46%; width: 46px; height: 46px; margin: -23px 0 0 -23px; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; }
 .pe-bd-cap { position: absolute; left: 14px; bottom: 22px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }

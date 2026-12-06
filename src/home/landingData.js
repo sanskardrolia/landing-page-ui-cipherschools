@@ -27,7 +27,7 @@ export const NUMBERS = [
    visual: a PlatformCanvas id, or 'development' (debugging + system design). */
 export const FEATURES = [
   { id: 'dsa', eyebrow: 'Practice · DSA', title: 'DSA problems tagged by company', text: 'Problems for every unit, tagged with the companies that ask them.',
-    points: ['1,200+ problems', 'Problem of the Day', 'Hints from Buddy A.I.'],
+    points: ['1,200+ problems', 'Problem of the Day', 'Hints from Freddy A.I.'],
     cta: { label: 'Open DSA practice', to: '/practice' }, visual: 'practice' },
   { id: 'development', eyebrow: 'Practice · Development', title: 'Build features, fix bugs, design systems', text: 'Work like you will on the job: from a spec, on failing code, under load.',
     points: ['Feature tasks from a spec', 'Debug failing code', 'HLD and LLD practice'],
@@ -38,7 +38,7 @@ export const FEATURES = [
   { id: 'interview', eyebrow: 'Mock interviews', title: 'A.I. mock interviews with feedback', text: 'DSA, system design, full stack and HR, with marks on every answer.',
     points: ['Start anytime, no booking', 'Company-specific rounds', 'Score 70% to pass'],
     cta: { label: 'Start a mock interview' }, visual: 'interview' },
-  { id: 'lectures', eyebrow: 'Lectures', title: 'Short lectures, when you need the why', text: 'Watch, then ask Buddy A.I. to quiz you or explain it again.',
+  { id: 'lectures', eyebrow: 'Lectures', title: 'Short lectures, when you need the why', text: 'Watch, then ask Freddy A.I. to quiz you or explain it again.',
     points: ['Hand-curated order', 'Notes with every lecture', 'Quick quizzes'],
     cta: { label: 'Watch a free lecture' }, visual: 'buddy' },
   { id: 'rewards', eyebrow: 'Rewards', title: 'Daily missions that earn CipherCoins', text: 'Missions, weekly targets and streaks earn coins. Referrals earn wallet cash.',

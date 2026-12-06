@@ -8,6 +8,7 @@ import { FAQS, PremiumOnHome } from '../pages/PremiumPage';
 import { startPreview } from '../utils/preview';
 import { STUDENT_FEEDBACK } from '../data/studentFeedback';
 import { COMPANY_LOGOS, FEATURES, FOOTER_LINKS, HOME_FAQS, NUMBERS, START_STEPS } from './landingData';
+import FreddyGuide from './FreddyGuide';
 import './Landing.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -28,7 +29,7 @@ const useTryFree = () => {
 const Hero = () => {
   const tryFree = useTryFree();
   return (
-    <section className="lp-hero" id="hero-impact-section">
+    <section className="lp-hero" id="hero-impact-section" data-guide="hero">
       <div className="lp-wrap lp-hero-in">
         <a href="#plans-section" className="lp-hero-pill"><b>Plans from ₹3,500 a year</b> <span>See plans</span> <ArrowRight size={13} /></a>
         <h1 className="lp-h1">The <span className="lp-hl">placement prep</span> platform for <span className="lp-hl is-second">college students</span></h1>
@@ -55,7 +56,7 @@ const Hero = () => {
 const Trust = () => {
   const [paused, setPaused] = useState(false);
   return (
-    <section className="lp-section lp-trust">
+    <section className="lp-section lp-trust" data-guide="trust">
       <div className="lp-wrap">
         <div className="lp-trust-head">
           <p className="lp-label">Our students work at</p>
@@ -121,7 +122,7 @@ const Feature = ({ f, flip }) => (
 );
 
 const HowItWorks = () => (
-  <section className="lp-section" id="student-section">
+  <section className="lp-section" id="student-section" data-guide="how">
     <div className="lp-wrap">
       <h2 className="lp-h2">How CipherSchools gets you placement-ready</h2>
       <div className="lp-features">
@@ -138,7 +139,7 @@ const Stories = () => {
   const lead = STUDENT_FEEDBACK[3];
   const rest = STUDENT_FEEDBACK.filter((_, i) => i !== 3).slice(0, 3);
   return (
-    <section className="lp-section lp-stories">
+    <section className="lp-section lp-stories" data-guide="stories">
       <div className="lp-wrap">
         <h2 className="lp-h2">What students say</h2>
         <figure className="lp-card lp-quote">
@@ -163,7 +164,7 @@ const Stories = () => {
 const Start = () => {
   const tryFree = useTryFree();
   return (
-    <section className="lp-section lp-start">
+    <section className="lp-section lp-start" data-guide="start">
       <div className="lp-wrap">
         <h2 className="lp-h2">Start learning in under a minute</h2>
         <div className="lp-card lp-start-card">
@@ -188,7 +189,7 @@ const Start = () => {
 
 /* ── 6. Pricing (shared plan cards) ── */
 const Pricing = () => (
-  <section className="lp-section lp-pricing">
+  <section className="lp-section lp-pricing" data-guide="pricing">
     <PremiumOnHome />
   </section>
 );
@@ -196,7 +197,7 @@ const Pricing = () => (
 /* ── 7. Common questions: one card, two columns, every answer open ── */
 const QUESTIONS = [...HOME_FAQS, ...FAQS.slice(0, 2)];
 const Faq = () => (
-  <section className="lp-section" id="faq">
+  <section className="lp-section" id="faq" data-guide="faq">
     <div className="lp-wrap">
       <h2 className="lp-h2">Common questions</h2>
       <dl className="lp-card lp-faq">
@@ -215,7 +216,7 @@ const Faq = () => (
 const LandingFooter = () => {
   const tryFree = useTryFree();
   return (
-    <footer className="lp-footer">
+    <footer className="lp-footer" data-guide="footer">
       <div className="lp-wrap">
         <div className="lp-footer-top">
           <div className="lp-footer-cta">
@@ -258,6 +259,7 @@ const useOwnFooter = () => {
 
 const Landing = () => {
   useOwnFooter();
+  const tryFree = useTryFree();
   return (
   <div className="lp">
     <Hero />
@@ -268,6 +270,7 @@ const Landing = () => {
     <Pricing />
     <Faq />
     <LandingFooter />
+    <FreddyGuide onStart={tryFree} />
   </div>
   );
 };

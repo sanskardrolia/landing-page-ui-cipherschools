@@ -113,12 +113,19 @@ const GoalAdvisor = () => {
   };
 
   // tap the pill → a fresh, centred input
-  const openPopup = () => {
+  const openPopup = (source = 'pill') => {
     setResult(null);
     setThinking(false);
     setOpen(true);
-    trackHomeGoalAdvisorOpened({ source: 'pill' });
+    trackHomeGoalAdvisorOpened({ source });
   };
+
+  // other parts of the page (the Freddy guide) open the sheet with this event
+  useEffect(() => {
+    const onOpen = () => openPopup('guide');
+    window.addEventListener('cs:goal-open', onOpen);
+    return () => window.removeEventListener('cs:goal-open', onOpen);
+  });
 
   const pickSuggestion = (s, context) => { trackHomeGoalSuggestionClicked({ suggestion: s, context }); setQuery(s); run(s, 'suggestion'); };
 
@@ -152,7 +159,7 @@ const GoalAdvisor = () => {
       <button
         type="button"
         className={`ga-pill ${shown && !open ? 'is-shown' : ''}`}
-        onClick={openPopup}
+        onClick={() => openPopup()}
         aria-hidden={!shown || open}
         tabIndex={shown && !open ? 0 : -1}
         aria-label="Describe your learning goal"

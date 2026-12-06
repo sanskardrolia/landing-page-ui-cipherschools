@@ -52,7 +52,7 @@ const MainPage = () => {
         {/* "Learn. Practice. Test. Interview." — disabled for now; put back to show it again */}
         {SHOW_HOW_IT_WORKS && <Band><HowItWorks /></Band>}
         <Band><PlatformExperience /></Band>
-        {/* practice workspace, played out: read → code → run → ask Buddy A.I. → fix → submit */}
+        {/* practice workspace, played out: read → code → run → ask Freddy A.I. → fix → submit */}
         <Band><PracticeFlow /></Band>
         {/* Premium pitch + the plan cards (same as /premium) */}
         <Band plain><PremiumOnHome /></Band>

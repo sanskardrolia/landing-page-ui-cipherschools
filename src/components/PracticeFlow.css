@@ -23,7 +23,7 @@
 .pf-spin { animation: pf-spin 0.8s linear infinite; }
 @keyframes pf-spin { to { transform: rotate(360deg); } }
 
-/* three panes; Buddy A.I. slides in from the right */
+/* three panes; Freddy A.I. slides in from the right */
 .pf-body { display: grid; grid-template-columns: 0.9fr 1.25fr 0fr; height: 440px; transition: grid-template-columns 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pf-window.is-ai .pf-body { grid-template-columns: 0.8fr 1.1fr 300px; }
 
@@ -103,7 +103,7 @@
 @keyframes pf-pop { from { opacity: 0; transform: translate(-50%, -40%) scale(0.92); } }
 @keyframes pf-in { from { opacity: 0; transform: translateY(4px); } }
 
-/* Buddy A.I. */
+/* Freddy A.I. */
 .pf-ai { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-left: 1px solid var(--pf-line); background: #FFFCF8; }
 .pf-ai-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--pf-line); white-space: nowrap; }
 .pf-ai-orb { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE0B8, #F3912E 60%, #C2410C); box-shadow: 0 0 0 3px rgba(243, 145, 46, 0.15); animation: pf-orb 2.4s ease-in-out infinite; }
@@ -122,7 +122,7 @@
 .pf-ai-input { display: flex; align-items: center; justify-content: space-between; margin: 0 14px 14px; min-width: 232px; padding: 10px 12px; border: 1px solid var(--pf-line); border-radius: 4px; background: #fff; font-size: 0.78rem; color: #A8A29E; }
 .pf-ai-input svg { color: var(--pf-o); }
 
-/* ── tablet: Buddy A.I. covers the problem instead of squeezing three panes ── */
+/* ── tablet: Freddy A.I. covers the problem instead of squeezing three panes ── */
 @media (max-width: 960px) {
   .pf-window.is-ai .pf-body { grid-template-columns: 0fr 1.1fr 280px; }
 }
@@ -151,7 +151,7 @@
 
 /* ══════════════════════════════════════════════════════════════
    System design mock-up (SystemDesignFlow), under the coding one.
-   Reuses the window, problem, console and Buddy A.I. styles above.
+   Reuses the window, problem, console and Freddy A.I. styles above.
    ══════════════════════════════════════════════════════════════ */
 
 .sd-body { display: grid; grid-template-columns: 0.72fr 1.5fr 0fr; height: 460px; transition: grid-template-columns 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }

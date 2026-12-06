@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Check, ChevronDown, Loader2, Play, Send, Sparkles, X } from 'lucide-react';
+import { Check, ChevronDown, Loader2, Play, Send, X } from 'lucide-react';
 import { useLoopClock } from './useLoopClock';
+import AiOrb from './AiOrb';
 import SystemDesignFlow from './SystemDesignFlow';
 import './PracticeFlow.css';
 
 /* ══════════════════════════════════════════════════════════════
    Home: "Practice beyond lectures". A motion mock-up of the practice
    workspace (same light look as /dashboard practice): read the problem,
-   write code, run the tests (one fails), ask Buddy A.I., fix, re-run,
+   write code, run the tests (one fails), ask Freddy A.I., fix, re-run,
    submit. Everything comes from one clock. Pauses off screen; still for reduced motion.
    ══════════════════════════════════════════════════════════════ */
 
@@ -48,7 +49,7 @@ const REPLY = "You're pairing an element with itself: 3 + 3 = 6. Where should j 
 const T = {
   read: 0, write: 6000, run: 10800, fail: 11600, ask: 13800, reply: 14600, fix: 17800, rerun: 18800, pass: 19500, submit: 21500, done: 22300, end: 25700
 };
-// read → write → run → ask Buddy A.I. → fix & re-run → submit
+// read → write → run → ask Freddy A.I. → fix & re-run → submit
 const STEP_STARTS = [T.read, T.write, T.run, T.ask, T.fix, T.submit];
 const stepAt = (c) => STEP_STARTS.reduce((s, at, i) => (c >= at ? i : s), 0);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -90,7 +91,7 @@ const PracticeFlow = ({ part = 'all' }) => {
   const submitting = clock >= T.submit && clock < T.done;
   const accepted = clock >= T.done;
 
-  // Buddy A.I.
+  // Freddy A.I.
   const aiOpen = clock >= T.ask && clock < T.submit;
   const asked = clock >= T.ask + 300;
   const reply = REPLY.slice(0, Math.round(clamp01((clock - T.reply) / (T.fix - T.reply - 400)) * REPLY.length));
@@ -203,8 +204,8 @@ const PracticeFlow = ({ part = 'all' }) => {
                 )}
               </div>
 
-              {/* Buddy A.I. launcher, like the real workspace */}
-              {!aiOpen && !accepted && <span className="pf-ask"><Sparkles size={13} /> Ask Buddy A.I.</span>}
+              {/* Freddy A.I. launcher, like the real workspace */}
+              {!aiOpen && !accepted && <span className="pf-ask"><AiOrb size={15} still /> Ask Freddy A.I.</span>}
 
               {/* accepted */}
               {accepted && (
@@ -215,9 +216,9 @@ const PracticeFlow = ({ part = 'all' }) => {
               )}
             </div>
 
-            {/* Buddy A.I. */}
+            {/* Freddy A.I. */}
             <div className="pf-ai">
-              <div className="pf-ai-head"><span className="pf-ai-orb" /> <b>Buddy A.I.</b><small>Hints, not answers</small></div>
+              <div className="pf-ai-head"><AiOrb size={20} /> <b>Freddy A.I.</b><small>Hints, not answers</small></div>
               <div className="pf-ai-chat">
                 {asked && <p className="pf-msg is-me">{ASK}</p>}
                 {asked && clock < T.reply && <p className="pf-msg is-bot pf-typing"><i /><i /><i /></p>}

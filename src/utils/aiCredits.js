@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 /* ══════════════════════════════════════════════════════════════
-   Buddy A.I. credits: every question asked uses 1. A daily
-   allowance that resets each day. Shared by every Buddy chat
+   Freddy A.I. credits: every question asked uses 1. A daily
+   allowance that resets each day. Shared by every Freddy chat
    (lecture player + problem page), kept in sync across them.
    DEMO: stored in this browser only.
    ══════════════════════════════════════════════════════════════ */

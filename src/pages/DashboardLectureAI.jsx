@@ -158,11 +158,11 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
   const last = msgs[msgs.length - 1];
 
   return (
-    <section className={`dx-ai ${height ? 'is-sized' : ''} ${className}`} style={height ? { flexBasis: `${height}px` } : undefined} aria-label={`Ask Buddy A.I. about this ${about}`}>
+    <section className={`dx-ai ${height ? 'is-sized' : ''} ${className}`} style={height ? { flexBasis: `${height}px` } : undefined} aria-label={`Ask Freddy A.I. about this ${about}`}>
       <header className="dx-ai-head">
         <AiOrb size={30} thinking={!!busy} />
         <div>
-          <strong>Ask Buddy A.I.</strong>
+          <strong>Ask Freddy A.I.</strong>
           <small>About “{lecture.title}”</small>
         </div>
         <span className={`dx-ai-credits ${out ? 'is-out' : credits.left <= 5 ? 'is-low' : ''}`} title={`${credits.used} used · ${credits.left} left today`} aria-label={`${credits.left} of ${credits.total} credits left today`}>
@@ -170,7 +170,7 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
           <b key={credits.left}>{credits.left}</b><small>/{credits.total}</small>
           <i aria-hidden="true"><i style={{ width: `${(credits.left / credits.total) * 100}%` }} /></i>
         </span>
-        <button type="button" className="dx-ai-x" onClick={onClose} aria-label="Close Buddy A.I. chat"><X size={16} /></button>
+        <button type="button" className="dx-ai-x" onClick={onClose} aria-label="Close Freddy A.I. chat"><X size={16} /></button>
       </header>
 
       <div className="dx-ai-scroll" ref={scrollRef}>
@@ -178,8 +178,8 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
           <div className="dx-ai-bot dx-ai-hello">
             <AiOrb size={22} className="dx-ai-avatar" />
             <p>{about === 'problem'
-              ? <>Hi! I&apos;m Buddy. Stuck? I can explain the approach, quiz you on the pattern or show a similar example, without giving away the answer.</>
-              : <>Hi! I&apos;m Buddy. I can quiz you, write code or explain this lecture simply. Pick a suggestion below or ask anything.</>}</p>
+              ? <>Hi! I&apos;m Freddy. Stuck? I can explain the approach, quiz you on the pattern or show a similar example, without giving away the answer.</>
+              : <>Hi! I&apos;m Freddy. I can quiz you, write code or explain this lecture simply. Pick a suggestion below or ask anything.</>}</p>
           </div>
         )}
 
