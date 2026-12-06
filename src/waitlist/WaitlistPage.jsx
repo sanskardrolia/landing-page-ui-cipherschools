@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
 import WaitlistGuess from './WaitlistGuess';
 import WaitlistHeardPopup from './WaitlistHeardPopup';
+import WaitlistFreddy from './WaitlistFreddy';
 import { trackWaitlistHearAboutSubmitted } from './waitlistTracking';
 import WaitlistEmailPreview from './WaitlistEmailPreview';
 import { WaitlistVoicesCycle, WaitlistVoicesFloat } from './WaitlistVoices';
@@ -258,6 +259,8 @@ const WaitlistPage = () => {
       )}
 
       {state !== 'done' && state !== 'guess' && <WaitlistVoicesFloat />}
+      {/* Freddy's hint chat: join screen only, quiet while the pop-up or splash is up */}
+      {(state === 'idle' || state === 'error') && <WaitlistFreddy paused={asking || !!phase} />}
       {/* dev tool: preview of the confirmation email this person gets (local, *.vercel.app or ?dev=1) */}
       {devTools && state === 'done' && pass && <WaitlistEmailPreview pass={pass} />}
       <CursorTrail />
