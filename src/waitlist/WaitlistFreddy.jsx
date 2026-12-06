@@ -4,7 +4,7 @@ import Freddy from '../components/Freddy';
 import { trackWaitlistFreddyClosed, trackWaitlistFreddyOpened, trackWaitlistFreddyViewed } from './waitlistTracking';
 
 /* ══════════════════════════════════════════════════════════════
-   Freddy A.I. on the join screen: a one-way chat in the bottom-right
+   Kobi on the join screen: a one-way chat in the bottom-right
    corner. He types a few hints about what's coming, one at a time,
    then folds away to just himself (tap to read them again).
    Every visit (and reload) plays it again from the first line.
@@ -17,7 +17,8 @@ import { trackWaitlistFreddyClosed, trackWaitlistFreddyOpened, trackWaitlistFred
    ══════════════════════════════════════════════════════════════ */
 
 const SCRIPT = [
-  { state: 'happy', text: "Hi, I'm Freddy. I've seen what's coming to CipherSchools. Want a few hints?" },
+  { state: 'happy', text: "Hi, I'm Kobi, your companion. I'm not a chatbot. I have feelings, I have emotions, and I have you. Let's learn and grow together." },
+  { state: 'curious', text: "I've seen what's coming to CipherSchools. Want a few hints?" },
   { state: 'coding', hint: 1, text: "You won't only watch lectures. You'll practise DSA, system design and dev right next to them." },
   { state: 'playful', hint: 2, text: 'Mock interviews with an A.I. interviewer. I might be the one asking.' },
   { state: 'curious', hint: 3, text: "Tests built the way real companies hire. You'll recognise a few names." },
@@ -86,13 +87,13 @@ const WaitlistFreddy = ({ paused = false }) => {
   const now = typing ? 'thinking' : (said[said.length - 1]?.state || 'idle');
 
   return (
-    <aside className={`wl-fred ${open && (count > 0 || typing) ? 'is-open' : ''}`} aria-label="Freddy A.I.">
+    <aside className={`wl-fred ${open && (count > 0 || typing) ? 'is-open' : ''}`} aria-label="Kobi">
       {open && (count > 0 || typing) && (
         <div className="wl-fred-chat">
           <div className="wl-fred-head">
-            <span className="wl-fred-name">Freddy A.I.</span>
+            <span className="wl-fred-name">Kobi</span>
             {HINTS > 0 && <span className="wl-fred-count">{Math.min(HINTS, said.filter((m) => m.hint).length)}/{HINTS} hints</span>}
-            <button type="button" className="wl-fred-x" onClick={toggle} aria-label="Hide Freddy's hints"><X size={13} /></button>
+            <button type="button" className="wl-fred-x" onClick={toggle} aria-label="Hide Kobi's hints"><X size={13} /></button>
           </div>
           <ol className="wl-fred-list" aria-live="polite">
             {visible.map((m) => (
@@ -101,13 +102,13 @@ const WaitlistFreddy = ({ paused = false }) => {
                 {m.text}
               </li>
             ))}
-            {typing && <li className="wl-fred-msg wl-fred-typing" aria-label="Freddy is typing"><i /><i /><i /></li>}
+            {typing && <li className="wl-fred-msg wl-fred-typing" aria-label="Kobi is typing"><i /><i /><i /></li>}
           </ol>
         </div>
       )}
       <button type="button" className="wl-fred-me" onClick={toggle} aria-expanded={count > 0 ? open : undefined}
-        aria-label={open ? "Hide Freddy's hints" : "Show Freddy's hints"}>
-        <Freddy ref={avatar} size="100%" state={now} lookAt={open ? [-0.45, 0.35] : null} ariaLabel="Freddy" />
+        aria-label={open ? "Hide Kobi's hints" : "Show Kobi's hints"}>
+        <Freddy ref={avatar} size="100%" state={now} lookAt={open ? [-0.45, 0.35] : null} ariaLabel="Kobi" />
         {!open && count > 0 && <span className="wl-fred-badge" aria-hidden="true">{HINTS}</span>}
       </button>
     </aside>

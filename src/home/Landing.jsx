@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, Pause, Play, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Code2, Mic, Network, Pause, Play, PlayCircle, Star } from 'lucide-react';
 import HeroFlow from '../components/HeroFlow';
 import { PlatformCanvas } from '../components/PlatformExperience';
 import PracticeFlow from '../components/PracticeFlow';
@@ -26,17 +26,40 @@ const useTryFree = () => {
 };
 
 /* ── 1. Hero ── */
+/* Square grid behind the hero, faded out toward the bottom and as you scroll.
+   Small icons for what the plan covers (code, lectures, system design, mock
+   interviews) drift down its outer vertical lines, clear of the headline. Motion is CSS (off for reduced motion). */
+const GRID = 64;                                   // square size, px
+const GRID_ICONS = [                               // n: which vertical line, counted from the centre (− left, + right)
+  { n: -5, Icon: Code2, label: 'code' },
+  { n: 7, Icon: PlayCircle, label: 'lecture' },
+  { n: -9, Icon: Network, label: 'system design' },
+  { n: 5, Icon: Mic, label: 'mock interview' },
+  { n: -7, Icon: PlayCircle, label: 'lecture' },
+  { n: 9, Icon: Network, label: 'system design' },
+];
+const HeroLines = () => (
+  <div className="lp-hero-lines" aria-hidden="true" style={{ '--grid': `${GRID}px` }}>
+    {GRID_ICONS.map(({ n, Icon }, i) => (
+      <span key={n} className="lp-grid-icon" style={{ left: `calc(50% + ${n * GRID}px)`, animationDelay: `${-i * 2.4}s` }}>
+        <Icon size={13} strokeWidth={1.75} />
+      </span>
+    ))}
+  </div>
+);
+
 const Hero = () => {
   const tryFree = useTryFree();
   return (
     <section className="lp-hero" id="hero-impact-section" data-guide="hero">
+      <HeroLines />
       <div className="lp-wrap lp-hero-in">
-        <a href="#plans-section" className="lp-hero-pill"><b>Plans from ₹3,500 a year</b> <span>See plans</span> <ArrowRight size={13} /></a>
+        <a href="#plans-section" className="lp-hero-pill"><span>See plans</span> <ArrowRight size={13} /></a>
         <h1 className="lp-h1">The <span className="lp-hl">placement prep</span> platform for <span className="lp-hl is-second">college students</span></h1>
         <p className="lp-sub">Lectures, practice, proctored tests and mock interviews in one plan, from your first lecture to the final round.</p>
         <div className="lp-ctas">
-          <button type="button" className="lp-btn lp-btn-light" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>
-          <a href="#plans-section" className="lp-btn lp-btn-dark">See plans and prices</a>
+          <button type="button" className="lp-btn lp-btn-primary" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>
+          <a href="#plans-section" className="lp-btn lp-btn-dark">Upgrade to Plus</a>
         </div>
         <div className="lp-stage">
           <div className="lp-window">
@@ -82,15 +105,36 @@ const Trust = () => {
 };
 
 /* ── 3. How it works: one card per part, text beside a peach visual panel ── */
+/* The workspace is drawn at a desktop width (DEV_W) and zoomed down to fit the
+   card, so it reads as a real desktop screen instead of a squeezed one.
+   Only where the card is side by side (1024px and up); smaller screens keep
+   the workspace's own responsive layout at full size. */
+const DEV_W = 980;
 const DevVisual = () => {
-  const [view, setView] = useState('debug');
+  const [view, setView] = useState('design');
+  const box = useRef(null);
+  const [zoom, setZoom] = useState(0);   // 0: not zoomed
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const fit = () => setZoom(wide.matches ? Math.min(1, el.clientWidth / DEV_W) : 0);
+    const ro = new ResizeObserver(fit);
+    wide.addEventListener('change', fit);
+    ro.observe(el);
+    return () => { ro.disconnect(); wide.removeEventListener('change', fit); };
+  }, []);
   return (
     <div className="lp-dev">
       <div className="lp-tabs" role="tablist" aria-label="Development practice">
         <button type="button" role="tab" aria-selected={view === 'debug'} className={view === 'debug' ? 'is-on' : ''} onClick={() => setView('debug')}>Debugging</button>
         <button type="button" role="tab" aria-selected={view === 'design'} className={view === 'design' ? 'is-on' : ''} onClick={() => setView('design')}>System design</button>
       </div>
-      <PracticeFlow key={view} part={view === 'debug' ? 'coding' : 'design'} />
+      <div className="lp-dev-screen" ref={box}>
+        <div className="lp-dev-zoom" style={zoom ? { width: DEV_W, zoom } : undefined}>
+          <PracticeFlow key={view} part={view === 'debug' ? 'coding' : 'design'} />
+        </div>
+      </div>
     </div>
   );
 };
@@ -103,7 +147,7 @@ const FeatureCta = ({ cta }) => {
 };
 
 const Feature = ({ f, flip }) => (
-  <article className={`lp-card lp-feature ${flip ? 'is-flip' : ''} ${f.visual === 'development' ? 'is-wide' : ''}`} id={`built-${f.id}`}>
+  <article className={`lp-card lp-feature ${flip ? 'is-flip' : ''}`} id={`built-${f.id}`}>
     <div className="lp-feature-visual">
       <div className="lp-feature-visual-in">
         {f.visual === 'development' ? <DevVisual /> : <PlatformCanvas id={f.visual} />}
@@ -121,16 +165,61 @@ const Feature = ({ f, flip }) => (
   </article>
 );
 
-const HowItWorks = () => (
-  <section className="lp-section" id="student-section" data-guide="how">
-    <div className="lp-wrap">
-      <h2 className="lp-h2">How CipherSchools gets you placement-ready</h2>
-      <div className="lp-features">
-        {FEATURES.map((f, i) => <Feature key={f.id} f={f} flip={i % 2 === 1} />)}
+/* Stacked cards: each card sticks under the navbar and the next one slides
+   over it, so there is one card to read at a time and the earlier ones stay
+   peeking out above it (the context). Each card's stick point comes from its own
+   height: a card taller than the screen only sticks once its bottom is in view,
+   so nothing is ever cut off. The covered card shrinks back and fades a little. */
+const useStackedCards = (listRef) => {
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+    const cards = [...list.children];
+    const STEP = 14; // how much of each earlier card peeks out above the next
+    let tops = [];
+    let raf = 0;
+    const layout = () => {
+      const nav = document.querySelector('.navbar')?.getBoundingClientRect().bottom || 0;
+      const base = Math.max(16, nav) + 16;
+      tops = cards.map((c, i) => Math.min(base + i * STEP, window.innerHeight - c.offsetHeight - 16));
+      cards.forEach((c, i) => c.style.setProperty('--stick', `${Math.round(tops[i])}px`));
+    };
+    const cover = () => {
+      raf = 0;
+      cards.forEach((c, i) => {
+        const next = cards[i + 1];
+        if (!next) return;
+        // 0 while the next card is a screen away, 1 once it sits on top of this one
+        const gap = next.getBoundingClientRect().top - tops[i];
+        const p = Math.min(1, Math.max(0, 1 - gap / c.offsetHeight));
+        c.style.setProperty('--cover', p.toFixed(3));
+      });
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(cover); };
+    const onResize = () => { layout(); onScroll(); };
+    layout(); cover();
+    const ro = new ResizeObserver(onResize);
+    cards.forEach((c) => ro.observe(c));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); };
+  }, [listRef]);
+};
+
+const HowItWorks = () => {
+  const list = useRef(null);
+  useStackedCards(list);
+  return (
+    <section className="lp-section lp-how" id="student-section" data-guide="how">
+      <div className="lp-wrap">
+        <h2 className="lp-h2">How CipherSchools gets you placement-ready</h2>
+        <div className="lp-features is-stacked" ref={list}>
+          {FEATURES.map((f, i) => <Feature key={f.id} f={f} flip={i % 2 === 1} />)}
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 /* ── 4. Stories: one lead quote, three short ones ── */
 const initials = (name) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
@@ -167,7 +256,7 @@ const Start = () => {
     <section className="lp-section lp-start" data-guide="start">
       <div className="lp-wrap">
         <h2 className="lp-h2">Start learning in under a minute</h2>
-        <div className="lp-card lp-start-card">
+        <div className="lp-start-card">
           <ol className="lp-steps">
             {START_STEPS.map((s, i) => (
               <li key={s.title}>
@@ -223,8 +312,8 @@ const LandingFooter = () => {
             <h2>Start your placement prep today</h2>
             <p>Free to start. Upgrade when you are ready.</p>
             <div className="lp-ctas">
-              <button type="button" className="lp-btn lp-btn-light" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>
-              <a href="#plans-section" className="lp-btn lp-btn-dark">See plans and prices</a>
+              <button type="button" className="lp-btn lp-btn-primary" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>
+              <a href="#plans-section" className="lp-btn lp-btn-dark">Upgrade to Plus</a>
             </div>
           </div>
           <nav className="lp-footer-cols" aria-label="Footer">

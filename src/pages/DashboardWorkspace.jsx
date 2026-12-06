@@ -46,7 +46,7 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const codeKey = `${itemId}::${lang}`;
   const [code, setCode] = useState(() => (item ? readJSON(CODE_KEY)[codeKey] ?? starterCode(item, lang) : ''));
   const [leftTab, setLeftTab] = useState('problem');
-  // Ask Freddy A.I.: a third column to the right of the editor (Problem | Editor | Freddy).
+  // Ask Kobi: a third column to the right of the editor (Problem | Editor | Freddy).
   // Width in px; drag its left edge (or arrow keys) to resize.
   const [aiOpen, setAiOpen] = useState(false);
   const [aiW, setAiW] = useState(380);
@@ -323,10 +323,10 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
         </div>
 
         <div className={`dx-console ${consoleOpen ? 'open' : ''}`}>
-          {/* Ask Freddy A.I. floats over the editor, just above the Test Cases bar on the right */}
+          {/* Ask Kobi floats over the editor, just above the Test Cases bar on the right */}
           {!aiOpen && (
             <button type="button" className="dx-ws-ai-btn dx-ws-ai-float" onClick={toggleAi}>
-              <AiOrb size={16} still /> Ask Freddy A.I.
+              <AiOrb size={16} still /> Ask Kobi
             </button>
           )}
           <div className="dx-console-head">
@@ -371,8 +371,8 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
         </div>
       </section>
 
-      {/* ── Third column: Ask Freddy A.I. (hidden, not unmounted, so the chat survives closing) ── */}
-      <div className="dx-ws-divider dx-ws-ai-edge" hidden={!aiOpen} role="separator" aria-orientation="vertical" aria-label="Resize the Freddy A.I. panel"
+      {/* ── Third column: Ask Kobi (hidden, not unmounted, so the chat survives closing) ── */}
+      <div className="dx-ws-divider dx-ws-ai-edge" hidden={!aiOpen} role="separator" aria-orientation="vertical" aria-label="Resize the Kobi panel"
         tabIndex={0} onPointerDown={startAiResize} onKeyDown={nudgeAi} onDoubleClick={() => setAiW(380)} title="Drag to resize · double-click to reset">
         <GripVertical size={14} />
       </div>

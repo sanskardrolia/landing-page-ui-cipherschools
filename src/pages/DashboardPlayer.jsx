@@ -17,14 +17,14 @@ import AiOrb from '../components/AiOrb';
    subjects; every unit of the subject is listed (the playing one
    open) with a quiet practice link per unit; subject progress
    pinned at the bottom. The panel can be collapsed.
-   ✦ (Ask Freddy A.I.) opens a chat in the top 60% of the panel and pushes
+   ✦ (Ask Kobi) opens a chat in the top 60% of the panel and pushes
    the lecture list down into the remaining 40%.
    ══════════════════════════════════════════════════════════════ */
 
 const AUTOPLAY_SECONDS = 5;
 const watchUrl = (modId, lecId) => `/dashboard/m/${modId}/watch/${lecId}`;
 
-// Ask Freddy A.I. stays open when the next lecture starts (the player remounts per lecture)
+// Ask Kobi stays open when the next lecture starts (the player remounts per lecture)
 const AI_KEY = 'cs_lp_ai_open';
 const readAiOpen = () => { try { return sessionStorage.getItem(AI_KEY) === '1'; } catch { return false; } };
 const writeAiOpen = (v) => { try { sessionStorage.setItem(AI_KEY, v ? '1' : '0'); } catch { /* storage off */ } };
@@ -192,11 +192,11 @@ const DashboardPlayer = ({ ctx, course = null }) => {
             <button type="button" className={`dx-lp-btn ${done ? 'is-done' : ''}`} onClick={() => flipWatched(current.id)}>
               <CircleCheck size={16} /> {done ? 'Completed' : 'Mark complete'}
             </button>
-            {/* Ask Freddy A.I.: opens the chat above the lecture list */}
+            {/* Ask Kobi: opens the chat above the lecture list */}
             <button type="button" className={`dx-lp-btn dx-lp-ai-btn ${aiOpen && panelOpen ? 'is-on' : ''}`}
               onClick={() => { if (aiOpen && panelOpen) setAiOpen(false); else { setAiOpen(true); setPanelOpen(true); } }}
-              aria-pressed={aiOpen && panelOpen} title="Ask Freddy A.I. about this lecture">
-              <AiOrb size={18} still /> Ask Freddy A.I.
+              aria-pressed={aiOpen && panelOpen} title="Ask Kobi about this lecture">
+              <AiOrb size={18} still /> Ask Kobi
             </button>
             {ctx.openSupport && (
               <button type="button" className="dx-lp-btn" onClick={ctx.openSupport}><AlertCircle size={16} /> Report</button>
@@ -227,7 +227,7 @@ const DashboardPlayer = ({ ctx, course = null }) => {
           {aiOpen && (
             <>
               <LectureAI lecture={current} unitTitle={unit?.title} onClose={() => setAiOpen(false)} height={aiHeight} />
-              <div className="dx-ai-resize" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the Freddy A.I. chat"
+              <div className="dx-ai-resize" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the Kobi chat"
                 tabIndex={0} onPointerDown={startResize} onKeyDown={nudgeResize} onDoubleClick={() => setAiHeight(null)} title="Drag to resize · double-click to reset">
                 <span />
               </div>

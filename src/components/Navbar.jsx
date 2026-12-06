@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { goToSection } from '../utils/sectionNav';
 import { 
   Menu, X, Search, Bell, Sun, Moon, User, 
-  Crown, Code2, Terminal, FileText, Sparkles, 
+  Code2, Terminal, Sparkles,
   GraduationCap, Laptop, CheckCircle2, ArrowRight, 
   ChevronDown, Layers, Target, Compass, Cpu, Bot
 } from 'lucide-react';
@@ -13,6 +13,23 @@ import { PROFILE_LINKS } from '../data/profileLinks';
 import { getEnrollment } from '../utils/enrollment';
 import { isPreviewOn } from '../utils/preview';
 import './Navbar.css';
+
+/* For Students menu: the four parts of the plan, each linked to its card on home */
+const MINI_BAR = <div className="nav-mini-bar"><span className="nav-mini-dot"></span><span className="nav-mini-dot"></span><span className="nav-mini-dot"></span></div>;
+const STUDENT_MENU = [
+  { id: 'built-lectures', cls: 'card-courses', icon: GraduationCap, title: 'Learn', short: 'Short lectures, unit by unit',
+    desc: 'Short lectures in order. Ask Kobi to explain it again.',
+    preview: <>{MINI_BAR}<div className="nav-mini-code-body"><div className="nav-mini-line line-brand"></div><div className="nav-mini-line line-neutral"></div><div className="nav-mini-line line-short"></div></div></> },
+  { id: 'built-dsa', cls: 'card-cipherlabs', icon: Code2, title: 'Practice', short: 'DSA and development problems',
+    desc: 'DSA, development and system design, right after each lecture.',
+    preview: <>{MINI_BAR}<div className="nav-mini-terminal-body"><span className="nav-mini-term-prompt">practice as you go</span><div className="nav-mini-term-cursor"></div></div></> },
+  { id: 'built-tests', cls: 'card-compiler', icon: CheckCircle2, title: 'Test', short: 'Proctored tests like a real OA',
+    desc: 'Timed, proctored tests scored like a real online assessment.',
+    preview: <>{MINI_BAR}<div className="nav-mini-compiler-body"><span className="nav-mini-play-tag">⏱ 45:00</span></div></> },
+  { id: 'built-interview', cls: 'card-resumebuilder', icon: Bot, title: 'Mock interviews', short: 'A.I. interviews with feedback',
+    desc: 'A.I. interviews for DSA, system design and HR, with marks.',
+    preview: <><div className="nav-mini-doc-body"><div className="nav-mini-doc-header"></div><div className="nav-mini-doc-row"></div><div className="nav-mini-doc-row short"></div></div><div className="nav-mini-score-tag">8/10</div></> },
+];
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -138,110 +155,19 @@ const Navbar = () => {
                   {/* 4 Cards Grid */}
                   <div className="nav-mega-grid nav-mega-grid-4">
                     
-                    {/* 1. Premium (replaces Courses) */}
-                    <div 
-                      className="nav-mega-card card-courses"
-                      onClick={() => { setActiveDropdown(null); navigate('/premium'); }}
-                    >
-                      <div className="nav-card-preview">
-                        <div className="nav-card-mini-window">
-                          <div className="nav-mini-bar">
-                            <span className="nav-mini-dot"></span>
-                            <span className="nav-mini-dot"></span>
-                            <span className="nav-mini-dot"></span>
-                          </div>
-                          <div className="nav-mini-code-body">
-                            <div className="nav-mini-line line-brand"></div>
-                            <div className="nav-mini-line line-neutral"></div>
-                            <div className="nav-mini-line line-short"></div>
-                          </div>
+                    {/* Learn, Practice, Test, Mock interviews: each opens its card in the home "How" section */}
+                    {STUDENT_MENU.map((m) => (
+                      <div key={m.id} className={`nav-mega-card ${m.cls}`} onClick={() => scrollToSection(m.id)}>
+                        <div className="nav-card-preview">
+                          <div className="nav-card-mini-window">{m.preview}</div>
+                          <div className="nav-card-icon-badge"><m.icon size={16} /></div>
                         </div>
-                        <div className="nav-card-icon-badge">
-                          <Crown size={16} />
+                        <div className="nav-card-content">
+                          <h4 className="nav-card-title">{m.title}</h4>
+                          <p className="nav-card-desc">{m.desc}</p>
                         </div>
                       </div>
-                      <div className="nav-card-content">
-                        <h4 className="nav-card-title">Premium</h4>
-                        <p className="nav-card-desc">Core, Plus & Ultra plans for DSA, development & placements.</p>
-                      </div>
-                    </div>
-
-                    {/* 2. CipherLabs */}
-                    <div 
-                      className="nav-mega-card card-cipherlabs"
-                      onClick={() => scrollToSection('ecosystem')}
-                    >
-                      <div className="nav-card-preview">
-                        <div className="nav-card-mini-window">
-                          <div className="nav-mini-bar">
-                            <span className="nav-mini-dot"></span>
-                            <span className="nav-mini-dot"></span>
-                            <span className="nav-mini-dot"></span>
-                          </div>
-                          <div className="nav-mini-terminal-body">
-                            <span className="nav-mini-term-prompt">practice as you go</span>
-                            <div className="nav-mini-term-cursor"></div>
-                          </div>
-                        </div>
-                        <div className="nav-card-icon-badge">
-                          <Cpu size={16} />
-                        </div>
-                      </div>
-                      <div className="nav-card-content">
-                        <h4 className="nav-card-title">Practice</h4>
-                        <p className="nav-card-desc">Instant in-browser coding labs & interactive sandboxes.</p>
-                      </div>
-                    </div>
-
-                    {/* 3. Resume Builder */}
-                    <div 
-                      className="nav-mega-card card-resumebuilder"
-                      onClick={() => navigate('/resume')}
-                    >
-                      <div className="nav-card-preview">
-                        <div className="nav-card-mini-window">
-                          <div className="nav-mini-doc-body">
-                            <div className="nav-mini-doc-header"></div>
-                            <div className="nav-mini-doc-row"></div>
-                            <div className="nav-mini-doc-row short"></div>
-                          </div>
-                          <div className="nav-mini-score-tag">98% ATS</div>
-                        </div>
-                        <div className="nav-card-icon-badge">
-                          <FileText size={16} />
-                        </div>
-                      </div>
-                      <div className="nav-card-content">
-                        <h4 className="nav-card-title">Resume Builder</h4>
-                        <p className="nav-card-desc">ATS-optimized, recruiter-ready tech resumes in minutes.</p>
-                      </div>
-                    </div>
-
-                    {/* 4. Compiler */}
-                    <div 
-                      className="nav-mega-card card-compiler"
-                      onClick={() => navigate('/online-compiler')}
-                    >
-                      <div className="nav-card-preview">
-                        <div className="nav-card-mini-window">
-                          <div className="nav-mini-bar">
-                            <span className="nav-mini-dot"></span>
-                            <span className="nav-mini-dot"></span>
-                            <span className="nav-mini-dot"></span>
-                          </div>
-                          <div className="nav-mini-compiler-body">
-                            <span className="nav-mini-play-tag">▶ 0.02s</span>
-                          </div>
-                        </div>
-                        <div className="nav-card-icon-badge">
-                          <Terminal size={16} />
-                        </div>
-                      </div>
-                      <div className="nav-card-content">
-                        <h4 className="nav-card-title">Compiler</h4>
-                        <p className="nav-card-desc">Multi-language online compiler for instant code execution.</p>
-                      </div>
-                    </div>
+                    ))}
 
                   </div>
 
@@ -457,34 +383,15 @@ const Navbar = () => {
               </button>
               {mobileSubmenu === 'students' && (
                 <div className="mobile-nested-links">
-                  <div className="mobile-sub-item" onClick={() => { setMobileMenuOpen(false); navigate('/premium'); }}>
-                    <Crown size={15} className="text-brand" />
-                    <div>
-                      <strong>Premium</strong>
-                      <small>Core, Plus & Ultra plans</small>
+                  {STUDENT_MENU.map((m) => (
+                    <div key={m.id} className="mobile-sub-item" onClick={() => scrollToSection(m.id)}>
+                      <m.icon size={15} className="text-brand" />
+                      <div>
+                        <strong>{m.title}</strong>
+                        <small>{m.short}</small>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mobile-sub-item" onClick={() => scrollToSection('ecosystem')}>
-                    <Cpu size={15} className="text-brand" />
-                    <div>
-                      <strong>Practice</strong>
-                      <small>Live in-browser coding environments</small>
-                    </div>
-                  </div>
-                  <div className="mobile-sub-item" onClick={() => scrollToSection('student-section')}>
-                    <FileText size={15} className="text-brand" />
-                    <div>
-                      <strong>Resume Builder</strong>
-                      <small>ATS-optimized tech resumes</small>
-                    </div>
-                  </div>
-                  <div className="mobile-sub-item" onClick={() => scrollToSection('student-section')}>
-                    <Terminal size={15} className="text-brand" />
-                    <div>
-                      <strong>Compiler</strong>
-                      <small>Instant multi-language code execution</small>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               )}
             </div>

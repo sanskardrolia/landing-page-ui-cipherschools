@@ -6,7 +6,7 @@ import AiOrb from './AiOrb';
 /* ══════════════════════════════════════════════════════════════
    Home, under the coding mock-up: system design practice. Read the
    problem, drag components onto the canvas, run a load test (it fails:
-   one server, no cache), ask Freddy A.I., add a load balancer, more
+   one server, no cache), ask Kobi, add a load balancer, more
    servers and a cache, re-run, submit. One clock drives it all.
    ══════════════════════════════════════════════════════════════ */
 
@@ -31,7 +31,7 @@ const palY = (i) => 44 + i * 37; // top of a palette slot (30 tall)
 
 /* timeline (ms) */
 const T = {
-  read: 0, build: 4400, run: 9400, fail: 11800, ask: 12800, reply: 13600, fix: 17000, rerun: 22000, pass: 24000, submit: 25000, done: 25600, end: 29000
+  read: 0, build: 2400, run: 7400, fail: 9800, ask: 10800, reply: 11600, fix: 15000, rerun: 20000, pass: 22000, submit: 23000, done: 23600, end: 27000
 };
 const DRAG = 900;
 
@@ -120,7 +120,7 @@ const SystemDesignFlow = () => {
   const fmtMs = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
   const tone = failed ? 'is-fail' : passed ? 'is-pass' : '';
 
-  // Freddy A.I.
+  // Kobi
   const aiOpen = clock >= T.ask && clock < T.fix;
   const asked = clock >= T.ask + 300;
   const reply = REPLY.slice(0, Math.round(clamp01((clock - T.reply) / (T.fix - T.reply - 400)) * REPLY.length));
@@ -266,7 +266,7 @@ const SystemDesignFlow = () => {
             </div>
           </div>
 
-          {!aiOpen && !accepted && <span className={`pf-ask ${failed ? 'is-nudge' : ''}`}><AiOrb size={15} still /> Ask Freddy A.I.</span>}
+          {!aiOpen && !accepted && <span className={`pf-ask ${failed ? 'is-nudge' : ''}`}><AiOrb size={15} still /> Ask Kobi</span>}
 
           {accepted && (
             <div className="pf-accepted">
@@ -276,9 +276,9 @@ const SystemDesignFlow = () => {
           )}
         </div>
 
-        {/* Freddy A.I. */}
+        {/* Kobi */}
         <div className="pf-ai">
-          <div className="pf-ai-head"><AiOrb size={20} /> <b>Freddy A.I.</b><small>Hints, not answers</small></div>
+          <div className="pf-ai-head"><AiOrb size={20} /> <b>Kobi</b><small>Hints, not answers</small></div>
           <div className="pf-ai-chat">
             {asked && <p className="pf-msg is-me">{ASK}</p>}
             {asked && clock < T.reply && <p className="pf-msg is-bot pf-typing"><i /><i /><i /></p>}

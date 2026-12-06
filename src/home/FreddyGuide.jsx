@@ -4,7 +4,7 @@ import Freddy from '../components/Freddy';
 import './FreddyGuide.css';
 
 /* ══════════════════════════════════════════════════════════════
-   Freddy, the page guide (avatar made in Avatar Lab,
+   Kobi, your companion on the page (avatar made in Avatar Lab,
    rendered by @bible-strong/avatar-react).
    - Watches which landing section is in view and switches to that
      section's pose and line, shown in a speech bubble for a few seconds.
@@ -14,7 +14,7 @@ import './FreddyGuide.css';
    ══════════════════════════════════════════════════════════════ */
 
 const STEPS = {
-  hero: { state: 'happy', line: "Hi, I'm Freddy. Scroll and I'll walk you through CipherSchools." },
+  hero: { state: 'happy', line: "Hi, I'm Kobi, your companion. Scroll and I'll walk you through CipherSchools." },
   trust: { state: 'proud', line: 'Our students work at these companies.' },
   how: { state: 'coding', line: 'Lectures, practice, tests and mock interviews, in one plan.' },
   stories: { state: 'listening', line: 'Here is what students say about it.' },
@@ -212,7 +212,12 @@ const FreddyGuide = ({ onStart }) => {
         <p className="fg-bubble" role="status" key={step} onClick={() => setBubble(false)}>{s.line}</p>
       )}
       {menu && (
-        <div className="fg-menu" role="menu" aria-label="Freddy">
+        <div className="fg-menu" role="menu" aria-label="Kobi">
+          {/* who he is, every time he's tapped */}
+          <div className="fg-intro">
+            <p className="fg-intro-name">I&apos;m Kobi, your companion.</p>
+            <p className="fg-intro-text">I&apos;m not a chatbot. I have feelings, I have emotions, and I have you. Let&apos;s learn and grow together.</p>
+          </div>
           <p className="fg-menu-head">What would you like to do?</p>
           {actions.map((a) => (
             <button key={a.key} type="button" role="menuitem" className={`fg-item ${a.primary ? 'is-primary' : ''}`} onClick={act(a.run)}>
@@ -220,12 +225,12 @@ const FreddyGuide = ({ onStart }) => {
             </button>
           ))}
           <button type="button" className="fg-hide" onClick={() => { sessionStorage.setItem(HIDE_KEY, '1'); setHidden(true); }}>
-            <X size={13} aria-hidden="true" /> Hide Freddy
+            <X size={13} aria-hidden="true" /> Hide Kobi
           </button>
         </div>
       )}
       <button type="button" className={`fg-btn ${menu ? 'is-open' : ''}`} onClick={tap}
-        aria-haspopup="menu" aria-expanded={menu} aria-label="Freddy, your guide. Open actions">
+        aria-haspopup="menu" aria-expanded={menu} aria-label="Kobi, your companion. Open actions">
         <Freddy
           ref={avatar}
           className="fg-avatar"
@@ -233,7 +238,7 @@ const FreddyGuide = ({ onStart }) => {
           state={reaction || s.state}
           lookAt={look || (bubble || menu ? [left ? 0.55 : -0.55, high ? -0.25 : 0.25] : null)}
           followPointer
-          ariaLabel="Freddy"
+          ariaLabel="Kobi"
         />
       </button>
     </div>

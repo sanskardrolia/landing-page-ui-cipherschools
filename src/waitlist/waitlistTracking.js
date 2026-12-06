@@ -5,7 +5,7 @@ import { track } from '../utils/analytics';
  *
  * Product: CipherSchools /waitlist (pre-launch sign-up).
  * Sections: hear_about (pop-up right after Join, before the price guess; required),
- *   freddy (Freddy A.I.'s one-way hint chat on the join screen).
+ *   freddy (Kobi's one-way hint chat on the join screen).
  *
  * Tracking philosophy: learn which channels bring sign-ups, so launch spend
  * goes where students already are. The view fires once per session; the answer

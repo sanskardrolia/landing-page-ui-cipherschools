@@ -15,8 +15,11 @@ body:not(:has(.pr-sticky)) .fg { bottom: calc(20px + env(safe-area-inset-bottom,
   display: block; width: var(--fg-size); height: var(--fg-size); padding: 0;
   background: transparent; border: 0; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  /* no backdrop: a soft shadow under the body keeps him readable on orange and cream */
-  filter: drop-shadow(0 6px 10px rgba(26, 18, 12, 0.28)) drop-shadow(0 1px 1px rgba(26, 18, 12, 0.18));
+  /* no backdrop: a thin white outline (four 2px offsets) keeps him apart from the orange hero,
+     and a soft shadow under it lifts him off cream */
+  filter:
+    drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+    drop-shadow(0 6px 10px rgba(26, 18, 12, 0.28));
   transition: transform 200ms cubic-bezier(.2,.7,.2,1);
 }
 .fg-btn.is-open { transform: translateY(-2px); }
@@ -51,6 +54,10 @@ html body button.fg-btn.fg-btn.fg-btn.fg-btn.fg-btn.fg-btn { border-radius: 50% 
   box-shadow: 0 1px 2px rgba(26,18,12,.06), 0 24px 48px -20px rgba(26,18,12,.35);
 }
 .fg-menu-head { margin: 4px 8px 6px; font-size: 12px; color: var(--fg-mut); }
+/* his introduction at the top of the menu */
+.fg-intro { margin: 2px 2px 6px; padding: 10px 12px 11px; border-radius: 6px; background: #FFF4EA; }
+.fg-intro-name { margin: 0 0 3px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--fg-ink); }
+.fg-intro-text { margin: 0; font-size: 13px; line-height: 1.45; color: var(--fg-mut); }
 .fg-item {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px;
   font: inherit; font-size: 14px; font-weight: 500; color: var(--fg-ink); text-align: left;

@@ -15,10 +15,24 @@ export const pageForSection = (id) => (UNIVERSITY_SECTIONS.has(id) ? '/universit
 
 const NAV_OFFSET = 72; // fixed navbar
 
+/* the scroll position that brings the element just under the navbar. A sticky one
+   (the stacked cards on home) reports where it's pinned, so it is measured unstuck
+   for a moment, and lands at its own pinned spot so the next card starts below it */
+const targetFor = (el) => {
+  const cs = getComputedStyle(el);
+  if (cs.position !== 'sticky') return el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+  const stick = parseFloat(cs.top) || NAV_OFFSET;
+  const prev = el.style.position;
+  el.style.position = 'static';   // static, not relative: relative would still apply its top offset
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  el.style.position = prev;
+  return top - stick;
+};
+
 const scrollToId = (id, behavior = 'smooth') => {
   const el = document.getElementById(id);
   if (!el) return false;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET, behavior });
+  window.scrollTo({ top: targetFor(el), behavior });
   return true;
 };
 
@@ -46,7 +60,7 @@ export const useHashScroll = () => {
       tries += 1;
       const el = document.getElementById(id);
       if (!el) return;
-      const target = el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+      const target = targetFor(el);
       if (Math.abs(window.scrollY - target) < 8 || tries > 14) { clearInterval(t); return; }
       window.scrollTo({ top: target });
     }, 120);
