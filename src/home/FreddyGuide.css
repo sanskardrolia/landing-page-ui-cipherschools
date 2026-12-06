@@ -78,6 +78,27 @@ html body button.fg-btn.fg-btn.fg-btn.fg-btn.fg-btn.fg-btn { border-radius: 50% 
 }
 .fg-hide:hover { color: var(--fg-ink); text-decoration: underline; }
 
+/* shown only while Kobi is hidden; the rounded pill lives on the wrapper
+   because index.css forces a 4px radius on buttons */
+.fg-restore {
+  position: fixed; right: 24px; z-index: 42;
+  bottom: calc(44px + 20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 999px; background: #fff; border: 1px solid rgba(26,18,12,.12);
+  box-shadow: 0 4px 14px rgba(26,18,12,.08);
+  font-family: 'Outfit', system-ui, sans-serif;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+body:not(:has(.pr-sticky)) .fg-restore { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+.fg-restore:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26,18,12,.12); }
+.fg-restore:active { transform: translateY(0) scale(.97); }
+.fg-restore button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  font: inherit; font-size: 13px; font-weight: 500; color: #1A120C;
+  background: none; border: 0; cursor: pointer;
+}
+.fg-restore svg { color: #F3912E; }
+.fg-restore button:focus-visible { outline: 2px solid #F3912E; outline-offset: 2px; }
+
 @media (prefers-reduced-motion: no-preference) {
   .fg { animation: fg-in 500ms cubic-bezier(.2,.7,.2,1) 900ms both; }
   .fg-bubble { animation: fg-pop 260ms cubic-bezier(.2,.7,.2,1) both; transform-origin: bottom right; }

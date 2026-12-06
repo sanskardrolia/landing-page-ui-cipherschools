@@ -289,7 +289,8 @@ const HowItWorks = () => {
 const MeetKobi = () => {
   const me = useRef(null);
   const [line, setLine] = useState(0);
-  const tap = () => { me.current?.poke('bounce'); setLine((n) => (n + 1) % KOBI_LINES.length); };
+  // also brings the floating guide back if it was hidden
+  const tap = () => { me.current?.poke('bounce'); setLine((n) => (n + 1) % KOBI_LINES.length); window.dispatchEvent(new Event('cs:kobi-show')); };
   return (
     <section className="lp-section lp-kobi" data-guide="kobi">
       <div className="lp-wrap lp-kobi-in">

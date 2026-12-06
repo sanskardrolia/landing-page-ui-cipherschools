@@ -47,6 +47,13 @@ const FreddyGuide = ({ onStart }) => {
 
   const sections = () => [...document.querySelectorAll('[data-guide]')];
 
+  // bring him back: the "Show Kobi" pill below, or tapping the big Kobi in Meet Kobi
+  const show = useCallback(() => { sessionStorage.removeItem(HIDE_KEY); setHidden(false); }, []);
+  useEffect(() => {
+    window.addEventListener('cs:kobi-show', show);
+    return () => window.removeEventListener('cs:kobi-show', show);
+  }, [show]);
+
   // which section owns the middle of the screen
   useEffect(() => {
     if (hidden) return undefined;
@@ -191,7 +198,15 @@ const FreddyGuide = ({ onStart }) => {
     setMenu((m) => !m);
   }, []);
 
-  if (hidden) return null;
+  if (hidden) {
+    return (
+      <div className="fg-restore">
+        <button type="button" onClick={show} aria-label="Show Kobi, your companion">
+          <Sparkles size={13} aria-hidden="true" /> Show Kobi
+        </button>
+      </div>
+    );
+  }
 
   const list = sections();
   const idx = list.findIndex((s) => s.dataset.guide === step);
@@ -226,7 +241,7 @@ const FreddyGuide = ({ onStart }) => {
               <a.icon size={15} className={a.flip ? 'is-flip' : ''} aria-hidden="true" />{a.label}
             </button>
           ))}
-          <button type="button" className="fg-hide" onClick={() => { sessionStorage.setItem(HIDE_KEY, '1'); setHidden(true); }}>
+          <button type="button" className="fg-hide" onClick={() => { sessionStorage.setItem(HIDE_KEY, '1'); setMenu(false); setHidden(true); }}>
             <X size={13} aria-hidden="true" /> Hide Kobi
           </button>
         </div>
