@@ -279,6 +279,10 @@ body.lp-home .footer-wrapper { display: none; }   /* the home page has its own f
 /* stories: no filled boxes, just a thin outline on the cream */
 .lp-stories .lp-card { background: transparent; box-shadow: none; border-color: rgba(26, 18, 12, .12); }
 
+/* extra air between Trust, Why and How: three text-led sections in a row read as one block otherwise */
+.lp-section.lp-why, .lp-section.lp-how { padding-top: 200px; }
+@media (max-width: 639px) { .lp-section.lp-why, .lp-section.lp-how { padding-top: 128px; } }
+
 /* Why: three problems, open with thin dividers (same language as Start) */
 .lp-why-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1040px; margin: 0 auto; padding: 0; list-style: none; }
 .lp-why-list li { display: flex; flex-direction: column; gap: 8px; padding: 4px 36px 8px; border-right: 1px solid var(--lp-line); }
