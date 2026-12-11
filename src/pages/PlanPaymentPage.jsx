@@ -132,6 +132,7 @@ const PlanPaymentPage = () => {
       txnId: id,
       paidAt: new Date().toISOString(), // validity (12 months) counts from here — resets on upgrade
       learner: details,
+      payMethod: { type: method, label: paidVia }, // cash-outs go back to this same UPI / card / account
       // Plus: the chosen track. Ultra unlocks both, so keep whatever was chosen before (if any).
       ...(needsTrack ? { devTrack } : enrollment?.devTrack ? { devTrack: enrollment.devTrack } : {}),
       ...(upgradeMode ? { upgradedFrom: upgradeFrom } : {})

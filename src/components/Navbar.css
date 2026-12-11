@@ -2265,3 +2265,6 @@ body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .nav-chevron-icon { colo
 body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .npm-btn { border-color: rgba(26, 18, 12, 0.14); background: #FFFFFF; }
 body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .npm-chev { color: rgba(26, 18, 12, 0.6); }
 body.lp-home .navbar.navbar-theme-notion:not(.scrolled) .mobile-menu-btn { color: #1A120C; }
+
+/* a footer with only its button (student menu): keep the button on the right */
+.nav-mega-footer > .nav-mega-footer-btn:only-child { margin-left: auto; }

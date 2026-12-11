@@ -442,11 +442,36 @@ const hash = (str) => {
   return h >>> 0;
 };
 
-export const problemOfTheDay = (mod, isExt) => {
+const potdPool = (mod, isExt) => mod.subjects.flatMap((s) => s.units.flatMap((u) =>
+  practiceForUnit(mod, u, isExt).filter((i) => i.kind === 'coding').map((item) => ({ item, unit: u }))
+));
+
+export const problemOfTheDay = (mod, isExt, date = new Date()) => {
   if (!POTD_MODULES.includes(mod.id)) return null;
-  const pool = mod.subjects.flatMap((s) => s.units.flatMap((u) =>
-    practiceForUnit(mod, u, isExt).filter((i) => i.kind === 'coding').map((item) => ({ item, unit: u }))
-  ));
+  const pool = potdPool(mod, isExt);
   if (!pool.length) return null;
-  return pool[hash(`${dayKey()}:${mod.id}`) % pool.length];
+  return pool[hash(`${dayKey(date)}:${mod.id}`) % pool.length];
+};
+
+/* Past Problems of the Day, newest first: today, then one per day back.
+   Same pick as problemOfTheDay for each date, so the archive matches what was shown. */
+export const POTD_START = new Date(2026, 0, 1); // first day in the archive
+export const potdArchive = (mod, isExt, days) => {
+  if (!POTD_MODULES.includes(mod.id)) return [];
+  const pool = potdPool(mod, isExt);
+  if (!pool.length) return [];
+  const out = [];
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  for (let i = 0; i < days && d >= POTD_START; i++) {
+    out.push({ date: new Date(d), ...pool[hash(`${dayKey(d)}:${mod.id}`) % pool.length] });
+    d.setDate(d.getDate() - 1);
+  }
+  return out;
+};
+
+/* how many days the archive holds in all (today back to POTD_START) */
+export const potdDayCount = () => {
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  return Math.floor((today - POTD_START) / 86400000) + 1;
 };

@@ -173,15 +173,11 @@ const Navbar = () => {
 
                   {/* Dropdown Footer Bar */}
                   <div className="nav-mega-footer">
-                    <div className="nav-mega-footer-left">
-                      <Sparkles size={14} className="text-brand" />
-                      <span>Start for free</span>
-                    </div>
                     <button 
                       className="nav-mega-footer-btn"
-                      onClick={() => scrollToSection('student-section')}
+                      onClick={() => scrollToSection('plans-section')}
                     >
-                      <span>Explore Student Portal</span>
+                      <span>Upgrade to Plus</span>
                       <ArrowRight size={13} />
                     </button>
                   </div>

@@ -47,3 +47,20 @@ export const payWithRazorpay = async ({ amount, description, prefill, notes, ord
     rzp.open();
   });
 };
+
+/* How the learner paid ({ type, label }), for showing where wallet cash-outs go.
+   Live: asked from /api/razorpay-method, which reads the payment with the secret key.
+   Demo: a sample UPI line. Never blocks checkout: null if it can't be found. */
+export const paymentMethod = async (paymentId) => {
+  if (!KEY) return { type: 'upi', label: 'UPI · demo payment' };
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6000);
+    const res = await fetch(`/api/razorpay-method?id=${encodeURIComponent(paymentId)}`, { signal: ctrl.signal });
+    clearTimeout(t);
+    const data = await res.json();
+    return data.ok ? data.method : null;
+  } catch {
+    return null;
+  }
+};

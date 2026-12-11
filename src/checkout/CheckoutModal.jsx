@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Crown, Flame, Loader2, Lock, RotateCcw, ShieldCheck, Tag, Users, Wallet, Zap } from 'lucide-react';
 import { CheckoutContext } from './checkoutContext';
-import { payWithRazorpay } from './razorpay';
+import { payWithRazorpay, paymentMethod } from './razorpay';
 import { checkCoupon, checkReferral } from './codes';
 import { getEnrollment, saveEnrollment } from '../utils/enrollment';
 import { readWallet, spendWallet, walletBalance } from '../utils/wallet';
@@ -133,6 +133,8 @@ const CheckoutDialog = ({ request, onClose }) => {
         notes: { plan: plan.id, college_or_company: learner.college, linkedin: learner.linkedin, ...(needsTrack ? { track: devTrack } : {}), ...(coupon ? { coupon: coupon.code } : {}), ...(referral ? { referral: referral.code } : {}), ...(walletOff ? { wallet: walletOff } : {}) }
       });
       if (walletOff) spendWallet(walletOff, `${plan.name}${upgradeFrom ? ' upgrade' : ' plan'} · checkout`, paymentId);
+      // how they paid (UPI / card): wallet cash-outs go back to that same account
+      const payMethod = total === 0 ? null : await paymentMethod(paymentId);
       saveEnrollment({
         planId: plan.id,
         planName: plan.name,
@@ -142,6 +144,7 @@ const CheckoutDialog = ({ request, onClose }) => {
         ...(coupon ? { coupon: coupon.code } : {}),
         ...(referral ? { referral: referral.code } : {}),
         ...(walletOff ? { walletUsed: walletOff } : {}),
+        ...(payMethod ? { payMethod } : {}),
         paidAt: new Date().toISOString(), // validity (12 months) counts from here and resets on upgrade
         learner: { ...(enrollment?.learner || {}), ...learner },
         ...(needsTrack ? { devTrack } : enrollment?.devTrack ? { devTrack: enrollment.devTrack } : {}),

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
 import { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato } from 'react-icons/si';
 import HeroFlow from '../components/HeroFlow';
 import { PlatformCanvas } from '../components/PlatformExperience';
@@ -8,7 +8,8 @@ import PracticeFlow from '../components/PracticeFlow';
 import { FAQS, PremiumOnHome } from '../pages/PremiumPage';
 import { startPreview } from '../utils/preview';
 import { STUDENT_FEEDBACK } from '../data/studentFeedback';
-import { COMPANY_LOGOS, FEATURES, FOOTER_LINKS, HOME_FAQS, KOBI_LINES, KOBI_POINTS, NUMBERS, START_STEPS, WHY_POINTS } from './landingData';
+import { VIDEO_TESTIMONIALS, youtubeId } from '../data/videoTestimonials';
+import { COMPANY_LOGOS, FEATURES, FOOTER_LINKS, HOME_FAQS, KOBI_HELPS, KOBI_LINES, KOBI_STORY, NUMBERS, WHY_POINTS } from './landingData';
 import FreddyGuide from './FreddyGuide';
 import Freddy from '../components/Freddy';
 import './Landing.css';
@@ -60,8 +61,8 @@ const Hero = () => {
         <h1 className="lp-h1">The <span className="lp-hl">placement prep</span> platform for <span className="lp-hl is-second">college students</span></h1>
         <p className="lp-sub">Lectures, practice, proctored tests and mock interviews in one plan, from your first lecture to the final round.</p>
         <div className="lp-ctas">
-          <button type="button" className="lp-btn lp-btn-primary" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>
-          <a href="#plans-section" className="lp-btn lp-btn-dark">Upgrade to Plus</a>
+          <a href="#plans-section" className="lp-btn lp-btn-primary">Upgrade to Plus <ArrowRight size={16} className="lp-arrow" /></a>
+          <button type="button" className="lp-btn lp-btn-dark" onClick={tryFree}>Start for FREE</button>
         </div>
         <div className="lp-stage">
           <div className="lp-window">
@@ -232,7 +233,8 @@ const Feature = ({ f, flip }) => (
    peeking out above it (the context). Each card's stick point comes from its own
    height: a card taller than the screen only sticks once its bottom is in view,
    so nothing is ever cut off. The covered card shrinks back and fades a little. */
-const useStackedCards = (listRef) => {
+// `cardsKey` changes whenever the list of cards does, so a new or removed card is laid out too
+const useStackedCards = (listRef, cardsKey) => {
   useEffect(() => {
     const list = listRef.current;
     if (!list) return undefined;
@@ -265,17 +267,17 @@ const useStackedCards = (listRef) => {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     return () => { ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); };
-  }, [listRef]);
+  }, [listRef, cardsKey]);
 };
 
 const HowItWorks = () => {
   const list = useRef(null);
-  useStackedCards(list);
+  useStackedCards(list, FEATURES.map((f) => f.id).join());
   return (
     <section className="lp-section lp-how" id="student-section" data-guide="how">
       <div className="lp-wrap">
         <h2 className="lp-h2 has-sub">How CipherSchools gets you placement-ready</h2>
-        <p className="lp-h2-sub">One platform that fixes all three, in the order you&apos;ll need it: learn, practise, test, then interview.</p>
+        <p className="lp-h2-sub">One journey that fixes all three: lecture, practice, proctored test, then mock interview, with Kobi beside you at every step.</p>
         <div className="lp-features is-stacked" ref={list}>
           {FEATURES.map((f, i) => <Feature key={f.id} f={f} flip={i % 2 === 1} />)}
         </div>
@@ -305,9 +307,10 @@ const MeetKobi = () => {
         <div className="lp-kobi-text">
           <p className="lp-label">Meet Kobi</p>
           <h2 className="lp-h2">Not a chatbot. Your companion.</h2>
-          <p className="lp-kobi-lede">Kobi goes through the whole plan with you, from your first lecture to your last mock round.</p>
-          <ul className="lp-kobi-list">
-            {KOBI_POINTS.map((k) => <li key={k.step}><b>{k.step}</b><span>{k.text}</span></li>)}
+          <p className="lp-kobi-why">Why we built Kobi</p>
+          {KOBI_STORY.map((t) => <p key={t} className="lp-kobi-lede">{t}</p>)}
+          <ul className="lp-kobi-helps">
+            {KOBI_HELPS.map((h) => <li key={h}><Check size={15} aria-hidden="true" />{h}</li>)}
           </ul>
         </div>
       </div>
@@ -318,55 +321,106 @@ const MeetKobi = () => {
 /* ── 4. Stories: one lead quote, three short ones ── */
 const initials = (name) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
 const Stars = ({ n }) => <span className="lp-stars" aria-label={`${n} out of 5`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={13} className={i < n ? 'is-on' : ''} />)}</span>;
+// a blank line in the text starts a new paragraph
+const paras = (text) => text.split(/\n\s*\n/);
 const Stories = () => {
-  const lead = STUDENT_FEEDBACK[3];
-  const rest = STUDENT_FEEDBACK.filter((_, i) => i !== 3).slice(0, 3);
+  const lead = STUDENT_FEEDBACK.find((f) => f.featured);
+  // the real testimonials first, then a few of the earlier quotes
+  const real = STUDENT_FEEDBACK.filter((f) => f.real && f !== lead);
+  const more = STUDENT_FEEDBACK.filter((f) => !f.real).slice(0, 4);
+  const rest = [...real, ...more];
   return (
     <section className="lp-section lp-stories" data-guide="stories">
       <div className="lp-wrap">
         <h2 className="lp-h2">What students say</h2>
         <figure className="lp-card lp-quote">
-          <blockquote>“{lead.text}”</blockquote>
+          <Stars n={lead.rating} />
+          <blockquote>{paras(lead.text).map((t, i, all) => <p key={i}>{i === 0 ? '“' : ''}{t}{i === all.length - 1 ? '”' : ''}</p>)}</blockquote>
           <figcaption><span className="lp-avatar">{initials(lead.name)}</span><span><b>{lead.name}</b><small>{lead.meta}</small></span></figcaption>
         </figure>
-        <ul className="lp-story-grid">
-          {rest.map((f) => (
-            <li key={f.name} className="lp-card">
-              <Stars n={f.rating} />
-              <p>“{f.text}”</p>
-              <span className="lp-who"><span className="lp-avatar is-sm">{initials(f.name)}</span><span><b>{f.name}</b><small>{f.meta}</small></span></span>
-            </li>
+        {/* three stacked columns filled row by row (1 2 3 / 4 5 6 …), so the newest quotes take the top row;
+            on smaller screens the columns dissolve and `order` keeps the same reading order */}
+        <div className="lp-story-grid">
+          {[0, 1, 2].map((col) => (
+            <ul key={col} className="lp-story-col">
+              {rest.map((f, i) => (i % 3 === col ? (
+                <li key={f.name} className="lp-card" style={{ order: i }}>
+                  <Stars n={f.rating} />
+                  {paras(f.text).map((t, j, all) => <p key={j}>{j === 0 ? '“' : ''}{t}{j === all.length - 1 ? '”' : ''}</p>)}
+                  <span className="lp-who"><span className="lp-avatar is-sm">{initials(f.name)}</span><span><b>{f.name}</b><small>{f.meta}</small></span></span>
+                </li>
+              ) : null))}
+            </ul>
           ))}
-        </ul>
+        </div>
+        <VideoStories />
       </div>
     </section>
   );
 };
 
-/* ── 5. Start in under a minute ── */
-const Start = () => {
-  const tryFree = useTryFree();
+/* Video testimonials: vertical (9:16) cards in one row that scrolls sideways.
+   A card plays in place when tapped; only one plays at a time. */
+const VideoStories = () => {
+  const rail = useRef(null);
+  const [playing, setPlaying] = useState(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const sync = () => {
+    const el = rail.current;
+    if (!el) return;
+    setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  };
+  useEffect(() => {
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+  const step = (dir) => {
+    const el = rail.current;
+    const card = el?.querySelector('li');
+    if (el && card) el.scrollBy({ left: dir * (card.offsetWidth + 16) * 2, behavior: 'smooth' });
+  };
+  const quote = (name) => paras(STUDENT_FEEDBACK.find((f) => f.name === name)?.text || '')[0] || '';
+
   return (
-    <section className="lp-section lp-start" data-guide="start">
-      <div className="lp-wrap">
-        <h2 className="lp-h2">Start learning in under a minute</h2>
-        <div className="lp-start-card">
-          <ol className="lp-steps">
-            {START_STEPS.map((s, i) => (
-              <li key={s.title}>
-                <span className="lp-step-n">{i + 1}</span>
-                <b>{s.title}</b>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="lp-start-foot">
-            <p>No card and no forms.</p>
-            <button type="button" className="lp-btn lp-btn-primary" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>
-          </div>
+    <div className="lp-vids">
+      <div className="lp-vids-head">
+        <h3>Hear it from them</h3>
+        <div className="lp-vids-nav">
+          <button type="button" aria-label="Previous videos" disabled={edge.start} onClick={() => step(-1)}><ArrowLeft size={18} /></button>
+          <button type="button" aria-label="More videos" disabled={edge.end} onClick={() => step(1)}><ArrowRight size={18} /></button>
         </div>
       </div>
-    </section>
+      <ul className="lp-vids-rail" ref={rail} onScroll={sync}>
+        {VIDEO_TESTIMONIALS.map((v) => {
+          const yt = youtubeId(v.video);
+          const poster = v.poster || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
+          const on = playing === v.name;
+          return (
+            <li key={v.name} className={`lp-vid${v.video ? '' : ' is-soon'}`}>
+              {on && yt ? (
+                <iframe src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1`} title={`${v.name} on CipherSchools`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+              ) : on ? (
+                <video src={v.video} poster={poster || undefined} controls autoPlay playsInline onEnded={() => setPlaying(null)} />
+              ) : (
+                <>
+                  {poster && <img src={poster} alt="" loading="lazy" />}
+                  {v.video ? (
+                    <button type="button" className="lp-vid-play" onClick={() => setPlaying(v.name)} aria-label={`Play ${v.name}'s video`}><Play size={22} fill="currentColor" /></button>
+                  ) : (
+                    <>
+                      <span className="lp-vid-soon">Video soon</span>
+                      <p className="lp-vid-quote">“{quote(v.name)}”</p>
+                    </>
+                  )}
+                  <span className="lp-vid-who"><span className="lp-avatar is-sm">{initials(v.name)}</span><span><b>{v.name}</b><small>{v.meta}</small></span></span>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 };
 
@@ -451,7 +505,6 @@ const Landing = () => {
     <HowItWorks />
     <MeetKobi />
     <Stories />
-    <Start />
     <Pricing />
     <Faq />
     <LandingFooter />

@@ -48,51 +48,47 @@ export const NUMBERS = [
    The For Students menu in the navbar follows the same order.
    visual: a PlatformCanvas id, or 'development' (debugging + system design). */
 export const FEATURES = [
-  { id: 'lectures', eyebrow: 'Learn · Lectures', title: 'Short lectures, when you need the why', text: 'Watch, then ask Kobi to quiz you or explain it again.',
-    points: ['Hand-curated order', 'Notes with every lecture', 'Quick quizzes'],
+  { id: 'kobi', eyebrow: 'At every step · Kobi', title: 'Not a chatbot. Your companion.', text: 'We built Kobi, your A.I. companion, into every step of your learning: lectures, practice, proctored tests and mock interviews.',
+    points: ['Quizzes and explains in lectures', 'Hints in practice, never answers', 'Shows where you lost marks'],
+    cta: { label: 'Try Kobi free' }, visual: 'kobi-journey' },
+  { id: 'lectures', eyebrow: 'Step 1 · Lecture', title: 'Learn each concept in order', text: 'Short lectures, one unit at a time. Kobi explains any part again, or quizzes you before you move on.',
+    points: ['Hand-curated order', 'Notes with every lecture', 'Kobi re-explains and quizzes you'],
     cta: { label: 'Watch a free lecture' }, visual: 'buddy' },
-  { id: 'dsa', eyebrow: 'Practice · DSA', title: 'DSA problems tagged by company', text: 'Problems for every unit, tagged with the companies that ask them.',
-    points: ['1,200+ problems', 'Problem of the Day', 'Hints from Kobi'],
+  { id: 'dsa', eyebrow: 'Step 2 · Practice · DSA', title: 'Solve DSA right after you learn it', text: 'Problems for every unit, tagged with the companies that ask them. Stuck? Kobi gives a hint, never the answer.',
+    points: ['1,200+ company-tagged problems', 'Problem of the Day', 'Hints from Kobi, not answers'],
     cta: { label: 'Open DSA practice', to: '/practice' }, visual: 'practice' },
-  { id: 'development', eyebrow: 'Practice · Development', title: 'Build features, fix bugs, design systems', text: 'Work like you will on the job: from a spec, on failing code, under load.',
+  { id: 'development', eyebrow: 'Step 2 · Practice · Development', title: 'Build and debug like on the job', text: 'Build features from a spec, fix failing code and design systems. When a test fails, ask Kobi for a hint.',
     points: ['Feature tasks from a spec', 'Debug failing code', 'HLD and LLD practice'],
     cta: { label: 'Try a debugging problem' }, visual: 'development' },
-  { id: 'tests', eyebrow: 'Test · Proctored tests', title: 'Timed tests scored like a real OA', text: 'A proctored test after every subject. Average 70% to count toward your certificate.',
-    points: ['Fullscreen lock-down', 'Webcam and mic checks', 'Score the moment you submit'],
+  { id: 'tests', eyebrow: 'Step 3 · Proctored test', title: 'Sit a real OA before the real OA', text: 'A timed, proctored test after every subject, so the first one never counts. Kobi then shows where you lost marks.',
+    points: ['Fullscreen, webcam and mic on', 'Score the moment you submit', 'Kobi breaks down every mistake'],
     cta: { label: 'Take a sample test' }, visual: 'proctored' },
-  { id: 'interview', eyebrow: 'Interview · Mock interviews', title: 'A.I. mock interviews with feedback', text: 'DSA, system design, full stack and HR, with marks on every answer.',
-    points: ['Start anytime, no booking', 'Company-specific rounds', 'Score 70% to pass'],
+  { id: 'interview', eyebrow: 'Step 4 · Mock interview', title: 'Face an interviewer, not a mirror', text: 'DSA, system design, full stack and HR rounds, any time. Kobi marks every answer and tells you what to fix.',
+    points: ['Start anytime, no booking', 'Company-specific rounds', 'Feedback from Kobi on every answer'],
     cta: { label: 'Start a mock interview' }, visual: 'interview' },
-  { id: 'rewards', eyebrow: 'Keep going · Rewards', title: 'Daily missions that earn CipherCoins', text: 'Missions, weekly targets and streaks earn coins. Referrals earn wallet cash.',
+  { id: 'rewards', eyebrow: 'Every day · Rewards', title: 'Show up daily, earn as you go', text: 'Daily missions, weekly targets and streaks earn CipherCoins, so the journey becomes a habit. Referrals earn wallet cash.',
     points: ['Daily missions', 'Weekly practice targets', '₹250 wallet cash per referral'],
-    cta: { label: 'See your missions' }, visual: 'coins' }
+    cta: { label: 'See your missions' }, visual: 'rewards-dash' }
 ];
 
 /* Why: what goes wrong with how most students prepare today (the problem the plan answers) */
 export const WHY_POINTS = [
-  { title: 'Lectures here, problems elsewhere', text: 'The concept fades before you use it.' },
-  { title: 'No practice under real conditions', text: 'Your first timed test is the real OA.' },
-  { title: 'The first interview is the real one', text: 'Gaps show up in front of the interviewer.' }
+  { title: 'A little lecture, a little practice', text: 'A video here, a few problems there. Nothing connects, so the concept fades before you use it.' },
+  { title: 'Never sat a proctored test', text: 'Your first timed, webcam-on test is the real online assessment.' },
+  { title: 'Interview practice in front of a mirror', text: 'Or a friend, who may cheer you on or quietly compete. Neither shows your gaps, so you walk in unsure.' }
 ];
 
-/* Meet Kobi: what he does at each step of the plan */
-export const KOBI_POINTS = [
-  { step: 'Learn', text: 'Explains a lecture again, or quizzes you on it.' },
-  { step: 'Practise', text: 'Gives you a hint when you are stuck, not the answer.' },
-  { step: 'Test and interview', text: 'Shows where you lost marks, so you know what to revise.' }
+/* Meet Kobi: why he is part of the plan (the back-story), then what he does for you */
+export const KOBI_STORY = [
+  'Over the years, we kept seeing the same thing. Students started strong, then a busy week turned into a missed month. The lectures were never the hard part. Staying consistent was.',
+  'So we built Kobi into your learning journey. Not another tool to open, but a companion who walks the whole plan with you, from your first lecture to your last mock round.'
 ];
+export const KOBI_HELPS = ['Talk to Kobi any time', 'Reminds you to show up', 'Tracks your progress', 'Supports every step'];
 export const KOBI_LINES = [
   "Hi, I'm Kobi, your companion.",
   "I'm not a chatbot. I have feelings, I have emotions, and I have you.",
   "Let's learn and grow together.",
   'Tap me again. I like it.'
-];
-
-/* Takes less than a minute to start */
-export const START_STEPS = [
-  { title: 'Open the dashboard', text: 'Start as a guest in one click.' },
-  { title: 'Pick a module', text: 'About 30% of every module is open to try.' },
-  { title: 'Watch and practise', text: 'First lecture, then its problems right away.' }
 ];
 
 /* FAQ shown on home (pricing questions come from the pricing page) */

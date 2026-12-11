@@ -46,11 +46,15 @@ const GoalAdvisor = () => {
   const sheetInput = useRef(null);
   const viewedRef = useRef(false);
 
-  // show the pill once the hero has scrolled away (i.e. from the second section on)
+  // show the pill once the hero has scrolled away (i.e. from the second section on),
+  // but not over the pricing section: the plan bar and checkout own the bottom there
   useEffect(() => {
     const check = () => {
       const hero = document.getElementById('hero-impact-section');
-      setShown(hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > 600);
+      const past = hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > 600;
+      const plans = document.getElementById('plans-section')?.getBoundingClientRect();
+      const onPricing = !!plans && plans.top < window.innerHeight && plans.bottom > 0;
+      setShown(past && !onPricing);
     };
     const t = setTimeout(check, 0);
     window.addEventListener('scroll', check, { passive: true });

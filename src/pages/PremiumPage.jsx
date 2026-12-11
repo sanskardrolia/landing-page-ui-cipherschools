@@ -7,7 +7,7 @@ import {
   Users, Workflow, X, Zap
 } from 'lucide-react';
 import { getEnrollment } from '../utils/enrollment';
-import { PLAN_COMPARE } from '../data/planRows';
+import { KOBI_CREDITS, PLAN_COMPARE } from '../data/planRows';
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
 import './PremiumRedesign.css';
@@ -495,16 +495,23 @@ export const PremiumHero = ({ actions, onCompare, onHome = false }) => {
 /* Pricing: the three plan cards, offer countdown and assurances, with the full-offering pop-up */
 export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false }) => {
   const { planRelation, ctaLabel, handleOpenCheckout, offerOn, clock } = actions;
-  // The slim table header shows only after the plan cards have scrolled up under the navbar
+  // The slim plan bar pins to the bottom of the screen once the plan cards have scrolled up
+  // under the navbar, and only while the compare table is still on screen
   const cardsRef = useRef(null);
-  const [stuck, setStuck] = useState(false);
+  const tableRef = useRef(null);
+  const [cardsGone, setCardsGone] = useState(false);
+  const [tableOn, setTableOn] = useState(false);
   useEffect(() => {
-    const el = cardsRef.current;
-    if (!el) return undefined;
-    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-72px 0px 0px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
+    const cards = cardsRef.current;
+    const table = tableRef.current;
+    if (!cards || !table) return undefined;
+    const a = new IntersectionObserver(([e]) => setCardsGone(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-72px 0px 0px 0px' });
+    const b = new IntersectionObserver(([e]) => setTableOn(e.isIntersecting), { rootMargin: '0px 0px -60px 0px' });
+    a.observe(cards);
+    b.observe(table);
+    return () => { a.disconnect(); b.disconnect(); };
   }, []);
+  const stuck = cardsGone && tableOn;
   return (
     <>
       <section className="pr-section pr-pricing" id={id} ref={sectionRef}>
@@ -577,6 +584,9 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
                     <p className="pr-pc-was"><s>{plan.originalPrice}</s> <span>{plan.discount}</span></p>
                     <p className="pr-pc-price"><strong>{plan.priceFormatted}</strong> per year</p>
                     <p className="pr-pc-month">Billed annually · only {plan.monthlyPriceFormatted}/month</p>
+                    {KOBI_CREDITS[plan.id] && (
+                      <p className="pr-pc-kobi"><Sparkles size={13} aria-hidden="true" /> {KOBI_CREDITS[plan.id].toLocaleString('en-IN')} Kobi A.I. credits</p>
+                    )}
                     <button
                       type="button"
                       className={`pr-pc-btn ${plan.isPopular ? 'is-primary' : ''} ${rel === 'included' || rel === 'current' ? 'is-muted' : ''}`}
@@ -590,37 +600,20 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
             })}
           </div>
 
-          <table className={`pr-ctable ${stuck ? 'is-stuck' : ''}`}>
+          <table className={`pr-ctable ${stuck ? 'is-stuck' : ''}`} ref={tableRef}>
             <colgroup><col className="pr-ct-label" />{PLANS_12M_DATA.map((p) => <col key={p.id} className="pr-ct-plan" />)}</colgroup>
-            {/* slim header: plan names stay in view while the rows scroll */}
-            <thead>
+            {/* column names for the rows (screen readers; shown plainly on phones) */}
+            <thead className="pr-ct-thead">
               <tr>
                 <th scope="col" className="pr-ct-corner"><span className="pr-sr">Feature</span></th>
                 {PLANS_12M_DATA.map((plan) => {
                   const meta = PLAN_META[plan.id];
                   return (
                     <th key={plan.id} scope="col">
-                      <div className="pr-ct-head">
-                        <span className="pr-ct-id">
-                          <span className="pr-ct-name"><meta.Icon size={14} /> {plan.name}</span>
-                          <span className="pr-ct-price">{plan.priceFormatted}<small>/yr</small></span>
-                        </span>
-                        {(() => {
-                          const rel = planRelation(plan.id);
-                          const label = { new: 'Get', upgrade: 'Upgrade', current: 'Your plan', included: 'Included' }[rel];
-                          return (
-                            <button
-                              type="button"
-                              className={`pr-ct-btn ${plan.isPopular ? 'is-primary' : ''} ${rel === 'included' || rel === 'current' ? 'is-muted' : ''}`}
-                              onClick={() => handleOpenCheckout(plan)}
-                              disabled={rel === 'included'}
-                              aria-label={rel === 'new' ? `Get ${plan.name}` : undefined}
-                            >
-                              {label}
-                            </button>
-                          );
-                        })()}
-                      </div>
+                      <span className="pr-ct-id">
+                        <span className="pr-ct-name"><meta.Icon size={14} /> {plan.name}</span>
+                        <span className="pr-ct-price">{plan.priceFormatted}<small>/yr</small></span>
+                      </span>
                     </th>
                   );
                 })}
@@ -645,6 +638,37 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
                 ))}
               </tbody>
             ))}
+            {/* slim plan bar: pinned to the bottom of the screen while the rows scroll */}
+            <tfoot className="pr-ct-bar" aria-label="Plans">
+              <tr>
+                <td className="pr-ct-corner" />
+                {PLANS_12M_DATA.map((plan) => {
+                  const meta = PLAN_META[plan.id];
+                  const rel = planRelation(plan.id);
+                  const label = { new: 'Get', upgrade: 'Upgrade', current: 'Your plan', included: 'Included' }[rel];
+                  return (
+                    <td key={plan.id}>
+                      <div className="pr-ct-head">
+                        <span className="pr-ct-id">
+                          <span className="pr-ct-name"><meta.Icon size={14} /> {plan.name}</span>
+                          <span className="pr-ct-price">{plan.priceFormatted}<small>/yr</small></span>
+                        </span>
+                        <button
+                          type="button"
+                          className={`pr-ct-btn ${plan.isPopular ? 'is-primary' : ''} ${rel === 'included' || rel === 'current' ? 'is-muted' : ''}`}
+                          onClick={() => handleOpenCheckout(plan)}
+                          disabled={rel === 'included'}
+                          tabIndex={stuck ? undefined : -1}
+                          aria-label={`${label} ${plan.name}`}
+                        >
+                          {label}
+                        </button>
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            </tfoot>
           </table>
         </div>
 
@@ -660,13 +684,22 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
 };
 
 /* Slim sticky banner at the bottom: pushes the next plan up (Plus for new learners).
-   Used on /premium and the home page. */
+   Home page only, and it steps aside while the pricing section is on screen
+   (the pricing page itself doesn't show it: the plans are already there). */
 export const PremiumStickyBar = ({ actions, onHome = false }) => {
   const { ctaLabel, handleOpenCheckout, featured, offerOn, clock } = actions;
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const plans = document.getElementById('plans-section');
+    if (!plans) return undefined;
+    const io = new IntersectionObserver(([e]) => setAway(e.isIntersecting));
+    io.observe(plans);
+    return () => io.disconnect();
+  }, []);
   if (!featured) return null;
   // Rendered straight into <body>: Safari clips position:fixed inside an ancestor with overflow: clip (.pr)
   return createPortal(
-        <div className={`pr-sticky ${onHome ? 'is-home' : ''}`} role="region" aria-label={`Upgrade to ${featured.name}`}>
+        <div className={`pr-sticky ${onHome ? 'is-home' : ''} ${away ? 'is-away' : ''}`} role="region" aria-label={`Upgrade to ${featured.name}`} aria-hidden={away || undefined} inert={away || undefined}>
           <div className="pr-sticky-inner">
             <span className="pr-sticky-tag"><Flame size={14} /> Upgrade to {featured.name}</span>
             <span className="pr-sticky-price">
@@ -834,7 +867,6 @@ const PremiumPage = () => {
       </section>
 
       {/* ── Slim sticky banner: always on screen, pushes the next plan up (Plus for new learners) ── */}
-      <PremiumStickyBar actions={actions} />
     </div>
   );
 };

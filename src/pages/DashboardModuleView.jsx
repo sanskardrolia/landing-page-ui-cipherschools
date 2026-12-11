@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, CalendarClock, CalendarDays, Camera, ChevronDown, Circle, CircleCheck, CirclePlay,
   ClipboardCheck, ExternalLink, Info, ListChecks, Lock, Mic, Monitor,
@@ -447,6 +447,7 @@ export const LevelBadge = ({ level }) => (
 
 // Daily featured problem — DSA modules only; renders nothing elsewhere
 const ProblemOfTheDay = ({ mod, isExt, progress, preview: inPreview, free }) => {
+  const { pathname } = useLocation(); // DSA Pro lives under /dashboard/practice/…, for the archive's back link
   const potd = problemOfTheDay(mod, isExt);
   if (!potd) return null;
   const { item, unit } = potd;
@@ -479,6 +480,9 @@ const ProblemOfTheDay = ({ mod, isExt, progress, preview: inPreview, free }) => 
           {preview ? <><Lock size={14} /> Unlock to solve</> : <>{solved ? 'Solve again' : 'Solve now'} <ArrowRight size={15} /></>}
         </Link>
         <span className="dx-muted dx-small">New problem in {resetsIn}</span>
+        <Link to={`/dashboard/potd?from=${pathname.startsWith('/dashboard/practice/') ? 'pro' : 'module'}`} className="dx-mini-link dx-potd-past">
+          Past problems <ArrowRight size={13} />
+        </Link>
       </div>
     </div>
   );

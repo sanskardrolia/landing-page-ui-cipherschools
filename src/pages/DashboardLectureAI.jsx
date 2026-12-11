@@ -138,7 +138,7 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
 
   const ask = (label, kind = detectIntent(label)) => {
     if (busy || out || !label.trim()) return;
-    credits.spend();
+    credits.spend({ area: about === 'problem' ? 'practice' : 'video', item: lecture.title, q: label.trim() });
     setMsgs((m) => [...m, { id: `u${Date.now()}`, role: 'user', text: label.trim() }]);
     setText('');
     setBusy(kind);

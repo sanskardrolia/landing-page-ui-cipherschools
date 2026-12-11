@@ -33,12 +33,15 @@ import WhatsNext from './DashboardWhatsNext';
 import DashboardAccount from './DashboardAccount';
 import DashboardContent from './DashboardContent';
 import DashboardPractice, { FreePracticeSolve } from './DashboardPractice';
+import DashboardPotdArchive from './DashboardPotdArchive';
+import DashboardKobiCredits from './DashboardKobiCredits';
 import DashboardCompanyUnlock from './DashboardCompanyUnlock';
 import DashboardCourse, { CourseSolve, CourseWatch } from './DashboardCourse';
 import { findPurchase } from '../data/oneTimePurchases';
 import { PLANNER_LIVE } from '../data/features';
 import DashboardCoins from './DashboardCoins';
 import CoinsMenu, { CoinToast } from './DashboardCoinsMenu';
+import KobiMenu from './DashboardKobiMenu';
 import Notifications from './DashboardNotifications';
 import { Coin } from '../components/CipherCoinParts';
 import { fmtCoins, useCipherCoins } from '../utils/cipherCoins';
@@ -176,6 +179,8 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/course/:courseId" element={<DashboardCourse />} />
             <Route path="/dashboard/course/:courseId/watch/:lectureId" element={<CourseWatch ctx={ctx} />} />
             <Route path="/dashboard/course/:courseId/practice/:problemId" element={<CourseSolve ctx={ctx} />} />
+            <Route path="/dashboard/potd" element={<DashboardPotdArchive ctx={ctx} />} />
+            <Route path="/dashboard/kobi-credits" element={<DashboardKobiCredits ctx={ctx} />} />
             <Route path="/dashboard/practice" element={<DashboardPractice ctx={ctx} />} />
             <Route path="/dashboard/practice/unlock" element={<DashboardCompanyUnlock ctx={ctx} />} />
             {PRO_ORDER.map((t) => (
@@ -485,7 +490,7 @@ const TierIcon = ({ tier }) => {
 const PAGE_TITLES = {
   '/dashboard': 'Overview', '/dashboard/planner': 'Planner', '/dashboard/activity': 'My activity',
   '/dashboard/certificates': 'Certificates', '/dashboard/mentorship': '1:1 Mentorship', '/dashboard/content': 'Content',
-  '/dashboard/practice': 'Practice', '/dashboard/account': 'My Account', '/dashboard/coins': 'Rewards', '/dashboard/subscription': 'My Subscription'
+  '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/coins': 'Rewards', '/dashboard/subscription': 'My Subscription'
 };
 const pageTitle = (pathname, ctx) => {
   const m = pathname.match(/^\/dashboard\/m\/([^/]+)/);
@@ -532,6 +537,7 @@ const TopBar = ({ ctx, onMenu, theme, onToggleTheme, onSearch }) => {
           {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>
         <Notifications ctx={ctx} />
+        <KobiMenu ctx={ctx} />
         <span className="dx-top-divider" aria-hidden="true" />
         <CoinsMenu ctx={ctx} />
         <span className="dx-top-divider" aria-hidden="true" />
@@ -539,7 +545,7 @@ const TopBar = ({ ctx, onMenu, theme, onToggleTheme, onSearch }) => {
         {ctx.preview ? (
           <button type="button" className="dx-upgrade" onClick={() => ctx.openUpgrade()}><Sparkles size={15} /> Get a plan</button>
         ) : (
-          <span className="dx-plan-pill"><TierIcon tier={PLAN_TIER[planId]} /> {PLAN_LABELS[planId]}</span>
+          <span className="dx-plan-pill" title={`${PLAN_LABELS[planId]} plan`}><TierIcon tier={PLAN_TIER[planId]} /> <span className="dx-plan-pill-name">{PLAN_LABELS[planId]}</span></span>
         )}
       </div>
     </header>

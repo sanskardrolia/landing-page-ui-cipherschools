@@ -686,6 +686,10 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-pc-month { margin: 6px 0 0 !important; font-size: 0.8rem; color: var(--muted); }
 .pr-pc-btn { margin-top: auto; height: 42px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--ink); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .pr-pc-was + .pr-pc-price + .pr-pc-month + .pr-pc-btn { margin-top: 18px; }
+/* Kobi A.I. credits on each card: a small accent line under the price */
+.pr-pc-kobi { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 14px 0 0 !important; padding: 4px 10px; border-radius: 999px; background: #FFF1E3; font-size: 0.78rem; font-weight: 600; color: var(--accent-dark); }
+.pr-pc-kobi svg { color: var(--accent); }
+.pr-pc-month + .pr-pc-kobi + .pr-pc-btn { margin-top: 18px; }
 .pr-pc-btn:hover { border-color: var(--ink); }
 .pr-pc-btn.is-primary { border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(243, 145, 46, 0.28); }
 .pr-pc-btn.is-primary:hover { background: var(--accent-dark); }
@@ -698,20 +702,20 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-ctable th, .pr-ctable td { padding: 15px 16px 15px 28px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
 .pr-ctable tbody th { padding-left: 0; font-weight: 600; color: var(--ink); }
 .pr-ctable tbody th small { display: block; margin-top: 2px; font-size: 0.78rem; font-weight: 400; color: var(--muted); }
-.pr-ctable thead th { position: sticky; top: 72px; z-index: 3; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid transparent; background: var(--bg); transition: opacity 0.2s ease, border-color 0.2s ease; }
-/* desktop: the cards name the columns, so the slim header only shows once they have scrolled away */
+/* column names: a plain row on phones; on desktop the plan cards name the columns, so it's for screen readers only */
+.pr-ct-thead th { padding-top: 12px; padding-bottom: 12px; }
 @media (min-width: 901px) {
-  .pr-ctable:not(.is-stuck) thead th { opacity: 0; }
-  .pr-ctable.is-stuck thead th { border-bottom-color: var(--line); }
+  .pr-ct-thead tr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .pr-ct-corner { padding-left: 0 !important; }
-/* once stuck: cover the gap behind the floating navbar and fade the rows out under the header, so nothing shows through */
-.pr-ctable thead th::before,
-.pr-ctable thead th::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
-.pr-ctable thead th::before { bottom: 100%; height: 72px; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%); }
-.pr-ctable thead th::after { top: 100%; height: 22px; background: linear-gradient(180deg, var(--bg), rgba(255, 255, 255, 0)); }
-.pr-ctable.is-stuck thead th::before,
-.pr-ctable.is-stuck thead th::after { opacity: 1; }
+/* the plan bar: pinned to the bottom of the screen while the compare rows scroll,
+   shown once the plan cards are gone; rows fade out under it */
+.pr-ct-bar td { position: sticky; bottom: 0; z-index: 3; padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); border-bottom: 0; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.pr-ctable.is-stuck .pr-ct-bar td { opacity: 1; pointer-events: auto; }
+.pr-ct-bar td::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; pointer-events: none; background: linear-gradient(0deg, var(--bg), rgba(255, 255, 255, 0)); }
+/* the dark "Upgrade to Plus" strip steps aside while the pricing section is on screen */
+.pr-sticky { transition: transform 0.25s ease; }
+.pr-sticky.is-away { transform: translateY(110%); }
 .pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pr-ct-name { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; color: var(--ink); }
 .pr-ct-name svg { color: var(--accent); }
@@ -725,9 +729,6 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-ct-btn.is-primary:hover { background: var(--accent-dark); }
 .pr-ct-btn.is-muted { border-color: var(--line); background: var(--surface, #F4F3F0); color: var(--muted); }
 .pr-ct-btn:disabled { cursor: default; }
-@media (min-width: 901px) {
-  .pr-ctable:not(.is-stuck) thead th { pointer-events: none; }
-}
 .pr-ct-group th { padding: 30px 0 10px !important; text-align: left; font-size: 0.74rem !important; font-weight: 700 !important; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted) !important; }
 .pr-ct-ai { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #FFF1E3; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; color: var(--accent-dark); vertical-align: 1px; }
 .pr-ct-val { font-size: 0.9rem; color: var(--text); }
@@ -748,8 +749,6 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
   .pr-ctable th, .pr-ctable td { padding: 11px 4px; text-align: center; }
   .pr-ctable tbody th, .pr-ct-group th { text-align: left !important; }
   .pr-ctable tbody th small { display: none; }
-  .pr-ctable thead th { top: 64px; }
-  .pr-ctable thead th::before { height: 64px; }
   .pr-ct-name { flex-direction: column; gap: 2px; font-size: 0.82rem; }
   .pr-ct-price { display: block; margin: 2px 0 0; font-size: 0.7rem; }
   .pr-ct-head { flex-direction: column; gap: 6px; }

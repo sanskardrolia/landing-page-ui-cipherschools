@@ -3272,6 +3272,49 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
 .dx-coins-pill strong { font-size: 0.86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dx-coins-ping { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 
+/* Top bar › Kobi A.I. credits (next to the bell): same quiet pill and drop-down as CipherCoins */
+.dx-kobi { position: relative; }
+.dx .dx-kobi-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 5px;
+  border: 1px solid transparent; border-radius: 4px; background: none; color: var(--text); cursor: pointer; font: inherit;
+}
+.dx .dx-kobi-pill:hover, .dx .dx-kobi-pill.is-open { background: var(--card-hover); border-color: var(--line); }
+.dx-kobi-pill strong { font-size: 0.86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dx-kobi-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 70; width: 288px; max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 4px; box-shadow: 0 14px 34px var(--shadow);
+}
+.dx.dx-light .dx-kobi-pop { background: #FFFFFF; }
+.dx-kobi-head { display: flex; align-items: center; gap: 10px; }
+.dx-kobi-head > span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.dx-kobi-head strong { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dx-kobi-head small { font-size: 0.74rem; color: var(--muted); }
+.dx-kobi-bar { display: block; height: 4px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.dx-kobi-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.dx-kobi-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.dx-kobi-stats div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; }
+.dx-kobi-stats dt { font-size: 0.7rem; color: var(--muted); }
+.dx-kobi-stats dd { margin: 2px 0 0; font-size: 0.92rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dx-kobi-note { margin: 0; font-size: 0.76rem; line-height: 1.45; color: var(--muted); }
+.dx .dx-kobi-go {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 6px 2px;
+  border: 0; border-top: 1px solid var(--line); background: none; font: inherit; font-size: 0.8rem; color: var(--muted); text-decoration: none; cursor: pointer; text-align: left;
+}
+.dx .dx-kobi-go:hover { color: var(--accent); }
+.dx .dx-kobi-go.is-upgrade { justify-content: flex-start; color: var(--accent); font-weight: 600; }
+/* phones: Kobi's face only, so the top bar still fits (the number is in the drop-down) */
+@media (max-width: 520px) {
+  .dx-kobi-pill strong { display: none; }
+  .dx .dx-kobi-pill { padding: 0 5px; }
+  /* tighter right-hand group so it fits a 375px screen */
+  .dx-top-right { gap: 6px; }
+  .dx-top-right .dx-top-divider { display: none; }
+  .dx-top-title { display: none; } /* no room for it beside the icons (it had none before either) */
+  /* the plan pill keeps its tier icon; the name is in the account menu */
+  .dx-plan-pill-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 /* Drop-down: small and quiet */
 .dx-coins-pop {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 70; width: 288px; max-width: calc(100vw - 24px);
@@ -3418,6 +3461,36 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
 .dx-cc-history b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .dx-cc-lock { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; color: var(--muted); }
 .dx-cc-soon { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+/* Wallet › keep the referral cash, or cash out to the bank */
+.dx-cc-walletp .dx-wl-choice { grid-column: 1 / -1; order: -1; }
+.dx-wl-choice h3 { margin: 0 0 12px; font-size: 0.95rem; font-weight: 600; }
+.dx-wl-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dx-wl-opt { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; }
+.dx-wl-opt strong { font-size: 0.9rem; font-weight: 600; }
+.dx-wl-opt p { margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--muted); }
+.dx-wl-opt-ico { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 6px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.dx-wl-opt-ico.is-bank { background: var(--ok-soft); color: var(--ok); }
+.dx-wl-bal > .dx-wl-actions { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.dx-wl-actions .dx-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.dx-wl-dlg-big { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dx-wl-dlg-big svg { color: var(--ok); }
+@media (max-width: 720px) { .dx-wl-opts { grid-template-columns: 1fr; } }
+.dx-wl-paidwith { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; }
+.dx-wl-paidwith-ico { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); }
+.dx-wl-paidwith > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dx-wl-paidwith small { font-size: 0.74rem; color: var(--muted); }
+.dx-wl-paidwith strong { font-size: 0.9rem; font-weight: 600; overflow-wrap: anywhere; }
+.dx-wl-agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 0.84rem; line-height: 1.5; cursor: pointer; }
+.dx-wl-agree input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.dx-dialog-actions .dx-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.dx-wl-steps { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.dx-cc-history .dx-wl-steps li { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; font-size: 0.76rem; color: var(--muted); justify-content: flex-start; }
+.dx-wl-steps li.is-done svg { color: var(--ok); }
+.dx-wl-steps li.is-wait svg { color: var(--accent); }
+.dx-cc-goodies { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 440px; margin: 0 auto; padding: 36px 8px 28px; text-align: center; }
+.dx-cc-goodies-tag { padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.dx-cc-goodies h2 { margin: 2px 0 0; font-size: 1.25rem; font-weight: 600; }
+.dx-cc-goodies p { margin: 0 0 6px; font-size: 0.9rem; line-height: 1.55; color: var(--muted); }
 
 @media (max-width: 760px) {
   .dx-cc { gap: 20px; }
@@ -3426,7 +3499,7 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
   .dx-cc-panel { padding: 18px 16px; }
   .dx-cc-top { grid-template-columns: 1fr; }
   .dx-cc-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .dx-coins-pop { position: fixed; top: 62px; right: 12px; left: auto; }
+  .dx-coins-pop, .dx-kobi-pop { position: fixed; top: 62px; right: 12px; left: auto; }
 }
 @media (max-width: 480px) {
   .dx-ms { flex-wrap: wrap; row-gap: 6px; }
@@ -4558,3 +4631,76 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 
 /* Collapsed sidebar: the Practice link wraps its icon, so centre it like the other icons */
 .dx-collapsed .dx-nav-groupbtn .dx-nav-grouplink { flex: 0 0 auto; justify-content: center; gap: 0; }
+
+/* ── Problem of the Day archive (/dashboard/potd) and its entry links ── */
+.dx-potd-past { margin-top: 2px; }
+.dx-fp-potd {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px;
+  color: var(--text) !important; font-size: 0.88rem; text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.dx-fp-potd svg:first-child { color: var(--accent); }
+.dx-fp-potd span { flex: 1; color: var(--muted); }
+.dx-fp-potd strong { color: var(--text); font-weight: 600; }
+.dx-fp-potd:hover { border-color: var(--accent); transform: translateY(-1px); }
+.dx-potd-arc { max-width: 1100px; }
+.dx-potd-arc .dx-page-head .dx-kicker { margin-bottom: 6px; }
+.dx-potd-arc-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.dx-potd-arc-month { margin-bottom: 16px; padding: 6px 0 4px; overflow-x: auto; }
+.dx-potd-arc-month h2 { margin: 10px 18px 6px; font-size: 0.82rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.dx-potd-arc-date { white-space: nowrap; width: 110px; color: var(--muted); font-size: 0.86rem; }
+.dx-potd-arc-date .dx-new-tag { margin-left: 6px; }
+.dx-potd-arc-title { display: block; font-weight: 500; }
+.dx-potd-arc-table td small { display: block; margin-top: 2px; font-size: 0.78rem; }
+.dx-potd-arc-cta { text-align: right; white-space: nowrap; width: 120px; padding-right: 18px !important; }
+.dx-potd-arc-cta .dx-small { display: inline-flex; align-items: center; gap: 4px; }
+.dx-potd-arc-empty { padding: 28px; text-align: center; }
+.dx-potd-arc-more { display: flex; margin: 4px auto 0; }
+.dx-potd-arc-when { display: none; }
+@media (max-width: 720px) {
+  /* phone: date moves under the problem name; company and date columns go */
+  .dx-potd-arc-table .dx-col-tags, .dx-potd-arc-table .dx-potd-arc-date { display: none; }
+  .dx-potd-arc-when { display: inline; }
+  .dx-potd-arc-cta { width: auto; padding-right: 12px !important; }
+}
+
+/* Kobi credit link in the top-bar drop-down */
+.dx-kobi-hist { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 10px; font-size: 0.82rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+.dx-kobi-hist:hover { text-decoration: underline; }
+
+/* Kobi A.I. credits history — /dashboard/kobi-credits */
+.dx-kc { display: flex; flex-direction: column; gap: 16px; }
+.dx-kc-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dx-kc-stat { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; }
+.dx-kc-stat small { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.dx-kc-stat strong { font-size: 1.7rem; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.dx-kc-stat span { font-size: 0.8rem; color: var(--muted); }
+.dx-kc-stat.is-left strong { color: var(--accent); }
+.dx-kc-free { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; font-size: 0.86rem; border: 1px solid var(--line); border-radius: 6px; background: var(--ok-soft); }
+.dx-kc-free svg { flex: none; color: var(--ok); }
+.dx-kc-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dx-kc-tools .dx-act-filters em { margin-left: 6px; font-style: normal; font-size: 0.74rem; color: var(--muted); }
+.dx-kc-day { padding: 6px 18px 4px; }
+.dx-kc-day h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; font-size: 0.88rem; font-weight: 650; }
+.dx-kc-day h2 span { font-size: 0.76rem; font-weight: 500; color: var(--muted); }
+.dx-kc-day ul { margin: 0; padding: 0; list-style: none; }
+.dx-kc-day li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.dx-kc-ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; }
+.dx-kc-ico.is-video { background: var(--accent-soft); color: var(--accent); }
+.dx-kc-ico.is-practice { background: var(--ok-soft); color: var(--ok); }
+.dx-kc-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.dx-kc-txt b { font-size: 0.88rem; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-kc-txt small { font-size: 0.76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-kc-amt { flex: none; font-size: 0.86rem; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--muted); }
+.dx-kc-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 20px; text-align: center; }
+.dx-kc-empty p { margin: 0; }
+.dx-kc-more { align-self: center; }
+.dx-kc-upgrade { display: flex; align-items: center; gap: 12px; padding: 14px 18px; font-size: 0.88rem; }
+.dx-kc-upgrade svg { color: var(--accent); }
+.dx-kc-upgrade .dx-btn { margin-left: auto; }
+@media (max-width: 640px) {
+  .dx-kc-sum { grid-template-columns: 1fr 1fr; }
+  .dx-kc-stat.is-left { grid-column: 1 / -1; }
+  .dx-kc-day { padding: 4px 14px; }
+}

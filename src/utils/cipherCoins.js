@@ -21,29 +21,10 @@ const EMPTY = { ledger: [], checkins: {}, claimed: {}, shared: {} };
 
 /* Daily sign-in: +1 every day, shown as a 7-day cycle of dots */
 export const CHECKIN_LADDER = [1, 1, 1, 1, 1, 1, 1];
-export const DAILY_REWARD = 1; // sign-in, Problem of the Day, LinkedIn share: +1 each
+export const DAILY_REWARD = 1; // sign-in and Problem of the Day: +1 each
 
 /* Weekly practice targets (questions solved Monday–Sunday) and their coins */
 export const WEEKLY_TIERS = [[15, 7], [25, 14], [50, 28]];
-
-/* LinkedIn mission: post your progress tagged "#DayN at CipherSchools", then paste the post's link.
-   N counts the days you've posted: #Day1, #Day2, … */
-export const linkedInTag = (day) => `#Day${day} at CipherSchools`;
-export const linkedInDay = (shared = {}, today = dayKey()) =>
-  shared[today] ? Object.keys(shared).filter((d) => d <= today).length : Object.keys(shared).filter((d) => d < today).length + 1;
-// Opens LinkedIn's post composer with the day's tag filled in
-export const linkedInComposeUrl = (day) =>
-  `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${linkedInTag(day)} 🚀\n\nToday I worked on: `)}`;
-/* A LinkedIn post link: linkedin.com/posts/… or linkedin.com/feed/update/urn:li:activity|share|ugcPost:<id> */
-const LINKEDIN_POST = /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/(posts\/[\w%-]+|feed\/update\/urn:li:(activity|share|ugcPost):\d+)\/?(\?.*)?$/i;
-export const checkLinkedInPost = (raw, shared = {}) => {
-  const url = (raw || '').trim();
-  if (!url) return 'Paste the link to your LinkedIn post.';
-  if (!LINKEDIN_POST.test(url)) return 'That isn\'t a LinkedIn post link. Open your post, tap ··· › Copy link to post, and paste it here.';
-  const clean = url.split('?')[0].replace(/\/$/, '').toLowerCase();
-  if (Object.values(shared).some((u) => typeof u === 'string' && u.split('?')[0].replace(/\/$/, '').toLowerCase() === clean)) return 'This post was already used on another day. Share a new one.';
-  return null;
-};
 
 const DAY = 86400000;
 const shiftDay = (key, n) => {
@@ -136,14 +117,6 @@ export const useCipherCoins = (preview) => {
     setToast({ amount: ready.reduce((a, m) => a + m.reward, 0), label: `${ready.length} missions claimed`, kind: 'claim', id: `many:${Date.now()}` });
   }, []);
 
-  // LinkedIn: a valid, unused post link marks today's share mission as done (ready to claim). Returns an error or null.
-  const submitLinkedIn = useCallback((url) => {
-    const error = checkLinkedInPost(url, store.shared || {});
-    if (error) return error;
-    setStore((s) => ({ ...s, shared: { ...(s.shared || {}), [dayKey()]: url.trim() } }));
-    return null;
-  }, [store.shared]);
-
   const today = dayKey();
   const checkedToday = !!store.checkins[today];
   const checkinStreak = runEndingNow((k) => store.checkins[k], today);
@@ -155,7 +128,7 @@ export const useCipherCoins = (preview) => {
 
   return {
     store, balance, earned, thisWeek, today, checkedToday, checkinStreak, ladderPos, level: levelOf(earned),
-    claim, claimMany, submitLinkedIn, toast, dismissToast: () => setToast(null)
+    claim, claimMany, toast, dismissToast: () => setToast(null)
   };
 };
 
@@ -184,14 +157,13 @@ export const buildMissions = (ctx, coins) => {
 
   const solved = Object.keys(progress.practice || {}).length;
 
-  /* Daily: sign in, Problem of the Day, share on LinkedIn (+1 each, reset at midnight) */
+  /* Daily: sign in and Problem of the Day (+1 each, reset at midnight) */
   const dsa = ctx.modules.find((m) => m.id === 'dsa');
   const potd = dsa ? problemOfTheDay(dsa, subjectExtended(ctx.extended, dsa, dsa.subjects[0])) : null;
   const potdDone = potd && progress.practice[potd.item.id] ? 1 : 0;
   const daily = [
     { ...make('daily', `checkin:${today}`, 'Sign in', 'Automatic when you open the dashboard', coins.checkedToday ? 1 : 0, 1, DAILY_REWARD), icon: 'signin' },
-    { ...make('daily', `daily:${today}:potd`, 'Solve the Problem of the Day', potd ? potd.item.title : 'A new DSA problem every day', potdDone, 1, DAILY_REWARD, '/dashboard/practice/dsa-pro'), icon: 'potd' },
-    { ...make('daily', `daily:${today}:linkedin`, 'Share your progress on LinkedIn', `Post it as ${linkedInTag(linkedInDay(coins.store.shared, today))} and add the link`, coins.store.shared?.[today] ? 1 : 0, 1, DAILY_REWARD), icon: 'linkedin', action: 'linkedin', day: linkedInDay(coins.store.shared, today), postUrl: typeof coins.store.shared?.[today] === 'string' ? coins.store.shared[today] : null }
+    { ...make('daily', `daily:${today}:potd`, 'Solve the Problem of the Day', potd ? potd.item.title : 'A new DSA problem every day', potdDone, 1, DAILY_REWARD, '/dashboard/practice/dsa-pro'), icon: 'potd' }
   ];
 
   /* Practice: three weekly targets on one track, Monday to Sunday */

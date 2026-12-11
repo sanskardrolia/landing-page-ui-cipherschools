@@ -20,7 +20,6 @@ const STEPS = {
   how: { state: 'coding', line: 'Learn, practise, test, then interview. One plan, in that order.' },
   kobi: { state: 'excited', line: "That's me! Tap the big me." },
   stories: { state: 'listening', line: 'Here is what students say about it.' },
-  start: { state: 'excited', line: 'You can start learning in under a minute, for free.' },
   pricing: { state: 'curious', line: 'Compare the plans side by side.' },
   faq: { state: 'approving', line: 'Most questions are answered here.' },
   footer: { state: 'celebrate', line: 'That is the tour. Ready to start?' },

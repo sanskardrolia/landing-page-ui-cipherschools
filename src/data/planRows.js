@@ -1,5 +1,9 @@
 import { MENTOR_CREDITS_INCLUDED } from './learnerModules';
 
+/* Kobi A.I. credits included with each plan (Core's internal id is 'starter') */
+export const KOBI_CREDITS = { starter: 10000, plus: 20000, compete: 40000 };
+const credits = (id) => KOBI_CREDITS[id].toLocaleString('en-IN');
+
 /* Plan comparison, shared by the pricing page table and the dashboard plans pop-up.
    Columns: Core, Plus, Ultra. Each row: [label, note, values, ai?]
    true = included, false = not, a string = included with that detail. */
@@ -17,14 +21,17 @@ export const PLAN_COMPARE = [
   { group: 'Practice', rows: [
     ['DSA questions', 'Plus and Ultra add new questions every month', ['600', '1,200 + 20/mo', '2,000 + 30/mo']],
     ['Company tags on problems', null, [false, true, true]],
-    ['HLD system design practice', null, [false, true, true], true],
-    ['Debugging practice', null, [false, true, true], true],
-    ['Feature development practice', null, [false, true, true], true]
+    ['HLD system design practice', null, [false, true, true]],
+    ['Debugging practice', null, [false, true, true]],
+    ['Feature development practice', null, [false, true, true]]
   ] },
   { group: 'Tests & interviews', rows: [
     ['Proctored tests', null, ['Generic', '+ Company', '+ Company']],
     ['A.I. mock interviews', null, ['Generic', '+ Company', '+ Company']],
     ['1:1 Mentorship', null, [false, false, `${MENTOR_CREDITS_INCLUDED} credits`]]
+  ] },
+  { group: 'Kobi, your A.I. companion', rows: [
+    ['Kobi A.I. credits', 'Ask Kobi in lectures and practice', [credits('starter'), credits('plus'), credits('compete')], true]
   ] }
 ];
 

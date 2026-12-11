@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, CircleCheck, Lock, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, CircleCheck, Lock, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { FREE_LEVELS, INDIAN_COMPANIES, FREE_PROBLEMS, FREE_TRACKS, companiesOpen, findFreeProblem, markFreeSolved, readFreeSolved, topicsFor } from '../data/freePractice';
 import { LevelBadge } from './DashboardModuleView';
 import { CheckoutPopup, CompanyTags, PlusPopup } from './PracticeCompanyLock';
@@ -177,6 +177,14 @@ const DashboardPractice = ({ ctx }) => {
     <div className="dx-fp">
       <div className="dx-fp-layout">
       <div className="dx-fp-main">
+      {/* DSA sheet only: the daily problem's archive (same as Content › DSA › Practice) */}
+      {track.id === 'DSA' && (
+        <Link to="/dashboard/potd?from=starter" className="dx-fp-potd">
+          <CalendarDays size={15} aria-hidden="true" />
+          <span><strong>Problem of the Day</strong> · today&apos;s and every past one</span>
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      )}
       {/* one light line: progress, then the three difficulties as quiet filters (no cards) */}
       <div className="dx-fp-sum">
         <div className="dx-fp-sum-total">
