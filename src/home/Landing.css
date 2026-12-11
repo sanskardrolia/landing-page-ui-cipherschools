@@ -33,7 +33,7 @@
 }
 .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
 .lp .hf, .lp .pf-window, .lp .sd-board svg, .lp .premium-page-viewport, .lp .pr-on-home { font-family: var(--lp-font); }
-body.lp-home .footer-wrapper { display: none; }   /* the home page has its own footer */
+body.lp-home .footer-wrapper, body.lp-own-footer .footer-wrapper { display: none; }   /* pages with the landing footer hide the site footer */
 
 .lp-wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
 .lp-section { padding: 112px 0 0; }

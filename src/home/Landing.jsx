@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
 import { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato } from 'react-icons/si';
 import HeroFlow from '../components/HeroFlow';
 import { PlatformCanvas } from '../components/PlatformExperience';
@@ -9,8 +9,9 @@ import { FAQS, PremiumOnHome } from '../pages/PremiumPage';
 import { startPreview } from '../utils/preview';
 import { STUDENT_FEEDBACK } from '../data/studentFeedback';
 import { VIDEO_TESTIMONIALS, youtubeId } from '../data/videoTestimonials';
-import { COMPANY_LOGOS, FEATURES, FOOTER_LINKS, HOME_FAQS, KOBI_HELPS, KOBI_LINES, KOBI_STORY, NUMBERS, WHY_POINTS } from './landingData';
+import { COMPANY_LOGOS, FEATURES, HOME_FAQS, KOBI_HELPS, KOBI_LINES, KOBI_STORY, NUMBERS, WHY_POINTS } from './landingData';
 import FreddyGuide from './FreddyGuide';
+import { LandingFooter } from './LandingFooter';
 import Freddy from '../components/Freddy';
 import './Landing.css';
 
@@ -448,43 +449,6 @@ const Faq = () => (
     </div>
   </section>
 );
-
-/* ── 8. Footer: the close, link columns, legal row, then the wordmark ── */
-const LandingFooter = () => {
-  const tryFree = useTryFree();
-  return (
-    <footer className="lp-footer" data-guide="footer">
-      <div className="lp-wrap">
-        <div className="lp-footer-top">
-          <div className="lp-footer-cta">
-            <h2>Start your placement prep today</h2>
-            <p>Free to start. Upgrade when you are ready.</p>
-            <div className="lp-ctas">
-              <button type="button" className="lp-btn lp-btn-primary" onClick={tryFree}>Start learning free <ArrowRight size={16} className="lp-arrow" /></button>
-              <a href="#plans-section" className="lp-btn lp-btn-dark">Upgrade to Plus</a>
-            </div>
-          </div>
-          <nav className="lp-footer-cols" aria-label="Footer">
-            {FOOTER_LINKS.map((col) => (
-              <div key={col.title}>
-                <h3>{col.title}</h3>
-                <ul>{col.links.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}</ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-        <div className="lp-footer-legal">
-          <p>© {new Date().getFullYear()} CipherSchools · Placement prep for college students</p>
-          <p>Company names and logos are trademarks of their owners. <Link to="/alumni">Meet our alumni <ArrowUpRight size={13} /></Link></p>
-        </div>
-      </div>
-      <div className="lp-footer-mark" aria-hidden="true">
-        <span className="lp-footer-glow" />
-        <span className="lp-footer-word">CipherSchools</span>
-      </div>
-    </footer>
-  );
-};
 
 /* the home page brings its own footer: hide the site footer while it is shown */
 const useOwnFooter = () => {

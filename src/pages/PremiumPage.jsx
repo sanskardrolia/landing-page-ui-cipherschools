@@ -12,6 +12,7 @@ import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
 import './PremiumRedesign.css';
 import { useCheckout } from '../checkout/checkoutContext';
+import { SiteFooter } from '../home/LandingFooter';
 
 /* ── Topic lists shown in the (i) hover tooltip next to DSA ── */
 const DSA_INFO_CORE = {
@@ -755,6 +756,7 @@ const PremiumPage = () => {
   const scrollToPlans = () => plansRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
+    <>
     <div className="pr">
       <PremiumPricing actions={actions} sectionRef={plansRef} page />
 
@@ -868,6 +870,9 @@ const PremiumPage = () => {
 
       {/* ── Slim sticky banner: always on screen, pushes the next plan up (Plus for new learners) ── */}
     </div>
+    {/* the landing page's footer, in place of the site footer */}
+    <SiteFooter />
+    </>
   );
 };
 
