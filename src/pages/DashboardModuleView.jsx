@@ -15,6 +15,7 @@ import { ADDITIONAL_META, INTERVIEW_PASS_PCT, TEST_AVG_PCT, demoTestScore, stage
 import { newInUnit } from '../data/newProblems';
 import { previewFree } from '../utils/previewAccess';
 import { PRO_TRACKS } from '../data/proTracks';
+import DashboardWorkspaceBoot from './DashboardWorkspaceBoot';
 
 /* One module = four steps: Watch → Practice → Test → Mock Interview.
    Tests unlock at TEST_UNLOCK_AT of the subject watched; mock interviews at 100%. */
@@ -641,7 +642,13 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
   const [view, setView] = useState('module');
   const [active, setActive] = useState(null);
   const [agreed, setAgreed] = useState(false);
+  const [bootTest, setBootTest] = useState(null); // a development test whose workspace is building
   const attemptsAllowed = isExt ? 2 : 1;
+  const recordAttempt = (t) => {
+    const prev = progress.tests[t.id];
+    const score = Math.max(prev?.score ?? 0, demoTestScore());
+    set('tests', t.id, { count: t.used + 1, last: new Date().toISOString(), score });
+  };
   const pctLabel = Math.round(TEST_UNLOCK_AT * 100);
 
   // Module Tests: one stage per unit (in lecture order), unlocked one after another
@@ -837,9 +844,9 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
               className="dx-btn dx-btn-primary"
               disabled={!agreed}
               onClick={() => {
-                const prev = progress.tests[active.id];
-                const score = Math.max(prev?.score ?? 0, demoTestScore());
-                set('tests', active.id, { count: active.used + 1, last: new Date().toISOString(), score });
+                // development tests run in a project workspace: build it first, timer starts after
+                if (mod.id === 'development') { setBootTest(active); setActive(null); return; }
+                recordAttempt(active);
                 setActive(null);
               }}
             >
@@ -847,6 +854,14 @@ const TestTab = ({ mod, subject, ctx, isExt }) => {
             </button>
           </div>
         </Dialog>
+      )}
+      {bootTest && (
+        <DashboardWorkspaceBoot
+          mode="test"
+          title={bootTest.name}
+          onReady={() => { recordAttempt(bootTest); setBootTest(null); }}
+          onCancel={() => setBootTest(null)}
+        />
       )}
     </section>
   );

@@ -1,0 +1,299 @@
+/* Workspace boot screen (DashboardWorkspaceBoot.jsx). Sits inside .dx, so it
+   follows the dashboard's light and dark tokens. */
+
+.wsb {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 22%, var(--accent-soft), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  animation: wsb-in 0.3s ease;
+}
+@keyframes wsb-in { from { opacity: 0; } }
+
+/* top bar */
+.wsb-bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--topbar);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.wsb-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card);
+  font-size: 0.85rem; font-weight: 500;
+  cursor: pointer;
+}
+.wsb-back:hover { background: var(--card-hover); }
+.wsb-logo { width: 24px; height: 24px; }
+.wsb-bar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.wsb-status {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.8rem; color: var(--muted);
+  white-space: nowrap;
+}
+.wsb-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: wsb-blink 1.2s ease-in-out infinite; }
+.wsb-status.is-ready { color: var(--ok); }
+.wsb-status.is-ready i { background: var(--ok); animation: none; }
+@keyframes wsb-blink { 50% { opacity: 0.3; } }
+
+/* body */
+.wsb-main {
+  display: flex; flex-direction: column; align-items: center; gap: 36px;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 56px 20px 112px;
+}
+
+/* the stage: heading, graphic and progress sit straight on the page, no card */
+.wsb-stage { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+.wsb-stage h1 { font-size: clamp(1.5rem, 2vw + 0.9rem, 2rem); letter-spacing: -0.02em; }
+.wsb-sub { margin: 6px 0 0; color: var(--muted); }
+
+.wsb-pipe {
+  display: flex; align-items: flex-start;
+  width: 100%;
+  margin: 40px 0 28px;
+  padding: 0;
+  list-style: none;
+}
+.wsb-node { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1; }
+.wsb-node-ic {
+  position: relative; z-index: 1;
+  display: grid; place-items: center;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text-dim);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 18px -10px var(--shadow);
+  transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+.wsb-node-label { margin-top: 10px; font-size: 0.8rem; color: var(--text-dim); transition: color 0.35s ease; }
+.wsb-node.is-done .wsb-node-ic { background: var(--ok); color: #FFFFFF; box-shadow: 0 0 0 4px var(--ok-soft); }
+.wsb-node.is-done .wsb-node-label { color: var(--muted); }
+.wsb-node.is-run .wsb-node-ic {
+  background: var(--accent); color: #FFFFFF;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 6px var(--accent-soft), 0 10px 30px -8px var(--accent);
+  animation: wsb-breathe 1.6s ease-in-out infinite;
+}
+.wsb-node.is-run .wsb-node-label { color: var(--text); font-weight: 600; }
+@keyframes wsb-breathe { 50% { box-shadow: 0 0 0 14px transparent, 0 10px 30px -8px var(--accent); } }
+
+/* the wire runs from the previous station's centre to this one's */
+.wsb-wire {
+  position: absolute;
+  top: 27px; right: 50%;
+  width: 100%; height: 2px;
+  background: var(--line);
+}
+.wsb-wire-fill { position: absolute; inset: 0 auto 0 0; background: var(--ok); transition: width 0.3s linear; }
+.wsb-node.is-run .wsb-wire-fill { background: var(--accent); }
+/* packets flowing toward the station at work */
+.wsb-dot {
+  position: absolute; top: -2px; left: 0;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: wsb-flow 1.5s linear infinite;
+}
+.wsb-dot:nth-of-type(2) { animation-delay: 0.5s; }
+.wsb-dot:nth-of-type(3) { animation-delay: 1s; }
+@keyframes wsb-flow { from { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { left: calc(100% - 6px); opacity: 0; } }
+
+/* progress */
+.wsb-progress { width: min(440px, 100%); }
+.wsb-progress-track { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.wsb-progress-track span {
+  display: block; height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transition: width 0.3s linear;
+}
+.wsb-progress-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wsb-now { color: var(--text-2); animation: wsb-rise 0.3s ease; }
+@keyframes wsb-rise { from { opacity: 0; transform: translateY(4px); } }
+.wsb-go { min-height: 44px; padding: 0 22px; animation: wsb-rise 0.3s ease; }
+
+/* game card */
+.wsb-card {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+/* ── games (WorkspaceGames.jsx) ── */
+.wsg-head { display: flex; align-items: center; gap: 10px; min-height: 30px; margin-bottom: 12px; }
+.wsg-head h3 { font-size: 0.95rem; font-weight: 600; }
+.wsg-back {
+  display: grid; place-items: center;
+  width: 28px; height: 28px; padding: 0;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); color: var(--muted);
+  cursor: pointer;
+}
+.wsg-back:hover { background: var(--card-hover); color: var(--text); }
+.wsg-stats { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wsg-stats b { font-size: 1.05rem; color: var(--text); }
+.wsg-clock { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
+.wsg-lives { display: inline-flex; gap: 3px; color: var(--line-strong); }
+.wsg-lives .is-on { color: #E5484D; fill: #E5484D; }
+
+/* picker */
+.wsg-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wsg-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 20px 10px 16px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+#root .wsg-tile { border-radius: 10px !important; }
+.wsg-tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 24px -16px var(--shadow); }
+.wsg-tile:active { transform: translateY(0); }
+.wsg-tile-ic {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+}
+.wsg-tile b { font-size: 0.9rem; }
+.wsg-tile span:last-child { font-size: 0.78rem; color: var(--muted); }
+
+/* plain play area: page background with a faint dot grid */
+.wsg-field {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dots) 1px, transparent 1px);
+  background-size: 18px 18px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  user-select: none;
+  touch-action: none;
+}
+.wsg-field.is-live { cursor: crosshair; }
+.wsg-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wsg-cover {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 0 24px;
+  text-align: center;
+}
+.wsg-cover strong { font-size: 1rem; }
+.wsg-cover span { max-width: 340px; font-size: 0.85rem; color: var(--muted); }
+
+/* bug squash */
+#root .wsg-bug {
+  position: absolute;
+  display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50% !important;
+  background: rgba(229, 72, 77, 0.12);
+  cursor: crosshair;
+  transform: translate(-50%, -50%);
+  animation: wsg-bug-in 0.18s ease-out, wsg-wiggle 0.5s ease-in-out 0.18s infinite alternate;
+}
+#root .wsg-bug:hover { background: rgba(229, 72, 77, 0.24); }
+@keyframes wsg-bug-in { from { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } }
+@keyframes wsg-wiggle { from { transform: translate(-50%, -50%) rotate(-10deg); } to { transform: translate(-50%, -50%) rotate(10deg); } }
+.wsg-pop {
+  position: absolute;
+  color: var(--ok); font-weight: 700;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: wsg-pop 0.6s ease-out forwards;
+}
+@keyframes wsg-pop { to { transform: translate(-50%, -160%); opacity: 0; } }
+
+/* tic-tac-toe */
+.wsg-ttt-field { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.wsg-ttt { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 6px; }
+#root .wsg-cell {
+  display: grid; place-items: center;
+  padding: 0;
+  border: 1px solid var(--line); border-radius: 8px !important;
+  background: var(--card);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+#root .wsg-cell:not(:disabled):hover { border-color: var(--accent); background: var(--accent-soft); }
+#root .wsg-cell:disabled { cursor: default; }
+#root .wsg-cell.is-win { border-color: var(--ok); background: var(--ok-soft); }
+.wsg-x, .wsg-o { position: relative; display: block; width: 26px; height: 26px; animation: wsg-bug-in 0.18s ease-out; }
+.wsg-x::before, .wsg-x::after {
+  content: ''; position: absolute; top: 50%; left: 0;
+  width: 100%; height: 4px; border-radius: 2px;
+  background: var(--accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+.wsg-x::after { transform: translateY(-50%) rotate(-45deg); }
+.wsg-o { border: 4px solid var(--text-2); border-radius: 50%; }
+.wsg-ttt-side { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 200px; }
+.wsg-ttt-kobi { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 500; }
+
+/* bug blaster */
+.wsg-fall, .wsg-shot, .wsg-boom, .wsg-ship { position: absolute; pointer-events: none; transform: translate(-50%, -50%); }
+.wsg-shot { width: 3px; height: 12px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.wsg-boom {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: wsg-boom 0.5s ease-out forwards;
+}
+@keyframes wsg-boom { from { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } }
+.wsg-ship { top: auto; bottom: 4px; transform: translateX(-50%); filter: drop-shadow(0 4px 8px var(--accent-soft)); }
+
+@media (max-width: 560px) {
+  .wsg-pick { gap: 8px; }
+  .wsg-tile { padding: 16px 6px 12px; }
+  .wsg-tile span:last-child { display: none; }
+  .wsg-ttt-field { flex-direction: column; gap: 12px; }
+  .wsg-ttt-side { align-items: center; max-width: none; }
+  .wsg-ttt { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); }
+  .wsg-field.wsg-ttt-field { height: 280px; }
+}
+
+.wsb-fine { margin: -20px 0 0; font-size: 0.8rem; color: var(--text-dim); text-align: center; }
+
+/* Kobi tip, bottom right */
+.wsb-kobi {
+  position: fixed; right: 20px; bottom: 20px; z-index: 3;
+  display: flex; align-items: center; gap: 10px;
+  max-width: 300px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 10px 30px -12px var(--shadow);
+  font-size: 0.82rem;
+}
+.wsb-kobi p { margin: 0; color: var(--text-2); animation: wsb-rise 0.3s ease; }
+
+@media (max-width: 560px) {
+  .wsb-main { padding-top: 36px; gap: 28px; }
+  .wsb-bar-title { display: none; }
+  .wsb-node-ic { width: 44px; height: 44px; }
+  .wsb-wire { top: 21px; }
+  .wsb-node-label { font-size: 0.72rem; }
+  .wsb-kobi { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsb, .wsb *, .wsb *::before, .wsb *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

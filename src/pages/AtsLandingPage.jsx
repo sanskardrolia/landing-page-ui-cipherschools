@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import './ResumePage.css';
 import './AtsLandingPage.css';
+import PlusPill from '../components/PlusPill';
+import PlusRoundsPath from '../components/PlusRoundsPath';
 
 const SCAN_PATH = '/resume/ats-checker/scan';
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -376,6 +378,7 @@ const AtsLandingPage = () => {
 
   return (
     <div className="rs-page ats-lp">
+      <PlusPill page="ats" avoid=".rs-plus-section" />
 
       {/* ── HERO: what this is + the upload field ── */}
       <section className="ats-lp-hero" ref={heroRef}>
@@ -714,6 +717,26 @@ const AtsLandingPage = () => {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* ── PLUS: a good score gets the shortlist; the rounds come next ── */}
+      <section className="rs-section rs-plus-section" aria-labelledby="ats-lp-plus">
+        <div className="rs-plus">
+          <div className="rs-plus-text">
+            <span className="rs-atsb-label">After the shortlist</span>
+            <h2 className="rs-atsb-title" id="ats-lp-plus">
+              A high ATS score gets you shortlisted. <span className="rs-accent-text">Plus</span> gets you through the rounds.
+            </h2>
+            <p className="rs-atsb-desc">
+              Three rounds come next. Plus prepares you for every one.
+            </p>
+            <Link to="/premium" className="rs-btn rs-btn--primary">
+              <span>Upgrade to Plus</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+          <PlusRoundsPath first="ats" />
+        </div>
       </section>
 
       {/* ── FAQ ── */}

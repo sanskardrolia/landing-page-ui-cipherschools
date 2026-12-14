@@ -1578,3 +1578,46 @@ select.rb-input {
 /* Spacing + icon-only cancel */
 .rb-title-edit { gap: 10px; }
 .rb-title-action--cancel { width: 24px; padding: 0; justify-content: center; }
+
+/* ── Plus tip in the Experience and Projects editors ── */
+.rb-plus-tip {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 10px;
+  align-items: start;
+  margin-top: 14px;
+  padding: 12px 36px 12px 12px;
+  border: 1px solid rgba(243, 145, 46, 0.35);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #FFF7EE 0%, #FFFFFF 100%);
+}
+.rb-plus-tip-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--rb-brand);
+  color: #FFFFFF;
+  font-size: 11px; font-weight: 700;
+  white-space: nowrap;
+}
+.rb-plus-tip-text { display: flex; flex-direction: column; gap: 2px; font-size: 0.86rem; line-height: 1.45; color: var(--rb-body); }
+.rb-plus-tip-text b { font-weight: 600; color: var(--rb-ink); }
+.rb-plus-tip-cta {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.86rem; font-weight: 600;
+  color: var(--rb-brand-hover);
+  text-decoration: none;
+}
+.rb-plus-tip-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rb-plus-tip-x {
+  position: absolute; top: 8px; right: 8px;
+  display: grid; place-items: center;
+  width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 4px;
+  background: none; color: var(--rb-faint); cursor: pointer;
+}
+.rb-plus-tip-x:hover { background: var(--rb-brand-soft); color: var(--rb-ink); }
+@media print { .rb-plus-tip { display: none !important; } }

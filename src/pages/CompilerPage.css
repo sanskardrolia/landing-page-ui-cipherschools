@@ -4812,3 +4812,55 @@ ol.wb-features-row {
     margin-bottom: 28px;
   }
 }
+
+/* ── Plus section: what companies check that a compiler doesn't ── */
+.oc-plus-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border: 1px solid rgba(243, 145, 46, 0.35);
+  border-radius: 999px;
+  background: rgba(243, 145, 46, 0.1);
+  color: #1F2937;
+  font-size: 0.8rem; font-weight: 600;
+}
+.oc-plus-pill svg { color: #E27E1D; }
+.oc-plus-sub { max-width: 620px; margin: 12px auto 0; color: #475569; font-size: 1rem; line-height: 1.6; }
+.oc-plus-ic {
+  display: grid; place-items: center;
+  width: 38px; height: 38px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: rgba(243, 145, 46, 0.1);
+  color: #E27E1D;
+}
+a.hero-btn-primary { text-decoration: none; }
+/* like the steps: no hidden swipe cards; three across on tablets, stacked on phones */
+@media (max-width: 900px) {
+  .wb-features-row.oc-plus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; gap: 14px; margin-inline: 0; padding-bottom: 0; }
+  .wb-features-row.oc-plus-grid > li { flex: none; min-width: 0; }
+}
+@media (max-width: 768px) {
+  .wb-features-row.oc-plus-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Plus line under the editor output, after a run ── */
+.oc-run-plus {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(243, 145, 46, 0.35);
+  border-radius: 6px;
+  background: #FFF7EE;
+  font-size: 0.78rem; line-height: 1.4; color: #334155;
+  text-decoration: none;
+}
+.oc-run-plus-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #F3912E; color: #FFFFFF;
+  font-size: 10px; font-weight: 700;
+}
+.oc-run-plus-cta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: #C2410C; }
+.oc-run-plus:hover .oc-run-plus-cta { text-decoration: underline; text-underline-offset: 3px; }

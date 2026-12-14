@@ -114,6 +114,40 @@
 }
 .rfp-success p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
 
+/* Plus card at the top of the panel, right after download */
+.rfp-plus {
+  margin: 4px 24px 8px;
+  padding: 16px;
+  border: 1px solid rgba(243, 145, 46, 0.35);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #FFF7EE 0%, #FFFFFF 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rfp-plus-tag {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F3912E;
+  color: #FFFFFF;
+  font-size: 11px; font-weight: 700;
+}
+.rfp-plus-title { margin: 0; font-size: 0.98rem; font-weight: 700; color: #111827; line-height: 1.35; }
+.rfp-plus-sub { margin: 0; font-size: 0.84rem; color: #4B5563; line-height: 1.45; }
+.rfp-plus-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; padding: 0; list-style: none; }
+.rfp-plus-list li {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid #E5E7EB;
+  border-radius: 999px;
+  background: #FFFFFF;
+  font-size: 0.78rem; font-weight: 600; color: #1F2937;
+}
+.rfp-plus-list svg { color: #E27E1D; }
+.rfp-plus-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+
 @media print {
   .rfp-backdrop, .rfp-panel { display: none !important; }
 }

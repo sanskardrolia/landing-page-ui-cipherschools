@@ -50,25 +50,25 @@ export const NUMBERS = [
 export const FEATURES = [
   { id: 'kobi', eyebrow: 'At every step · Kobi', title: 'Not a chatbot. Your companion.', text: 'We built Kobi, your A.I. companion, into every step of your learning: lectures, practice, proctored tests and mock interviews.',
     points: ['Quizzes and explains in lectures', 'Hints in practice, never answers', 'Shows where you lost marks'],
-    cta: { label: 'Try Kobi free' }, visual: 'kobi-journey' },
+    visual: 'kobi-journey' },
   { id: 'lectures', eyebrow: 'Step 1 · Lecture', title: 'Learn each concept in order', text: 'Short lectures, one unit at a time. Kobi explains any part again, or quizzes you before you move on.',
     points: ['Hand-curated order', 'Notes with every lecture', 'Kobi re-explains and quizzes you'],
-    cta: { label: 'Watch a free lecture' }, visual: 'buddy' },
+    visual: 'buddy' },
   { id: 'dsa', eyebrow: 'Step 2 · Practice · DSA', title: 'Solve DSA right after you learn it', text: 'Problems for every unit, tagged with the companies that ask them. Stuck? Kobi gives a hint, never the answer.',
     points: ['1,200+ company-tagged problems', 'Problem of the Day', 'Hints from Kobi, not answers'],
-    cta: { label: 'Open DSA practice', to: '/practice' }, visual: 'practice' },
+    visual: 'practice' },
   { id: 'development', eyebrow: 'Step 2 · Practice · Development', title: 'Build and debug like on the job', text: 'Build features from a spec, fix failing code and design systems. When a test fails, ask Kobi for a hint.',
     points: ['Feature tasks from a spec', 'Debug failing code', 'HLD and LLD practice'],
-    cta: { label: 'Try a debugging problem' }, visual: 'development' },
+    visual: 'development' },
   { id: 'tests', eyebrow: 'Step 3 · Proctored test', title: 'Sit a real OA before the real OA', text: 'A timed, proctored test after every subject, so the first one never counts. Kobi then shows where you lost marks.',
     points: ['Fullscreen, webcam and mic on', 'Score the moment you submit', 'Kobi breaks down every mistake'],
-    cta: { label: 'Take a sample test' }, visual: 'proctored' },
+    visual: 'proctored' },
   { id: 'interview', eyebrow: 'Step 4 · Mock interview', title: 'Face an interviewer, not a mirror', text: 'DSA, system design, full stack and HR rounds, any time. Kobi marks every answer and tells you what to fix.',
     points: ['Start anytime, no booking', 'Company-specific rounds', 'Feedback from Kobi on every answer'],
-    cta: { label: 'Start a mock interview' }, visual: 'interview' },
+    visual: 'interview' },
   { id: 'rewards', eyebrow: 'Every day · Rewards', title: 'Show up daily, earn as you go', text: 'Daily missions, weekly targets and streaks earn CipherCoins, so the journey becomes a habit. Referrals earn wallet cash.',
     points: ['Daily missions', 'Weekly practice targets', '₹250 wallet cash per referral'],
-    cta: { label: 'See your missions' }, visual: 'rewards-dash' }
+    visual: 'rewards-dash' }
 ];
 
 /* Why: what goes wrong with how most students prepare today (the problem the plan answers) */

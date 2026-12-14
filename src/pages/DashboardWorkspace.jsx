@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   ChevronDown, ChevronLeft, ChevronUp, CircleCheck, Clock, Code, GripVertical, Lightbulb, Play, RotateCcw, Sparkles
 } from 'lucide-react';
@@ -10,6 +10,7 @@ import LectureAI from './DashboardLectureAI';
 import AiOrb from '../components/AiOrb';
 import { CompanyTags } from './PracticeCompanyLock';
 import { readCompanyUnlocks } from '../data/companyUnlock';
+import DashboardWorkspaceBoot from './DashboardWorkspaceBoot';
 
 /* ══════════════════════════════════════════════════════════════
    Coding workspace — /dashboard/m/:moduleId/practice/:itemId
@@ -23,6 +24,8 @@ const SUBS_KEY = 'cs_demo_submissions';
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
 
+// Development problems run in a real project workspace that takes 1–2 minutes to start,
+// so every time one opens, the setup screen shows first.
 const KIND_TITLE = { coding: 'Problem', debugging: 'Debugging', vibe: 'Vibe Coding', sql: 'SQL' };
 
 /* `free` (optional): a problem outside the plan's modules — the free DSA bank or a one-time
@@ -40,6 +43,10 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const isExt = probe ? subjectExtended(isExtendedPlan(planId), mod, probe.subject) : false;
   const found = mod ? findPracticeItem(mod, itemId, isExt) : null;
   const item = free ? free.item : found?.item;
+
+  const navigate = useNavigate();
+  const needsBoot = !free && mod?.id === 'development' && ['debugging', 'vibe'].includes(item?.kind);
+  const [booting, setBooting] = useState(needsBoot);
 
   const langs = item?.kind === 'coding' ? LANGUAGES : [{ id: item?.language, label: (item?.language || '').toUpperCase() }];
   const [lang, setLang] = useState(langs[0]?.id);
@@ -164,6 +171,14 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const examples = item.examples || [];
 
   return (
+    <>
+    {booting && (
+      <DashboardWorkspaceBoot
+        title={item.title}
+        onReady={() => setBooting(false)}
+        onCancel={() => navigate(backTo)}
+      />
+    )}
     <div className={`dx-ws ${aiOpen ? 'has-ai' : ''}`} ref={splitRef} style={{ '--ws-left': `${leftPct}%`, '--ws-ai': `${aiW}px` }}>
       {/* ── Left: problem / submissions ── */}
       <section className="dx-ws-left">
@@ -380,6 +395,7 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
         <LectureAI kind="problem" className="dx-ai-ws" lecture={{ title: item.title }} unitTitle={[found?.unit?.title, ...(item.topics || [])].filter(Boolean).join(' ')} onClose={() => setAiOpen(false)} />
       </aside>
     </div>
+    </>
   );
 };
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
 import { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato } from 'react-icons/si';
 import HeroFlow from '../components/HeroFlow';
@@ -203,12 +203,10 @@ const DevVisual = () => {
   );
 };
 
-const FeatureCta = ({ cta }) => {
-  const tryFree = useTryFree();
-  return cta.to
-    ? <Link to={cta.to} className="lp-btn lp-btn-outline">{cta.label} <ArrowRight size={16} className="lp-arrow" /></Link>
-    : <button type="button" className="lp-btn lp-btn-outline" onClick={tryFree}>{cta.label} <ArrowRight size={16} className="lp-arrow" /></button>;
-};
+/* every stack card ends with the same action: upgrade, which scrolls to the plans */
+const FeatureCta = () => (
+  <a href="#plans-section" className="lp-btn lp-btn-outline">Upgrade to Plus <ArrowRight size={16} className="lp-arrow" /></a>
+);
 
 const Feature = ({ f, flip }) => (
   <article className={`lp-card lp-feature ${flip ? 'is-flip' : ''}`} id={`built-${f.id}`}>
@@ -224,7 +222,7 @@ const Feature = ({ f, flip }) => (
       <ul className="lp-points">
         {f.points.map((pt) => <li key={pt}><Check size={15} aria-hidden="true" />{pt}</li>)}
       </ul>
-      <FeatureCta cta={f.cta} />
+      <FeatureCta />
     </div>
   </article>
 );

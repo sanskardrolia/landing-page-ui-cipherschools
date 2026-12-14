@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Star, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Code2, Mic, ShieldCheck, Sparkles, Star, X } from 'lucide-react';
 import './ResumeFeedbackPanel.css';
 
 const RATING_LABELS = {
@@ -11,6 +11,28 @@ const RATING_LABELS = {
 };
 
 const STORAGE_KEY = 'cs_resume_feedback';
+
+/* Right after download, the resume is done: point to the rounds that come next, in Plus */
+const PLUS_NEXT = [
+  { Icon: ShieldCheck, label: 'Proctored tests' },
+  { Icon: Code2, label: 'DSA practice' },
+  { Icon: Mic, label: 'Mock interviews' },
+];
+
+const PlusNext = () => (
+  <div className="rfp-plus">
+    <span className="rfp-plus-tag"><Sparkles size={12} /> Plus</span>
+    <p className="rfp-plus-title">Resume done. Now get ready for the interview.</p>
+    <p className="rfp-plus-sub">Your resume gets you shortlisted. Plus prepares you for the rounds that follow.</p>
+    <ul className="rfp-plus-list">
+      {PLUS_NEXT.map(({ Icon, label }) => <li key={label}><Icon size={14} /> {label}</li>)}
+    </ul>
+    {/* a new tab, so the resume stays open here */}
+    <a className="rfp-btn rfp-btn--primary rfp-plus-cta" href="/premium#plans" target="_blank" rel="noopener noreferrer">
+      Upgrade to Plus <ArrowRight size={15} />
+    </a>
+  </div>
+);
 
 const saveFeedback = (entry) => {
   try {
@@ -109,6 +131,8 @@ const ResumeFeedbackPanel = ({ open, onClose, prefill = {} }) => {
             <X size={18} />
           </button>
         </div>
+
+        <PlusNext />
 
         {submitted ? (
           <div className="rfp-success">

@@ -45,9 +45,22 @@ import {
   Eraser,
   HelpCircle,
   MoreHorizontal,
-  CircleAlert
+  CircleAlert,
+  ArrowRight,
+  Code2,
+  ShieldCheck,
+  Mic,
+  Sparkles
 } from 'lucide-react';
 import './CompilerPage.css';
+import PlusPill from '../components/PlusPill';
+
+// ── Plus: what companies check that a compiler doesn't ──
+const PLUS_CHECKS = [
+  { Icon: Code2, title: 'DSA practice', body: '1,200+ company-tagged problems, judged on test cases, not just "it runs".' },
+  { Icon: ShieldCheck, title: 'Proctored tests', body: 'Timed, webcam-on online assessments, like the real OA.' },
+  { Icon: Mic, title: 'Mock interviews', body: 'Explain your code to an interviewer and get feedback on your gaps.' },
+];
 
 // ── Language Icons (exact SVGs from screenshots) ──
 const CIcon = ({ size = 20 }) => (
@@ -1082,6 +1095,7 @@ const CompilerPage = () => {
 
   return (
     <div className="compiler-page-root">
+      <PlusPill page="compiler" avoid=".oc-plus-section" />
       
       {/* Toast Notification */}
       {toastMessage && (
@@ -1486,6 +1500,16 @@ const CompilerPage = () => {
 
     [Execution Finished in 0.08s - Exit Code: 0]`}
                             </pre>
+                            {/* right after a run: the next step after "it runs" */}
+                            <a
+                              className="oc-run-plus"
+                              href="/premium"
+                              onClick={() => track('oc_plus_cta_click', { section: 'editor_output' })}
+                            >
+                              <span className="oc-run-plus-tag"><Sparkles size={11} /> Plus</span>
+                              <span>It runs. Now solve it under a timer, on test cases, like the OA.</span>
+                              <span className="oc-run-plus-cta">Upgrade to Plus <ArrowRight size={13} /></span>
+                            </a>
                           </div>
                         )}
                       </div>
@@ -1794,6 +1818,34 @@ const CompilerPage = () => {
 
           </div>
 
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+         PLUS: a compiler tells you the code runs; companies check more
+         ───────────────────────────────────────────────────────────── */}
+      <section className="oc-section oc-plus-section" aria-labelledby="oc-plus-title">
+        <div className="capabilities-container">
+          <div className="section-head-center">
+            <span className="oc-plus-pill"><Sparkles size={13} /> CipherSchools Plus</span>
+            <h2 className="section-title" id="oc-plus-title">Your code runs. Is it <span className="headline-gradient">interview-ready?</span></h2>
+            <p className="oc-plus-sub">A compiler tells you your code runs. Companies check if it passes every test case, under a timer, and whether you can explain it. Plus trains you for all three.</p>
+          </div>
+          <ul className="wb-features-row oc-plus-grid">
+            {PLUS_CHECKS.map(({ Icon, title, body }) => (
+              <li key={title} className="wb-feature-card oc-plus-card">
+                <span className="oc-plus-ic" aria-hidden="true"><Icon size={18} /></span>
+                <h3 className="wb-feature-title">{title}</h3>
+                <p className="wb-feature-desc">{body}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="wb-features-cta">
+            <a className="hero-btn-primary" href="/premium" onClick={() => track('oc_plus_cta_click', { section: 'plus' })}>
+              <span>Upgrade to Plus</span>
+              <ChevronRight size={15} />
+            </a>
+          </div>
         </div>
       </section>
 

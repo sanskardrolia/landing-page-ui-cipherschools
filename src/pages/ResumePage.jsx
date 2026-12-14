@@ -12,8 +12,9 @@ import {
   PenLine,
   Wallet
 } from 'lucide-react';
-import ResumePlusBanner from '../components/ResumePlusBanner';
 import './ResumePage.css';
+import PlusPill from '../components/PlusPill';
+import PlusRoundsPath from '../components/PlusRoundsPath';
 
 // "Hustle vs ease" comparison: the usual resume pain, and how we remove it
 const HUSTLE_VS_EASE = [
@@ -128,8 +129,7 @@ const ResumePage = () => {
 
   return (
     <div className="rs-page">
-      <ResumePlusBanner context="landing" />
-
+      <PlusPill page="resume" avoid=".rs-plus-section" />
       {/* ── HERO ── */}
       <section className="rs-hero">
         <div className="rs-hero-copy">
@@ -346,6 +346,26 @@ const ResumePage = () => {
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── PLUS: after the shortlist ── */}
+      <section className="rs-section rs-plus-section" aria-labelledby="rs-plus-title">
+        <div className="rs-plus">
+          <div className="rs-plus-text">
+            <span className="rs-atsb-label">After the shortlist</span>
+            <h2 className="rs-atsb-title" id="rs-plus-title">
+              Your resume gets the interview. <span className="rs-accent-text">Plus</span> gets you through it.
+            </h2>
+            <p className="rs-atsb-desc">
+              Three rounds come next. Plus prepares you for every one.
+            </p>
+            <Link to="/premium" className="rs-btn rs-btn--primary">
+              <span>Upgrade to Plus</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+          <PlusRoundsPath first="resume" />
         </div>
       </section>
 

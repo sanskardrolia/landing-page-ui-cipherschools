@@ -1,0 +1,79 @@
+/* Pill-shaped Plus banner under the navbar pill (see PlusPill.jsx) */
+.plus-pill {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 990; /* under the navbar (1000) and its menus */
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 24px);
+  padding: 4px 4px 4px 6px;
+  border: 1px solid rgba(243, 145, 46, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px -12px rgba(90, 40, 0, 0.35), 0 1px 2px rgba(17, 24, 39, 0.06);
+  font-family: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -8px);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.plus-pill.is-shown { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+
+.plus-pill-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 2px 4px 2px 2px;
+  color: #1F2937;
+  font-size: 0.86rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.plus-pill-tag {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F3912E;
+  color: #FFFFFF;
+  font-size: 11px; font-weight: 700;
+}
+.plus-pill-long, .plus-pill-short { overflow: hidden; text-overflow: ellipsis; }
+.plus-pill-short { display: none; }
+.plus-pill-cta {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 0.8rem; font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+.plus-pill-link:hover .plus-pill-cta { background: #E27E1D; }
+#root .plus-pill-x {
+  flex: none;
+  display: grid; place-items: center;
+  width: 26px; height: 26px; padding: 0;
+  border: 0; border-radius: 50% !important;
+  background: none;
+  color: #9CA3AF;
+  cursor: pointer;
+}
+#root .plus-pill-x:hover { background: rgba(243, 145, 46, 0.12); color: #111827; }
+
+@media (max-width: 640px) {
+  .plus-pill-long { display: none; }
+  .plus-pill-short { display: inline; }
+  .plus-pill-link { gap: 8px; font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plus-pill { transition: opacity 0.2s ease; transform: translate(-50%, 0); }
+}
+@media print { .plus-pill { display: none !important; } }

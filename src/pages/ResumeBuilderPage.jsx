@@ -314,6 +314,43 @@ const AddButton = ({ onClick, children }) => (
 
 const EmptyNote = ({ children }) => <p className="rb-empty">{children}</p>;
 
+/* Plus tip inside the Experience and Projects editors. What it says follows what the
+   learner has filled in so far; hiding it keeps it hidden for the rest of the visit. */
+const PLUS_TIP_OFF = 'cs_rb_plus_tip_off';
+const plusTipFor = (key, resume) => {
+  if (key === 'experience') {
+    const jobs = resume.experience.filter((e) => e.employer || e.title).length;
+    return jobs === 0
+      ? { title: 'No internship yet?', body: 'Build real full-stack projects with Plus and list them under Projects. For freshers, they count as much as an internship.' }
+      : { title: 'Your experience gets you shortlisted.', body: 'Plus gets you through the rounds that follow, with DSA practice, proctored tests and mock interviews.' };
+  }
+  const built = resume.projects.filter((p) => p.title).length;
+  if (built === 0) return { title: 'Nothing to list here yet?', body: 'Build and deploy a MERN or Java project with Plus, then add it here with a live link.' };
+  if (built === 1) return { title: 'Recruiters look for 2 or 3 projects.', body: 'Build your next one with Plus: a full-stack app you deploy and can talk through in the interview.' };
+  return { title: 'Interviewers will ask about these projects.', body: 'Practise explaining them in a mock interview with Plus, before the real one.' };
+};
+
+const PlusTip = ({ section, resume }) => {
+  const [off, setOff] = useState(() => { try { return sessionStorage.getItem(PLUS_TIP_OFF) === '1'; } catch { return false; } });
+  if (off) return null;
+  const tip = plusTipFor(section, resume);
+  const hide = () => { try { sessionStorage.setItem(PLUS_TIP_OFF, '1'); } catch { /* storage off */ } setOff(true); };
+  return (
+    <aside className="rb-plus-tip" aria-label="CipherSchools Plus">
+      <span className="rb-plus-tip-tag"><Sparkles size={12} /> Plus</span>
+      <div className="rb-plus-tip-text">
+        <b>{tip.title}</b>
+        <span>{tip.body}</span>
+      </div>
+      {/* a new tab, so the resume stays open here */}
+      <a className="rb-plus-tip-cta" href="/premium#plans" target="_blank" rel="noopener noreferrer">
+        Upgrade to Plus <ChevronRight size={14} />
+      </a>
+      <button type="button" className="rb-plus-tip-x" onClick={hide} aria-label="Hide Plus tips"><X size={14} /></button>
+    </aside>
+  );
+};
+
 /* Number that counts to its new value */
 const AnimatedNumber = ({ value }) => {
   const [shown, setShown] = useState(value);
@@ -801,6 +838,7 @@ const ResumeBuilderPage = () => {
               </ItemCard>
             ))}
             <AddButton onClick={() => addItem('experience', emptyExperience)}>Add experience</AddButton>
+            <PlusTip section="experience" resume={resume} />
           </>
         );
 
@@ -852,6 +890,7 @@ const ResumeBuilderPage = () => {
               </ItemCard>
             ))}
             <AddButton onClick={() => addItem('projects', emptyProject)}>Add project</AddButton>
+            <PlusTip section="projects" resume={resume} />
           </>
         );
 
