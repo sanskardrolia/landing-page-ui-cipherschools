@@ -17,6 +17,7 @@ import ModuleView, { ProView } from './DashboardModuleView';
 import { PRO_TRACKS, PRO_ORDER } from '../data/proTracks';
 import DashboardPlayer from './DashboardPlayer';
 import DashboardWorkspace from './DashboardWorkspace';
+import DashboardMcq from './DashboardMcq';
 import DashboardMentorship from './DashboardMentorship';
 import { mentorCreditsLeft } from '../utils/mentorship';
 import { learningStats } from '../utils/learningStats';
@@ -131,9 +132,9 @@ const LearnerDashboardPage = () => {
 
   if (!enrollment) return <Navigate to="/premium" replace />;
 
-  // The lecture player and coding workspace take the full width, so the sidebar collapses
+  // The lecture player, coding workspace and MCQ practice take the full width, so the sidebar collapses
   const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname);
-  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice)|practice(?!\/(unlock|dsa-pro|programming-pro|sql-pro))|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
+  const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice|mcq)|practice(?!\/(unlock|dsa-pro|programming-pro|sql-pro))|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
 
   const sidebarCollapsed = onPlayer || (onFreePractice ? !practiceSidebar : collapsed);
   const planId = enrollment.planId;
@@ -176,6 +177,7 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/m/:moduleId" element={<ModuleRoute ctx={ctx} />} />
             <Route path="/dashboard/m/:moduleId/watch/:lectureId" element={<PlayerRoute ctx={ctx} />} />
             <Route path="/dashboard/m/:moduleId/practice/:itemId" element={<WorkspaceRoute ctx={ctx} />} />
+            <Route path="/dashboard/m/:moduleId/mcq/:itemId" element={<McqRoute ctx={ctx} />} />
             <Route path="/dashboard/course/:courseId" element={<DashboardCourse />} />
             <Route path="/dashboard/course/:courseId/watch/:lectureId" element={<CourseWatch ctx={ctx} />} />
             <Route path="/dashboard/course/:courseId/practice/:problemId" element={<CourseSolve ctx={ctx} />} />
@@ -237,6 +239,12 @@ const WorkspaceRoute = ({ ctx }) => {
   // Preview: only the open (first ~30%) practice problems can be solved
   if (ctx.preview && !previewOpen(ctx, moduleId, itemId)) return <Navigate to={`/dashboard/m/${moduleId}?tab=practice`} replace />;
   return <DashboardWorkspace key={itemId} ctx={ctx} />;
+};
+
+const McqRoute = ({ ctx }) => {
+  const { moduleId, itemId } = useParams();
+  if (ctx.preview && !previewOpen(ctx, moduleId, itemId)) return <Navigate to={`/dashboard/m/${moduleId}?tab=practice`} replace />;
+  return <DashboardMcq key={itemId} ctx={ctx} />;
 };
 
 const moduleProgress = (mod, progress) => {

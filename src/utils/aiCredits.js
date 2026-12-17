@@ -5,9 +5,9 @@ import { SHOW_DEMO_PROGRESS } from './demoActivity';
    Kobi credits: every question asked uses 1. A daily
    allowance that resets each day. Shared by every Kobi chat
    (lecture player + problem page), kept in sync across them.
-   Every credit is also logged ({ at, area, item, q }) for the credit
-   history page: area is 'video' (lecture player) or 'practice'
-   (problem page). Proctored tests and mock interviews never use credits.
+   Every credit is also logged ({ at, area, item, unit, kind, q }) for the
+   credit history page: area is 'video' (lecture player) or 'practice'
+   (problem page); kind is the answer Kobi gave (quiz, code or article). Proctored tests and mock interviews never use credits.
    DEMO: stored in this browser only; with SHOW_DEMO_PROGRESS on, a new
    log starts with a few sample entries from earlier days.
    ══════════════════════════════════════════════════════════════ */
@@ -34,22 +34,22 @@ const readTotal = () => {
 
 // sample history: questions on earlier days, so the history page can be tried
 const SAMPLE = [
-  [1, 'video', 'Two Pointers', 'Quiz me on this lecture'],
-  [1, 'video', 'Two Pointers', 'Explain it more simply'],
-  [1, 'practice', 'Pair Sum in a Sorted Array', 'Why does my loop never end?'],
-  [2, 'practice', 'Subsets', 'Why is my output all empty lists?'],
-  [2, 'practice', 'Subsets', 'Give me one more hint'],
-  [2, 'video', 'Recursion Basics', 'Show me the code'],
-  [4, 'video', 'Prefix Sums', 'When should I use prefix sums?'],
-  [5, 'practice', 'Valid Parentheses', 'Which data structure fits here?']
+  [1, 'video', 'Two Pointers', 'Arrays and Strings', 'quiz', 'Quiz me on this lecture'],
+  [1, 'video', 'Two Pointers', 'Arrays and Strings', 'article', 'Explain it more simply'],
+  [1, 'practice', 'Pair Sum in a Sorted Array', 'Arrays and Strings', 'article', 'Why does my loop never end?'],
+  [2, 'practice', 'Subsets', 'Recursion and Backtracking', 'article', 'Why is my output all empty lists?'],
+  [2, 'practice', 'Subsets', 'Recursion and Backtracking', 'article', 'Give me one more hint'],
+  [2, 'video', 'Recursion Basics', 'Recursion and Backtracking', 'code', 'Show me the code'],
+  [4, 'video', 'Prefix Sums', 'Arrays and Strings', 'article', 'When should I use prefix sums?'],
+  [5, 'practice', 'Valid Parentheses', 'Stacks and Queues', 'article', 'Which data structure fits here?']
 ];
 const seedLog = () => {
   if (!SHOW_DEMO_PROGRESS) return [];
-  const log = SAMPLE.map(([daysAgo, area, item, q], i) => {
+  const log = SAMPLE.map(([daysAgo, area, item, unit, kind, q], i) => {
     const d = new Date();
     d.setDate(d.getDate() - daysAgo);
     d.setHours(21 - i, 10 + i * 6, 0, 0);
-    return { at: d.toISOString(), area, item, q, sample: true };
+    return { at: d.toISOString(), area, item, unit, kind, q, sample: true };
   });
   try {
     localStorage.setItem(LOG_KEY, JSON.stringify(log));
@@ -76,14 +76,14 @@ export const useAiCredits = () => {
     window.addEventListener('storage', sync);
     return () => { window.removeEventListener(EVT, sync); window.removeEventListener('storage', sync); };
   }, []);
-  // what: { area: 'video' | 'practice', item: lecture or problem title, q: the question }
+  // what: { area: 'video' | 'practice', item: lecture or problem title, unit, kind: answer type, q: the question }
   const spend = (what = {}) => {
     const before = read();
     const next = Math.min(AI_DAILY_CREDITS, before + 1);
     const counted = next > before;
     const total = readTotal() + (counted ? 1 : 0);
     const nextLog = counted
-      ? [{ at: new Date().toISOString(), area: what.area === 'practice' ? 'practice' : 'video', item: what.item || '', q: what.q || '' }, ...readCreditLog()].slice(0, LOG_MAX)
+      ? [{ at: new Date().toISOString(), area: what.area === 'practice' ? 'practice' : 'video', item: what.item || '', unit: what.unit || '', kind: what.kind || '', q: what.q || '' }, ...readCreditLog()].slice(0, LOG_MAX)
       : readCreditLog();
     try {
       localStorage.setItem(KEY, JSON.stringify({ day: today(), used: next }));

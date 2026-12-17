@@ -519,6 +519,7 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
 
   const openItem = (item) => {
     if (WORKSPACE_KINDS.includes(item.kind)) navigate(`/dashboard/m/${mod.id}/practice/${item.id}`);
+    else if (item.kind === 'mcq') navigate(`/dashboard/m/${mod.id}/mcq/${item.id}`); // full-screen MCQ test page
     else setActive(item);
   };
 

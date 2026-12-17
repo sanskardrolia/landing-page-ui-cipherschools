@@ -114,11 +114,13 @@ const CodeBlock = ({ data }) => {
 const INTRO = { article: 'Here is the simple version:', quiz: 'Three quick questions. Tap an answer to check it.', code: 'Here is a snippet you can run right here:' };
 
 /* ── Chat ── */
-/* `kind`: 'lecture' (player) or 'problem' (coding workspace); `lecture` is anything with a title */
-const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = 'lecture', className = '' }) => {
+/* `kind`: 'lecture' (player) or 'problem' (coding workspace, MCQ practice); `lecture` is anything with a title.
+   Optional: `starters` replaces the first suggestions, `noun` is what the page calls the thing ("question"). */
+const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = 'lecture', className = '', starters: customStarters = null, noun = null }) => {
   const topic = lectureTopic(lecture.title, unitTitle);
-  const stages = STAGES(about);
-  const starters = about === 'problem' ? PROBLEM_STARTERS : STARTERS;
+  const what = noun || about;
+  const stages = STAGES(what);
+  const starters = customStarters || (about === 'problem' ? PROBLEM_STARTERS : STARTERS);
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(null); // the kind being prepared, or null
@@ -138,7 +140,7 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
 
   const ask = (label, kind = detectIntent(label)) => {
     if (busy || out || !label.trim()) return;
-    credits.spend({ area: about === 'problem' ? 'practice' : 'video', item: lecture.title, q: label.trim() });
+    credits.spend({ area: about === 'problem' ? 'practice' : 'video', item: lecture.title, unit: unitTitle || '', kind, q: label.trim() });
     setMsgs((m) => [...m, { id: `u${Date.now()}`, role: 'user', text: label.trim() }]);
     setText('');
     setBusy(kind);
@@ -158,7 +160,7 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
   const last = msgs[msgs.length - 1];
 
   return (
-    <section className={`dx-ai ${height ? 'is-sized' : ''} ${className}`} style={height ? { flexBasis: `${height}px` } : undefined} aria-label={`Ask Kobi about this ${about}`}>
+    <section className={`dx-ai ${height ? 'is-sized' : ''} ${className}`} style={height ? { flexBasis: `${height}px` } : undefined} aria-label={`Ask Kobi about this ${what}`}>
       <header className="dx-ai-head">
         <AiOrb size={30} thinking={!!busy} />
         <div>
@@ -218,7 +220,7 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
           {msgs.length === 0
             ? starters.map((st) => {
               const Icon = STARTER_ICON[st.kind];
-              return <button key={st.kind} type="button" onClick={() => ask(st.label, st.kind)}><Icon size={14} /> {st.label}</button>;
+              return <button key={st.label} type="button" onClick={() => ask(st.label, st.kind)}><Icon size={14} /> {st.label}</button>;
             })
             : FOLLOW_UPS[last.kind].map((f) => {
               const Icon = STARTER_ICON[f.kind];
@@ -228,7 +230,7 @@ const LectureAI = ({ lecture, unitTitle, onClose, height = null, kind: about = '
       )}
 
       <form className="dx-ai-input" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={out ? '0 credits · resets tomorrow' : `Ask anything about this ${about}`} disabled={out} aria-label={`Ask about this ${about}`} />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={out ? '0 credits · resets tomorrow' : `Ask anything about this ${what}`} disabled={out} aria-label={`Ask about this ${what}`} />
         <button type="submit" disabled={!text.trim() || !!busy} aria-label="Send"><ArrowUp size={16} /></button>
       </form>
     </section>
