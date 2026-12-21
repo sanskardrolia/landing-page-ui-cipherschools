@@ -14,6 +14,7 @@ import { WORKSPACE_KINDS, practiceForUnit, problemOfTheDay } from '../data/pract
 import { ADDITIONAL_META, INTERVIEW_PASS_PCT, TEST_AVG_PCT, demoTestScore, stageTests } from '../data/testBank';
 import { newInUnit } from '../data/newProblems';
 import { previewFree } from '../utils/previewAccess';
+import { attemptsFromActivity, mergeAttempts, readAttempts, whenLabel } from '../utils/practiceAttempts';
 import { PRO_TRACKS } from '../data/proTracks';
 import DashboardWorkspaceBoot from './DashboardWorkspaceBoot';
 
@@ -489,12 +490,28 @@ const ProblemOfTheDay = ({ mod, isExt, progress, preview: inPreview, free }) => 
   );
 };
 
+/* Last column of a practice row, as plain text: "Solved · 2 attempts · 3 days ago" */
+const LastAttempt = ({ a, done }) => {
+  const parts = [];
+  if (done) parts.push(<span key="s" className="dx-last-solved">Solved</span>);
+  if (a?.n) parts.push(a.n === 1 ? '1 attempt' : `${a.n} attempts`);
+  if (a?.last) parts.push(whenLabel(a.last));
+  if (!parts.length) return <span className="dx-last is-none">Not attempted</span>;
+  return (
+    <span className="dx-last" title={a?.last ? `Last attempted ${new Date(a.last).toLocaleDateString('en-IN', { dateStyle: 'medium' })}` : undefined}>
+      {parts.map((p, i) => <span key={i}>{i > 0 && <span className="dx-last-dot"> · </span>}{p}</span>)}
+    </span>
+  );
+};
+
 // Practice follows the Watch units one-to-one: same units, same order.
 const PracticeTab = ({ mod, subject, ctx, isExt }) => {
   const { progress, toggle } = ctx;
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [active, setActive] = useState(null);
+  const [log] = useState(readAttempts); // read on open: attempts happen on the MCQ / workspace pages
+  const attempts = mergeAttempts(log, attemptsFromActivity(progress.activity));
 
   const units = subject.units.map((u) => ({ unit: u, items: practiceForUnit(mod, u, isExt) }));
   // ?unit= (from "Practice <unit> Questions" in Lectures) opens that unit; else the first unfinished one
@@ -562,6 +579,7 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
                         <th scope="col">{workspace ? 'Problem Name' : 'Practice Set'}</th>
                         <th scope="col" className="dx-col-level">Level</th>
                         <th scope="col" className="dx-col-tags">{hasCompany ? 'Company' : 'Details'}</th>
+                        <th scope="col" className="dx-col-last">Last attempted</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -596,6 +614,7 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
                                     : <span className="dx-tag">{item.count} {item.noun}</span>}
                               </div>
                             </td>
+                            <td className="dx-col-last"><LastAttempt a={attempts[item.id]} done={done} /></td>
                           </tr>
                         );
                       })}

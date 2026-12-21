@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Award, CircleCheck, Circle, Eye, Lock, Printer, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Award, ChevronDown, CircleCheck, CirclePlay, ClipboardCheck, Eye, ListChecks, Lock, Mail, Mic, Printer, Share2, X } from 'lucide-react';
 import ModuleIcon from '../components/ModuleIcon';
 import { allLectures, moduleUnlocked, subjectExtended, subjectInterview, subjectTests } from '../data/learnerModules';
 import { practiceForUnit } from '../data/practiceBank';
@@ -22,6 +22,10 @@ import { SHOW_DEMO_PROGRESS } from '../utils/demoActivity';
 const SPLIT_BY_SUBJECT = ['dsa'];
 
 const fmt = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtShort = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/* One icon per criterion, for the compact progress chips on each card */
+const CRIT_ICON = { lectures: CirclePlay, practice: ListChecks, tests: ClipboardCheck, interview: Mic };
 
 const WATCH_PCT = 80;
 const PRACTICE_PCT = 80;
@@ -101,6 +105,59 @@ const CertificateArt = ({ mod, name, date, serial }) => (
   </div>
 );
 
+/* Share an earned certificate: LinkedIn, X, WhatsApp or email, from a small drop-down */
+const GLYPHS = {
+  linkedin: <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>,
+  x: <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z" /></svg>,
+  whatsapp: <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#25D366" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.81 11.81 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.49-8.41" /></svg>
+};
+
+const ShareMenu = ({ mod, serial }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
+  const url = 'https://www.cipherschools.com';
+  const text = `I just earned the ${mod.title} certificate from CipherSchools! Credential ID: ${serial}`;
+  const enc = encodeURIComponent;
+  const links = [
+    ['linkedin', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`],
+    ['x', 'X', `https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}`],
+    ['whatsapp', 'WhatsApp', `https://wa.me/?text=${enc(`${text} ${url}`)}`],
+    ['email', 'Email', `mailto:?subject=${enc(`My ${mod.title} certificate from CipherSchools`)}&body=${enc(`${text}\n\n${url}`)}`]
+  ];
+  return (
+    <div className="dx-cert-share" ref={ref}>
+      <button type="button" className="dx-btn dx-btn-primary dx-btn-sm" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Share2 size={14} /> Share <ChevronDown size={14} />
+      </button>
+      {open && (
+        <div className="dx-cert-share-menu" role="menu">
+          {links.map(([id, label, href]) => (
+            <a key={id} role="menuitem" href={href} target={id === 'email' ? undefined : '_blank'} rel="noopener noreferrer" onClick={() => setOpen(false)}>
+              <span className={`dx-share-ic is-${id}`}>{id === 'email' ? <Mail size={15} /> : GLYPHS[id]}</span> {label}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* Card thumbnail: a pared-down certificate (logo, title, module, seal) that reads at card size */
+const CertificateMini = ({ mod }) => (
+  <div className="dx-cert-mini" aria-hidden="true">
+    <img src="/cipherschools-logo.png" alt="" className="dx-cert-mini-logo" />
+    <span className="dx-cert-mini-kicker">Certificate</span>
+    <span className="dx-cert-mini-mod">{mod.title}</span>
+    <span className="dx-cert-mini-seal"><Award size={14} /></span>
+  </div>
+);
+
 const DashboardCertificates = ({ ctx }) => {
   const name = ctx.preview ? 'Your name' : ctx.enrollment.learner?.name?.trim() || 'Learner';
   const mods = ctx.preview ? ctx.modules : ctx.modules.filter((m) => moduleUnlocked(m, ctx.planId, ctx.devTrack));
@@ -160,8 +217,8 @@ const DashboardCertificates = ({ ctx }) => {
           return (
             <article key={mod.certId} className={`dx-card dx-cert-card ${earned ? 'is-earned' : ''}`}>
               <div className="dx-cert-thumb">
-                <CertificateArt mod={mod} name={name} date={date} serial={serial} />
-                {!earned && <span className="dx-cert-veil"><Lock size={16} /> {ctx.preview ? 'Earned with a plan' : `${pct}% complete`}</span>}
+                <CertificateMini mod={mod} />
+                {!earned && <span className="dx-cert-lock" title={ctx.preview ? 'Earned with a plan' : 'Locked'}><Lock size={13} /></span>}
               </div>
               <div className="dx-cert-body">
                 <div className="dx-cert-title">
@@ -169,21 +226,29 @@ const DashboardCertificates = ({ ctx }) => {
                   <h3>{mod.title}</h3>
                 </div>
                 {earned ? (
-                  <>
-                    <p className="dx-cert-status ok"><CircleCheck size={14} /> Earned {fmt(date)}{sample && <span className="dx-cert-sample">Sample</span>}</p>
-                    <div className="dx-cert-actions">
-                      <button type="button" className="dx-btn dx-btn-primary dx-btn-sm" onClick={() => setOpen({ mod, date, serial })}><Eye size={14} /> View</button>
-                    </div>
-                  </>
+                  <div className="dx-cert-earned">
+                    <p className="dx-cert-status ok"><CircleCheck size={14} /> {fmtShort(date)}{sample && <span className="dx-cert-sample">Sample</span>}</p>
+                    <button type="button" className="dx-btn dx-btn-primary dx-btn-sm" onClick={() => setOpen({ mod, date, serial })}><Eye size={14} /> View</button>
+                  </div>
                 ) : (
-                  <ul className="dx-cert-req">
-                    {req.list.map((c) => (
-                      <li key={c.key} className={c.ok ? 'ok' : ''}>
-                        {c.ok ? <CircleCheck size={14} /> : <Circle size={14} />}
-                        {c.short} <span>{c.done}/{c.total}{c.unit ? ` ${c.total === 1 ? c.unit.replace(/s$/, '') : c.unit}` : ''}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <div className="dx-cert-progress" aria-label={`${pct}% complete`}>
+                      <span className="dx-cert-bar"><i style={{ width: `${pct}%` }} /></span>
+                      <span className="dx-cert-pct">{pct}%</span>
+                    </div>
+                    <ul className="dx-cert-chips">
+                      {req.list.map((c) => {
+                        const Icon = CRIT_ICON[c.key];
+                        return (
+                          <li key={c.key} className={c.ok ? 'ok' : ''} title={`${c.short}: ${c.done}/${c.total}`}>
+                            {c.ok ? <CircleCheck size={13} /> : <Icon size={13} />}
+                            <span>{c.done}/{c.total}</span>
+                            <span className="dx-sr">{c.short}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
                 )}
               </div>
             </article>
@@ -197,6 +262,7 @@ const DashboardCertificates = ({ ctx }) => {
             <div className="dx-cert-view-bar">
               <strong>{open.mod.title}</strong>
               <div>
+                <ShareMenu mod={open.mod} serial={open.serial} />
                 <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => window.print()}><Printer size={14} /> Print / Save PDF</button>
                 <button type="button" className="dx-icon-btn" onClick={() => setOpen(null)} aria-label="Close"><X size={18} /></button>
               </div>

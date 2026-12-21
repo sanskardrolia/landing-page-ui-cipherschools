@@ -20,6 +20,7 @@ import DashboardWorkspaceBoot from './DashboardWorkspaceBoot';
    ══════════════════════════════════════════════════════════════ */
 
 const CODE_KEY = 'cs_demo_code';
+import { recordAttempt } from '../utils/practiceAttempts';
 const SUBS_KEY = 'cs_demo_submissions';
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
@@ -162,6 +163,7 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
     const all = readJSON(SUBS_KEY);
     all[itemId] = next;
     writeJSON(SUBS_KEY, all);
+    recordAttempt(itemId);
     if (free) free.onSolved(item.id); else set('practice', item.id, true);
     setConsoleOpen(true);
     setConsoleTab('result');

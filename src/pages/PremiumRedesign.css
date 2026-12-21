@@ -398,7 +398,7 @@
   .pr-final { padding: 44px 20px; }
   .pr-sticky { padding: 0 12px; }
   .pr-sticky-inner { gap: 10px; }
-  .pr-sticky-timer, .pr-sticky-price s, .pr-sticky-off { display: none; }
+  .pr-sticky-timer, .pr-sticky-price s, .pr-sticky-off, .pr-sticky-billed { display: none; }
   .pr-clock-cell { min-width: 40px; }
 }
 
@@ -681,15 +681,20 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-pc-was { margin: 22px 0 0 !important; font-size: 0.85rem; }
 .pr-pc-was s { color: var(--faint); }
 .pr-pc-was span { margin-left: 4px; padding: 2px 6px; border-radius: 4px; background: var(--ok-soft); font-size: 0.72rem; font-weight: 700; color: var(--ok); }
+.pr-pc-was.is-free span { margin-left: 0; background: var(--line, #EEEDEA); color: var(--muted); }
 .pr-pc-price { margin: 4px 0 0 !important; font-size: 0.85rem; color: var(--muted); }
 .pr-pc-price strong { margin-right: 2px; font-size: 2.3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .pr-pc-month { margin: 6px 0 0 !important; font-size: 0.8rem; color: var(--muted); }
+.pr-pc-month strong { font-weight: 700; color: var(--ink); }
 .pr-pc-btn { margin-top: auto; height: 42px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--ink); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .pr-pc-was + .pr-pc-price + .pr-pc-month + .pr-pc-btn { margin-top: 18px; }
 /* Kobi A.I. credits on each card: a small accent line under the price */
 .pr-pc-kobi { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 14px 0 0 !important; padding: 4px 10px; border-radius: 999px; background: #FFF1E3; font-size: 0.78rem; font-weight: 600; color: var(--accent-dark); }
 .pr-pc-kobi svg { color: var(--accent); }
 .pr-pc-month + .pr-pc-kobi + .pr-pc-btn { margin-top: 18px; }
+/* keep every plan's button on one line across the row, however long its price lines run */
+.pr-pc-kobi { margin-bottom: 18px !important; }
+.pr-pc-month + .pr-pc-kobi + .pr-pc-btn { margin-top: auto; }
 .pr-pc-btn:hover { border-color: var(--ink); }
 .pr-pc-btn.is-primary { border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(243, 145, 46, 0.28); }
 .pr-pc-btn.is-primary:hover { background: var(--accent-dark); }
@@ -732,6 +737,7 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-ct-group th { padding: 30px 0 10px !important; text-align: left; font-size: 0.74rem !important; font-weight: 700 !important; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted) !important; }
 .pr-ct-ai { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #FFF1E3; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; color: var(--accent-dark); vertical-align: 1px; }
 .pr-ct-val { font-size: 0.9rem; color: var(--text); }
+.pr-ct-limited { display: inline-block; padding: 2px 8px; border-radius: 4px; background: #FFF1E3; font-size: 0.74rem; font-weight: 600; color: var(--accent-dark); white-space: nowrap; }
 .pr-ctable .pr-yes { color: var(--ok); }
 .pr-ctable .pr-no { color: #CFCBC4; }
 
@@ -755,5 +761,19 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
   .pr-ct-id { flex-direction: column; align-items: center; }
   .pr-ct-btn { height: 26px; padding: 0 10px; font-size: 0.7rem; }
   .pr-ct-val { font-size: 0.74rem; }
+  .pr-ct-limited { padding: 2px 5px; font-size: 0.64rem; white-space: normal; line-height: 1.25; }
+  .pr-ct-btn { white-space: nowrap; padding: 0 8px; }
   .pr-ct-group th { padding-top: 22px !important; }
 }
+
+/* Payment methods under the plan buttons */
+.pr-pc-pay { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 0 0 !important; font-size: 0.72rem; color: var(--muted); text-align: center; }
+.pr-pc-pay.is-free { min-height: 44px; justify-content: flex-start; }
+.pr-pay-marks { display: inline-flex; align-items: center; gap: 5px; }
+.pr-pay-mark { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 34px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 0.62rem; font-weight: 800; line-height: 1; }
+.pr-pay-mark.is-upi { position: relative; gap: 2px; color: #5F6368; font-style: italic; letter-spacing: 0.02em; }
+.pr-pay-mark.is-upi i { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid #097939; box-shadow: none; }
+.pr-pay-mark.is-upi i::after { content: ''; }
+.pr-pay-mark.is-visa { color: #1A1F71; font-style: italic; font-size: 0.7rem; letter-spacing: 0.01em; }
+.pr-pay-mark.is-rupay { color: #1B3F8F; font-style: italic; }
+.pr-pay-mark.is-rupay b { color: #F37021; font-weight: 800; }

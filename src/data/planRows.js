@@ -2,6 +2,9 @@ import { MENTOR_CREDITS_INCLUDED } from './learnerModules';
 
 /* Kobi A.I. credits included with each plan (Core's internal id is 'starter') */
 export const KOBI_CREDITS = { starter: 10000, plus: 20000, compete: 40000 };
+
+/* Free Starter plan (pricing page only): its Kobi credits */
+export const FREE_KOBI_CREDITS = 1500;
 const credits = (id) => KOBI_CREDITS[id].toLocaleString('en-IN');
 
 /* Plan comparison, shared by the pricing page table and the dashboard plans pop-up.
@@ -19,6 +22,8 @@ export const PLAN_COMPARE = [
     ['Communication & Behavioural', null, [false, true, true]]
   ] },
   { group: 'Practice', rows: [
+    ['Programming questions', null, ['120', '120', true]],
+    ['SQL questions', null, ['200', '400', true]],
     ['DSA questions', 'Plus and Ultra add new questions every month', ['600', '1,200 + 20/mo', '2,000 + 30/mo']],
     ['Company tags on problems', null, [false, true, true]],
     ['HLD system design practice', null, [false, true, true]],
@@ -34,6 +39,23 @@ export const PLAN_COMPARE = [
     ['Kobi A.I. credits', 'Ask Kobi in lectures and practice', [credits('starter'), credits('plus'), credits('compete')], true]
   ] }
 ];
+
+/* The free Starter column on the pricing page, by row label (missing = not included).
+   'Limited access' / 'Limited' show as a tag. */
+const LIMITED_ACCESS = 'Limited access';
+export const FREE_COMPARE = {
+  DBMS: LIMITED_ACCESS,
+  'Data Structures & Algorithms': LIMITED_ACCESS,
+  'Full Stack Development': LIMITED_ACCESS,
+  'System Design': LIMITED_ACCESS,
+  'Programming questions': '120',
+  'SQL questions': '100',
+  'DSA questions': '300',
+  'HLD system design practice': 'Limited',
+  'Debugging practice': 'Limited',
+  'Feature development practice': 'Limited',
+  'Kobi A.I. credits': FREE_KOBI_CREDITS.toLocaleString('en-IN')
+};
 
 /* Flat list of the same rows (older callers) */
 export const PLAN_ROWS = PLAN_COMPARE.flatMap(({ rows }) => rows.map(([label, note, v]) => ({ label, note: note || undefined, v })));

@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, BadgePercent, BarChart2, Bot, Check, ChevronDown, CircleCheck, ClipboardCheck, ListChecks, Clock, Crown, Database, Eye,
-  Flame, Info, Laptop, Layers, Lock, Mic, Minus, PlayCircle, RefreshCw, ShieldCheck, Sparkles, Terminal,
-  Users, Workflow, X, Zap
+  ArrowRight, BadgePercent, Check, ChevronDown, CircleCheck, ClipboardCheck, ListChecks, Clock, Crown, Eye,
+  Flame, Info, Lock, Mic, Minus, PlayCircle, RefreshCw, ShieldCheck, Sparkles,
+  Users, X, Zap
 } from 'lucide-react';
 import { getEnrollment } from '../utils/enrollment';
-import { KOBI_CREDITS, PLAN_COMPARE } from '../data/planRows';
+import { FREE_COMPARE, FREE_KOBI_CREDITS, KOBI_CREDITS, PLAN_COL, PLAN_COMPARE } from '../data/planRows';
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
 import './PremiumRedesign.css';
@@ -23,22 +23,6 @@ const DSA_INFO_PLUS = {
   title: 'Data Structure & Algorithms',
   topics: ['Arrays', 'Strings', 'Hashing', 'Recursion', 'LinkedList', 'Stack', 'Queue', 'Tree', 'Binary Tree', 'Heaps', 'Graph', 'Dynamic Programming']
 };
-
-/* ── Individual modules (bento grid) ──
-   Pricing tiers: ₹1,599 foundational · ₹2,000 specialised · ₹2,500 flagship / full-build */
-const MODULE_INCLUDES = [
-  { label: 'Lectures', icon: PlayCircle },
-  { label: 'Practice Questions', icon: Terminal },
-  { label: 'Proctored Test', icon: ShieldCheck }
-];
-const MODULE_CARDS = [
-  { id: 'dsa', price: 2500, title: 'Data Structure & Algorithm', icon: Workflow, span: 'span-4' },
-  { id: 'cf', price: 1599, title: 'Computer Fundamentals', note: 'OS, CN, OOPs', icon: Laptop, span: 'span-2' },
-  { id: 'dbms', price: 1599, title: 'Database Management & System', icon: Database, span: 'span-2' },
-  { id: 'mern', price: 2500, title: 'Development', note: 'MERN Stack', icon: Layers, span: 'span-4' },
-  { id: 'sd', price: 2000, title: 'System Design', icon: BarChart2, span: 'span-3' },
-  { id: 'genai', price: 2000, title: 'Generative A.I.', icon: Bot, span: 'span-3' }
-];
 
 /* ── Shared offering building blocks (module → sub-offerings tree) ── */
 const aiAssistedTest = () => ({ text: 'AI Assisted Test', children: [{ text: 'Approach Based' }, { text: 'AI Literacy Based' }] });
@@ -292,7 +276,30 @@ const resetCard = (e) => {
   ['--rx', '--ry'].forEach((v) => e.currentTarget.style.setProperty(v, '0deg'));
 };
 
+/* Payment methods under each paid plan's button: UPI, cards (Visa, Mastercard, RuPay) and net banking.
+   Simple stand-in marks: swap in the official artwork from each network's brand kit when available. */
+const PayMethods = () => (
+  <div className="pr-pc-pay">
+    <span>Pay by UPI, card or net banking</span>
+    <span className="pr-pay-marks" role="img" aria-label="UPI, Visa, Mastercard and RuPay accepted">
+      <span className="pr-pay-mark is-upi" aria-hidden="true">UPI<i /></span>
+      <span className="pr-pay-mark is-visa" aria-hidden="true">VISA</span>
+      <span className="pr-pay-mark is-mc" aria-hidden="true">
+        <svg viewBox="0 0 24 15" width="22" height="14"><circle cx="8" cy="7.5" r="6.5" fill="#EB001B" /><circle cx="16" cy="7.5" r="6.5" fill="#F79E1B" /><path d="M12 2.4a6.5 6.5 0 0 1 0 10.2 6.5 6.5 0 0 1 0-10.2z" fill="#FF5F00" /></svg>
+      </span>
+      <span className="pr-pay-mark is-rupay" aria-hidden="true">Ru<b>Pay</b></span>
+    </span>
+  </div>
+);
+
+/* Pricing page columns: the free Starter plan, Core and Plus (Ultra is hidden on the pricing page) */
+const FREE_PLAN = { id: 'free', name: 'Starter', price: 0, priceFormatted: '₹0', monthlyPriceFormatted: '₹0', isPopular: false, isFree: true };
+const PRICING_PLANS = [FREE_PLAN, ...PLANS_12M_DATA.filter((p) => p.id !== 'compete')];
+const compareValue = (plan, label, v) => (plan.isFree ? (FREE_COMPARE[label] ?? false) : v[PLAN_COL[plan.id]]);
+const isLimited = (val) => typeof val === 'string' && val.startsWith('Limited');
+
 const PLAN_META = {
+  free: { Icon: Sparkles, tagline: 'Try every core subject, free', cta: 'Start for free' },
   starter: { Icon: Zap, tagline: 'Build strong CS & DSA foundations', cta: 'Get Core' },
   plus: { Icon: Flame, tagline: 'Everything you need to get placed', cta: 'Get Plus' },
   compete: { Icon: Crown, tagline: 'All-in: both tracks & 1:1 mentorship', cta: 'Get Ultra' }
@@ -460,11 +467,11 @@ export const PremiumHero = ({ actions, onCompare, onHome = false }) => {
               <span className="pr-oc-badge">{featured.id === 'plus' ? 'Most popular' : 'Best value'}</span>
             </div>
             <div className="pr-oc-price">
-              <strong>{featured.priceFormatted}</strong><span>/year</span>
+              <strong>{featured.monthlyPriceFormatted}</strong><span>/month</span>
               <s>{featured.originalPrice}</s>
               <span className="pr-oc-off">{featured.discount}</span>
             </div>
-            <p className="pr-oc-billed">Billed annually · only {featured.monthlyPriceFormatted}/month</p>
+            <p className="pr-oc-billed">Only if billed {featured.priceFormatted} annually</p>
             <ul className="pr-oc-points">
               {HERO_POINTS[featured.id].map((pt, i) => <li key={pt} style={{ '--i': i }}><Check size={15} /> {pt}</li>)}
             </ul>
@@ -495,7 +502,11 @@ export const PremiumHero = ({ actions, onCompare, onHome = false }) => {
 
 /* Pricing: the three plan cards, offer countdown and assurances, with the full-offering pop-up */
 export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false }) => {
-  const { planRelation, ctaLabel, handleOpenCheckout, offerOn, clock } = actions;
+  const { planRelation, ctaLabel, handleOpenCheckout, experience, enrollment, offerOn, clock } = actions;
+  // The free plan opens the dashboard; a paying learner already has everything in it
+  const freeRel = enrollment ? 'included' : 'new';
+  const relOf = (plan) => (plan.isFree ? freeRel : planRelation(plan.id));
+  const openPlan = (plan) => (plan.isFree ? experience() : handleOpenCheckout(plan));
   // The slim plan bar pins to the bottom of the screen once the plan cards have scrolled up
   // under the navbar, and only while the compare table is still on screen
   const cardsRef = useRef(null);
@@ -569,9 +580,9 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
                 ))}
               </ul>
             </div>
-            {PLANS_12M_DATA.map((plan) => {
+            {PRICING_PLANS.map((plan) => {
               const meta = PLAN_META[plan.id];
-              const rel = planRelation(plan.id);
+              const rel = relOf(plan);
               return (
                 <div key={plan.id} className="pr-pc-col">
                   <article className={`pr-pc ${plan.isPopular ? 'is-popular' : ''} ${rel === 'current' ? 'is-current' : ''}`}>
@@ -582,19 +593,32 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
                         : plan.isPopular && <span className="pr-pc-badge">Most popular</span>}
                     </div>
                     <p className="pr-pc-tag">{meta.tagline}</p>
-                    <p className="pr-pc-was"><s>{plan.originalPrice}</s> <span>{plan.discount}</span></p>
-                    <p className="pr-pc-price"><strong>{plan.priceFormatted}</strong> per year</p>
-                    <p className="pr-pc-month">Billed annually · only {plan.monthlyPriceFormatted}/month</p>
-                    {KOBI_CREDITS[plan.id] && (
-                      <p className="pr-pc-kobi"><Sparkles size={13} aria-hidden="true" /> {KOBI_CREDITS[plan.id].toLocaleString('en-IN')} Kobi A.I. credits</p>
+                    {plan.isFree ? (
+                      <>
+                        <p className="pr-pc-was is-free"><span>Free forever</span></p>
+                        <p className="pr-pc-price"><strong>₹0</strong></p>
+                        <p className="pr-pc-month">No payment needed</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="pr-pc-was"><s>{plan.originalPrice}</s> <span>{plan.discount}</span></p>
+                        <p className="pr-pc-price"><strong>{plan.monthlyPriceFormatted}</strong>/month</p>
+                        <p className="pr-pc-month">Only if billed <strong>{plan.priceFormatted}</strong> annually</p>
+                      </>
+                    )}
+                    {(plan.isFree || KOBI_CREDITS[plan.id]) && (
+                      <p className="pr-pc-kobi"><Sparkles size={13} aria-hidden="true" /> {(plan.isFree ? FREE_KOBI_CREDITS : KOBI_CREDITS[plan.id]).toLocaleString('en-IN')} Kobi A.I. credits</p>
                     )}
                     <button
                       type="button"
                       className={`pr-pc-btn ${plan.isPopular ? 'is-primary' : ''} ${rel === 'included' || rel === 'current' ? 'is-muted' : ''}`}
-                      onClick={() => handleOpenCheckout(plan)}
+                      onClick={() => openPlan(plan)}
                     >
-                      {ctaLabel(plan, meta.cta)}
+                      {plan.isFree ? (rel === 'included' ? 'Included in your plan' : meta.cta) : ctaLabel(plan, meta.cta)}
                     </button>
+                    {plan.isFree
+                      ? <p className="pr-pc-pay is-free">Upgrade any time, pay only the difference</p>
+                      : <PayMethods />}
                   </article>
                 </div>
               );
@@ -602,18 +626,18 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
           </div>
 
           <table className={`pr-ctable ${stuck ? 'is-stuck' : ''}`} ref={tableRef}>
-            <colgroup><col className="pr-ct-label" />{PLANS_12M_DATA.map((p) => <col key={p.id} className="pr-ct-plan" />)}</colgroup>
+            <colgroup><col className="pr-ct-label" />{PRICING_PLANS.map((p) => <col key={p.id} className="pr-ct-plan" />)}</colgroup>
             {/* column names for the rows (screen readers; shown plainly on phones) */}
             <thead className="pr-ct-thead">
               <tr>
                 <th scope="col" className="pr-ct-corner"><span className="pr-sr">Feature</span></th>
-                {PLANS_12M_DATA.map((plan) => {
+                {PRICING_PLANS.map((plan) => {
                   const meta = PLAN_META[plan.id];
                   return (
                     <th key={plan.id} scope="col">
                       <span className="pr-ct-id">
                         <span className="pr-ct-name"><meta.Icon size={14} /> {plan.name}</span>
-                        <span className="pr-ct-price">{plan.priceFormatted}<small>/yr</small></span>
+                        <span className="pr-ct-price">{plan.isFree ? 'Free' : <>{plan.priceFormatted}<small>/yr</small></>}</span>
                       </span>
                     </th>
                   );
@@ -622,19 +646,24 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
             </thead>
             {PLAN_COMPARE.map(({ group, rows }) => (
               <tbody key={group}>
-                <tr className="pr-ct-group"><th scope="rowgroup" colSpan={PLANS_12M_DATA.length + 1}>{group}</th></tr>
+                <tr className="pr-ct-group"><th scope="rowgroup" colSpan={PRICING_PLANS.length + 1}>{group}</th></tr>
                 {rows.map(([label, note, v, ai]) => (
                   <tr key={label}>
                     <th scope="row">{label}{ai && <span className="pr-ct-ai">AI</span>}{note && <small>{note}</small>}</th>
-                    {PLANS_12M_DATA.map((plan, i) => (
-                      <td key={plan.id}>
-                        {v[i] === true
-                          ? <CircleCheck size={19} className="pr-yes" aria-label="Included" />
-                          : v[i] === false
-                            ? <Minus size={17} className="pr-no" aria-label="Not included" />
-                            : <span className="pr-ct-val">{v[i]}</span>}
-                      </td>
-                    ))}
+                    {PRICING_PLANS.map((plan) => {
+                      const val = compareValue(plan, label, v);
+                      return (
+                        <td key={plan.id}>
+                          {val === true
+                            ? <CircleCheck size={19} className="pr-yes" aria-label="Included" />
+                            : val === false
+                              ? <Minus size={17} className="pr-no" aria-label="Not included" />
+                              : isLimited(val)
+                                ? <span className="pr-ct-limited">{val}</span>
+                                : <span className="pr-ct-val">{val}</span>}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
@@ -643,21 +672,21 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
             <tfoot className="pr-ct-bar" aria-label="Plans">
               <tr>
                 <td className="pr-ct-corner" />
-                {PLANS_12M_DATA.map((plan) => {
+                {PRICING_PLANS.map((plan) => {
                   const meta = PLAN_META[plan.id];
-                  const rel = planRelation(plan.id);
-                  const label = { new: 'Get', upgrade: 'Upgrade', current: 'Your plan', included: 'Included' }[rel];
+                  const rel = relOf(plan);
+                  const label = plan.isFree && rel === 'new' ? 'Start free' : { new: 'Get', upgrade: 'Upgrade', current: 'Your plan', included: 'Included' }[rel];
                   return (
                     <td key={plan.id}>
                       <div className="pr-ct-head">
                         <span className="pr-ct-id">
                           <span className="pr-ct-name"><meta.Icon size={14} /> {plan.name}</span>
-                          <span className="pr-ct-price">{plan.priceFormatted}<small>/yr</small></span>
+                          <span className="pr-ct-price">{plan.isFree ? 'Free' : <>{plan.priceFormatted}<small>/yr</small></>}</span>
                         </span>
                         <button
                           type="button"
                           className={`pr-ct-btn ${plan.isPopular ? 'is-primary' : ''} ${rel === 'included' || rel === 'current' ? 'is-muted' : ''}`}
-                          onClick={() => handleOpenCheckout(plan)}
+                          onClick={() => openPlan(plan)}
                           disabled={rel === 'included'}
                           tabIndex={stuck ? undefined : -1}
                           aria-label={`${label} ${plan.name}`}
@@ -704,8 +733,9 @@ export const PremiumStickyBar = ({ actions, onHome = false }) => {
           <div className="pr-sticky-inner">
             <span className="pr-sticky-tag"><Flame size={14} /> Upgrade to {featured.name}</span>
             <span className="pr-sticky-price">
-              <strong>{featured.priceFormatted}</strong>/yr <s>{featured.originalPrice}</s>
-              <span className="pr-sticky-off">{featured.discount}</span> · {featured.monthlyPriceFormatted}/mo
+              <strong>{featured.monthlyPriceFormatted}</strong>/mo
+              <span className="pr-sticky-off">{featured.discount}</span>
+              <span className="pr-sticky-billed">· billed {featured.priceFormatted}/yr</span>
             </span>
             {offerOn && <span className="pr-sticky-timer"><Clock size={13} /> ends in {clock[0][1]}d {clock[1][1]}h {String(clock[2][1]).padStart(2, '0')}m</span>}
             <button type="button" className="pr-sticky-btn" onClick={() => handleOpenCheckout(featured)}>
@@ -801,35 +831,6 @@ const PremiumPage = () => {
             </button>
           </div>
         </div>
-      </section>
-
-      {/* ── Single modules ── */}
-      <section className="pr-section">
-        <div className="pr-head pr-head-left pr-head-row">
-          <div>
-            <span className="pr-pill">Single modules</span>
-            <h2>Just need one subject?</h2>
-            <p>Buy a single module once: lectures, practice questions and a proctored test.</p>
-          </div>
-        </div>
-        <div className="pr-modules">
-          {MODULE_CARDS.map((mod) => (
-            <div key={mod.id} className="pr-module">
-              <span className="pr-module-icon"><mod.icon size={18} /></span>
-              <div className="pr-module-text">
-                <h3>{mod.title}</h3>
-                <p>{mod.note || MODULE_INCLUDES.map((m) => m.label).join(' · ')}</p>
-              </div>
-              <div className="pr-module-buy">
-                <strong>₹{mod.price.toLocaleString('en-IN')}</strong>
-                <Link to="/login" state={{ module: mod.id, price: mod.price }} className="pr-link">Buy <ArrowRight size={14} /></Link>
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="pr-modules-hint">
-          Need three or more? <button type="button" className="pr-link" onClick={scrollToPlans}>Plus includes all of these for {plus.priceFormatted} <ArrowRight size={14} /></button>
-        </p>
       </section>
 
       {/* ── FAQ ── */}

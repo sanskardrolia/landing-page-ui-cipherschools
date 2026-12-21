@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CircleCheck, CircleX, LayoutGrid, MinusCircle, RotateCcw, X } from 'lucide-react';
 import { findModule, isExtendedPlan, moduleForPlan, moduleUnlocked } from '../data/learnerModules';
 import { findPracticeItem } from '../data/practiceBank';
 import { mcqSet } from '../data/mcqBank';
+import { recordAttempt } from '../utils/practiceAttempts';
 import AiOrb from '../components/AiOrb';
 import LectureAI from './DashboardLectureAI';
 import './DashboardMcq.css';
@@ -53,6 +54,7 @@ const DashboardMcq = ({ ctx }) => {
   const [done, setDone] = useState(false);
   const [showPalette, setShowPalette] = useState(false); // phone only
   const [aiOpen, setAiOpen] = useState(false);
+  const loggedRef = useRef(false);
 
   const backTo = `/dashboard/m/${moduleId}?tab=practice`;
   const checked = answers[at] !== undefined;
@@ -71,6 +73,8 @@ const DashboardMcq = ({ ctx }) => {
   };
   const check = () => {
     if (picked === null || checked) return;
+    // one attempt per sitting: logged on the first answer checked since the set was opened or restarted
+    if (!loggedRef.current) { recordAttempt(itemId); loggedRef.current = true; }
     setAnswers((a) => ({ ...a, [at]: picked }));
   };
   const next = () => {
@@ -104,7 +108,7 @@ const DashboardMcq = ({ ctx }) => {
   const right = questions.filter((x, i) => answers[i] === x.answer).length;
   const wrong = attempted - right;
   const stateOf = (i) => (answers[i] === undefined ? 'new' : answers[i] === questions[i].answer ? 'right' : 'wrong');
-  const restart = () => { saveOne(itemId, null); setAnswers({}); setPicked(null); setAt(0); setDone(false); };
+  const restart = () => { loggedRef.current = false; saveOne(itemId, null); setAnswers({}); setPicked(null); setAt(0); setDone(false); };
 
   const bar = (
     <header className="mcq-bar">
