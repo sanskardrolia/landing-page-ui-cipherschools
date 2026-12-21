@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, ChevronRight } from 'lucide-react';
 import { ScaledPage, BeginnerResume, ExperiencedResume, ModernResume } from '../components/ResumeTemplates';
+import ResumeDraftDialog from './ResumeDraftDialog';
+import { clearOpenDraft, readOpenDraft } from '../utils/resumeLibrary';
 import './ResumePage.css';
 
 // Standalone builder; the picked template is passed as ?template=<id>.
@@ -41,8 +43,15 @@ const ResumeTemplatesPage = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  // A draft left in the builder from an earlier visit: ask before opening the editor
+  const [ask, setAsk] = useState(null); // { draft, picked }
+
+  const open = (templateId) => navigate(`${EDITOR_PATH}?template=${templateId}`);
+
   const startWithTemplate = (templateId) => {
-    navigate(`${EDITOR_PATH}?template=${templateId}`);
+    const draft = readOpenDraft();
+    if (draft) setAsk({ draft, picked: templateId });
+    else open(templateId);
   };
 
   return (
@@ -98,6 +107,16 @@ const ResumeTemplatesPage = () => {
           })}
         </div>
       </section>
+
+      {ask && (
+        <ResumeDraftDialog
+          draft={ask.draft}
+          picked={ask.picked}
+          onContinue={() => open(ask.picked)}
+          onStartNew={() => { clearOpenDraft(); open(ask.picked); }}
+          onClose={() => setAsk(null)}
+        />
+      )}
     </div>
   );
 };

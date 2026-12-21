@@ -4745,3 +4745,76 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
   .dx-kc-stat.is-left { grid-column: 1 / -1; }
   .dx-kc-day { padding: 4px 14px; }
 }
+
+/* ── Support: My tickets (DashboardSupport.jsx) ── */
+.dx-support.is-wide { max-width: 620px; }
+.dx-support-tabs.is-3 { grid-template-columns: repeat(3, 1fr); margin-top: 2px; }
+.dx-support-tabs + .dx-support-form { margin-top: 0; }
+.dx .dx-tk-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; font-size: 0.68rem; font-weight: 700; color: var(--on-accent, #fff); background: var(--accent); border-radius: 999px; }
+.dx-tk-made { padding: 4px 10px; font-size: 0.86rem !important; color: var(--text) !important; background: var(--accent-soft); border-radius: 4px; margin-bottom: 4px !important; }
+.dx-tk-made b { color: var(--accent); }
+
+.dx-tk-status { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; border-radius: 4px; }
+.dx-tk-status.is-open { color: var(--accent); background: var(--accent-soft); }
+.dx-tk-status.is-replied { color: var(--ok); background: var(--ok-soft); }
+.dx-tk-status.is-closed { color: var(--muted); background: var(--track); }
+
+.dx-tk-filters { display: flex; gap: 6px; }
+.dx .dx-tk-filters button { height: 30px; padding: 0 11px; font: inherit; font-size: 0.8rem; color: var(--text-2); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.dx .dx-tk-filters button span { margin-left: 3px; color: var(--muted); }
+.dx .dx-tk-filters button.is-on { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.dx-tk-list { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.dx .dx-tk-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: 12px; width: 100%; padding: 11px 12px;
+  font: inherit; text-align: left; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.dx .dx-tk-row:hover { border-color: var(--line-strong); background: var(--card-hover); }
+.dx .dx-tk-row.is-new { border-left: 3px solid var(--ok); }
+.dx-tk-row-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dx-tk-row-top { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; min-width: 0; }
+.dx-tk-row-top b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dx-tk-row-top > span { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-tk-row-top em { font-style: normal; font-size: 0.68rem; padding: 1px 6px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; }
+.dx-tk-row-text { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-tk-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.dx-tk-row-side small { font-size: 0.72rem; color: var(--muted); }
+.dx-tk-row-go { color: var(--muted); }
+.dx-tk-empty { margin: 18px 0 6px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+
+.dx-tk-detail { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.dx-tk-detail-head { display: flex; align-items: center; gap: 10px; }
+.dx-tk-detail-titles { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.dx-tk-detail-titles strong { font-size: 0.94rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-tk-detail-titles span { font-size: 0.76rem; color: var(--muted); }
+.dx-tk-thread { display: flex; flex-direction: column; gap: 10px; max-height: min(340px, 42vh); overflow-y: auto; margin: 0; padding: 12px; list-style: none; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+.dx-tk-msg { max-width: 85%; display: flex; flex-direction: column; gap: 4px; }
+.dx-tk-msg p { margin: 0; padding: 9px 12px; font-size: 0.86rem; line-height: 1.5; white-space: pre-wrap; border-radius: 4px; }
+.dx-tk-who { font-size: 0.72rem; color: var(--muted); }
+.dx-tk-msg.is-you { align-self: flex-end; align-items: flex-end; }
+.dx-tk-msg.is-you p { color: var(--text); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.dx-tk-msg.is-support p { color: var(--text); background: var(--card); border: 1px solid var(--line); }
+.dx-tk-sys { align-self: center; font-size: 0.74rem; color: var(--muted); }
+.dx-tk-sys.is-typing { animation: dx-tk-blink 1.4s ease-in-out infinite; }
+@keyframes dx-tk-blink { 50% { opacity: 0.45; } }
+
+.dx-tk-reply { display: flex; flex-direction: column; gap: 8px; }
+.dx-tk-reply textarea { resize: vertical; min-height: 64px; padding: 10px; font: inherit; font-size: 0.88rem; color: var(--text); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 4px; }
+.dx-tk-reply textarea:focus { outline: none; border-color: var(--accent); }
+.dx-tk-reply-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dx-tk-reply-row .dx-btn-sm { align-self: auto; gap: 6px; }
+.dx .dx-tk-close-link { display: inline-flex; align-items: center; gap: 5px; padding: 4px 2px; font: inherit; font-size: 0.82rem; color: var(--text-2); background: none; border: 0; cursor: pointer; }
+.dx .dx-tk-close-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.dx-tk-confirm, .dx-tk-closed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; font-size: 0.86rem; color: var(--text-2); background: var(--bg); border: 1px dashed var(--line-strong); border-radius: 4px; }
+.dx-tk-confirm > span { flex: 1 1 240px; }
+.dx-tk-closed > span { flex: 1; }
+.dx-tk-closed .dx-btn-sm { align-self: auto; gap: 6px; }
+@media (max-width: 520px) {
+  .dx .dx-support-tabs.is-3 button { font-size: 0.76rem; gap: 4px; }
+  .dx .dx-support-tabs.is-3 button svg { display: none; }
+  .dx .dx-tk-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .dx-tk-row-go { display: none; }
+  .dx-tk-row-top em { display: none; }
+  .dx .dx-tk-row { gap: 8px; padding: 10px; }
+  .dx-tk-msg { max-width: 92%; }
+}

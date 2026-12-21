@@ -76,3 +76,49 @@ export const importLegacyDraft = () => {
     /* ignore a corrupt draft */
   }
 };
+
+/* ── The open draft: what the builder autosaves between visits ──
+   The template picker reads it to ask "continue your draft or start a new resume?" */
+export const DRAFT_KEY = LEGACY_DRAFT_KEY;
+export const DRAFT_TITLE_KEY = LEGACY_TITLE_KEY;
+export const DRAFT_META_KEY = 'cs-resume-builder:draft-meta'; // { template, updatedAt }
+
+// Defaults a blank resume already has (a CGPA score type, skill category names) don't count as content
+const PRESET_KEYS = new Set(['id', 'scoreType', 'category']);
+export const hasContent = (value, key = '') => {
+  if (PRESET_KEYS.has(key)) return false;
+  if (typeof value === 'string') return value.trim() !== '';
+  if (Array.isArray(value)) return value.some((v) => hasContent(v));
+  if (value && typeof value === 'object') return Object.entries(value).some(([k, v]) => hasContent(v, k));
+  return false;
+};
+
+// The draft left in the builder, or null when there is nothing typed in it
+export const readOpenDraft = () => {
+  try {
+    const resume = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (!resume || !hasContent(resume)) return null;
+    const meta = JSON.parse(localStorage.getItem(DRAFT_META_KEY) || '{}') || {};
+    const id = localStorage.getItem(CURRENT_ID_KEY);
+    return {
+      resume,
+      id,
+      // "Edit your resume" is the builder's placeholder heading, not a name the person gave it
+      title: [null, '', 'Edit your resume'].includes(localStorage.getItem(DRAFT_TITLE_KEY)) ? 'Untitled resume' : localStorage.getItem(DRAFT_TITLE_KEY),
+      template: meta.template || 'beginner',
+      updatedAt: meta.updatedAt || null,
+      inLibrary: !!(id && getEntry(id)),
+    };
+  } catch {
+    return null;
+  }
+};
+
+// "Start a new resume": the builder opens blank. A draft with a name or email stays in My Saved Resumes.
+export const clearOpenDraft = () => {
+  try {
+    [DRAFT_KEY, DRAFT_TITLE_KEY, DRAFT_META_KEY, CURRENT_ID_KEY].forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* storage unavailable */
+  }
+};

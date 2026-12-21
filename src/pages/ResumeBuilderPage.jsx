@@ -49,7 +49,7 @@ import {
   deriveFixes,
   applyFix,
 } from '../utils/resumeAtsBridge';
-import { CURRENT_ID_KEY, getEntry, newResumeId, upsertEntry } from '../utils/resumeLibrary';
+import { CURRENT_ID_KEY, DRAFT_META_KEY, getEntry, newResumeId, upsertEntry } from '../utils/resumeLibrary';
 import ResumeFeedbackPanel from '../components/ResumeFeedbackPanel';
 import './ResumeBuilderPage.css';
 
@@ -502,7 +502,12 @@ const ResumeBuilderPage = () => {
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(resume));
+        const json = JSON.stringify(resume);
+        const prev = JSON.parse(localStorage.getItem(DRAFT_META_KEY) || '{}') || {};
+        // the template picker shows which template the draft uses and when it was last edited
+        const changed = localStorage.getItem(STORAGE_KEY) !== json || prev.template !== template;
+        localStorage.setItem(DRAFT_META_KEY, JSON.stringify({ template, updatedAt: changed || !prev.updatedAt ? Date.now() : prev.updatedAt }));
+        localStorage.setItem(STORAGE_KEY, json);
         localStorage.setItem(CURRENT_ID_KEY, resumeId);
         localStorage.setItem(TITLE_KEY, resumeTitle);
       } catch {
