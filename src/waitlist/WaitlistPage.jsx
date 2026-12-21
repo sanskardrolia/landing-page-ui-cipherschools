@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, Copy, Download, Gift, Loader2, ScanSearch, Sparkles, Wrench, X } from 'lucide-react';
+import { Check, Copy, Download, Gift, Sparkles, X } from 'lucide-react';
 import { markWaitlistSeen } from './waitlistGate';
 import QRCode from 'qrcode';
 import WaitlistPass from './WaitlistPass';
 import WaitlistGuess from './WaitlistGuess';
 import WaitlistHeardPopup from './WaitlistHeardPopup';
-import WaitlistFreddy from './WaitlistFreddy';
 import { trackWaitlistHearAboutSubmitted } from './waitlistTracking';
 import WaitlistEmailPreview from './WaitlistEmailPreview';
-import { WaitlistVoicesCycle, WaitlistVoicesFloat } from './WaitlistVoices';
-import { downloadPass, isEmail, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, saveSource, shareText, shareUrl, spotFor, waitingCount } from './waitlistUtils';
+import WaitlistNote from './WaitlistNote';
+import { downloadPass, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, saveSource, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -89,7 +88,9 @@ const PixelSplash = ({ phase }) => (
 );
 
 const WaitlistPage = () => {
-  const [email, setEmail] = useState('');
+  // the email form is off: the note's "Experience now" buttons open the homepage instead.
+  // The join flow below (source pop-up, price guess, pass) stays wired up for when the form comes back.
+  const [email] = useState('');
   const [state, setState] = useState('idle'); // idle · error · loading · guess · done
   const [phase, setPhase] = useState(null);   // pixel splash: cover · reveal · null
   const [asking, setAsking] = useState(false); // "Where did you hear about us?" pop-up, after Join
@@ -105,7 +106,7 @@ const WaitlistPage = () => {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'Join the waitlist · CipherSchools';
+    document.title = 'Are we cooked? A note from Anurag · CipherSchools';
     markWaitlistSeen(); // the homepage won't redirect back here during this visit
     const t = timers.current;
     return () => { document.title = prev; t.forEach(clearTimeout); };
@@ -120,16 +121,9 @@ const WaitlistPage = () => {
     return () => clearTimeout(t);
   }, [state]);
 
+  const onNote = state !== 'done' && state !== 'guess';
   const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-  // Join: a new email answers "Where did you hear about us?" first (pop-up), then joins
-  const submit = (e) => {
-    e.preventDefault();
-    if (!isEmail(email)) { setState('error'); return; }
-    if (spotFor(email)?.source) { join(null); return; }   // already answered with this email
-    setAsking(true);
-  };
 
   const join = (heard) => {
     setAsking(false);
@@ -157,7 +151,7 @@ const WaitlistPage = () => {
   const whatsApp = pass ? `https://wa.me/?text=${encodeURIComponent(`${shareText(pass.number)} ${url}`)}` : '#';
 
   return (
-    <div className={`wl is-${state}`}>
+    <div className={`wl is-${state}${onNote ? ' is-note' : ''}`}>
       <header className="wl-top">
         <a href="/" className="wl-logo"><img src="/cipherschools-logo.png" alt="" /> CipherSchools</a>
         <span className="wl-top-right">
@@ -165,7 +159,7 @@ const WaitlistPage = () => {
               shows only what keeps changing: how many joined after them */}
           {state === 'done' && pass
             ? <span className="wl-live" aria-label="Joined after you"><i /> <span><b key={extra}>{(count + extra - pass.number).toLocaleString('en-IN')}</b> <span className="wl-live-long">joined </span>after you</span></span>
-            : <span className="wl-live"><i /> {(count + extra).toLocaleString('en-IN')} joined</span>}
+            : null}
           <button type="button" className="wl-close" onClick={() => navigate('/')} aria-label="Close the waitlist and go to the homepage" title="Close">
             <X size={18} />
           </button>
@@ -173,46 +167,7 @@ const WaitlistPage = () => {
       </header>
 
       {state !== 'done' && state !== 'guess' ? (
-        <main className="wl-hero">
-          {ref && <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span>}
-          {/* two lines on every screen; the font follows the screen width */}
-          <h1 aria-label="CipherSchools is upgrading for an A.I. Era.">
-            <span className="wl-h-line">
-              <span className="wl-word" style={{ '--i': 0 }}>CipherSchools{' '}</span>
-              <span className="wl-word" style={{ '--i': 1 }}>is{' '}</span>
-              <br className="wl-h-br" />
-              <span className="wl-word" style={{ '--i': 2 }}>upgrading</span>
-            </span>
-            <span className="wl-h-line">
-              <span className="wl-word" style={{ '--i': 3 }}>for{' '}</span>
-              <span className="wl-word" style={{ '--i': 4 }}>an{' '}</span>
-              <span className="wl-word wl-h-brand" style={{ '--i': 5 }}>A.I.{' '}</span>
-              <span className="wl-word wl-h-brand" style={{ '--i': 6 }}>Era</span>
-            </span>
-          </h1>
-          {/* why, in one line, then the three skills as a glance */}
-          <p className="wl-sub wl-tests" aria-label="DSA isn't enough anymore. Interviews now test how you read, review and build code with A.I.">
-            <span className="wl-tests-label"><b>DSA isn&apos;t enough anymore.</b> <span className="wl-nowrap">Interviews test how you</span></span>
-            <span className="wl-tests-row" aria-hidden="true">
-              <span className="wl-test"><BookOpen size={15} /> Read</span>
-              <span className="wl-test"><ScanSearch size={15} /> Review</span>
-              <span className="wl-test"><Wrench size={15} /> Build code with A.I.</span>
-            </span>
-          </p>
-
-          <p className="wl-offer"><Gift size={15} aria-hidden="true" /> Join now, get <b>2 months of Pro access FREE</b></p>
-          <form className={`wl-form ${state === 'error' ? 'is-shake' : ''}`} onSubmit={submit} noValidate onAnimationEnd={() => state === 'error' && setState('idle')}>
-            <input
-              type="email" value={email} placeholder="you@email.com" aria-label="Email address" autoComplete="email"
-              onChange={(e) => { setEmail(e.target.value); if (state === 'error') setState('idle'); }} disabled={state === 'loading'}
-            />
-            <button type="submit" disabled={state === 'loading'}>
-              {state === 'loading' ? <><Loader2 size={16} className="wl-spin" /> Joining</> : <>Join waitlist <ArrowRight size={16} /></>}
-            </button>
-          </form>
-          <p className={`wl-note ${state === 'error' ? 'is-err' : ''}`}>{state === 'error' ? 'That email looks off. Try again?' : 'You’ll receive Pro access once we launch. No spam.'}</p>
-          <WaitlistVoicesCycle />
-        </main>
+        <WaitlistNote invite={ref ? <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span> : null} />
       ) : state === 'guess' ? (
         <WaitlistGuess pass={pass} onDone={(amount) => {
           saveGuess(pass.email, amount);
@@ -258,9 +213,6 @@ const WaitlistPage = () => {
         </main>
       )}
 
-      {state !== 'done' && state !== 'guess' && <WaitlistVoicesFloat />}
-      {/* Freddy's hint chat: join screen only, quiet while the pop-up or splash is up */}
-      {(state === 'idle' || state === 'error') && <WaitlistFreddy paused={asking || !!phase} />}
       {/* dev tool: preview of the confirmation email this person gets (local, *.vercel.app or ?dev=1) */}
       {devTools && state === 'done' && pass && <WaitlistEmailPreview pass={pass} />}
       <CursorTrail />
