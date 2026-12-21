@@ -39,7 +39,7 @@ const buildList = (ctx) => {
   return [
     ...problems,
     { id: 'feature:buddy', orb: true, title: 'Meet Kobi', body: 'Tap Ask Kobi in any lecture for a quiz, runnable code or a simple explanation.', at: '2026-11-18', to: '/dashboard/content' },
-    { id: 'feature:free-practice', Icon: Code2, title: 'Free DSA practice is live', body: 'Interview questions you can solve anytime, separate from your course.', at: '2026-11-15', to: '/dashboard/practice' },
+    { id: 'feature:free-practice', Icon: Code2, title: 'Free DSA practice is live', body: 'Interview questions you can solve anytime, separate from your course.', at: '2026-11-15', to: '/dashboard/practice?track=DSA' },
     ...(!PLANNER_LIVE ? [{ id: 'soon:planner', Icon: CalendarDays, title: 'Planner is coming soon', body: 'Plan your week, add lectures and problems in a tap and set a weekly goal.', at: '2026-11-12' }] : [])
   ];
 };

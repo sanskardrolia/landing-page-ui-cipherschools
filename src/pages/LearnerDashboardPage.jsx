@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Activity, ArrowUpRight, Award, BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleCheck, CirclePlay, ClipboardCheck,
-  Code2, Contrast, Crown, FileText, Flame, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
-  CreditCard, LifeBuoy, LogOut, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X, Zap
+  Code2, Contrast, FileText, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
+  CreditCard, LifeBuoy, LogOut, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
 } from 'lucide-react';
 import { clearEnrollment, getEnrollment, saveEnrollment } from '../utils/enrollment';
 import { clearSession, getSession } from '../utils/auth';
@@ -34,6 +34,7 @@ import WhatsNext from './DashboardWhatsNext';
 import DashboardAccount from './DashboardAccount';
 import DashboardContent from './DashboardContent';
 import DashboardPractice, { FreePracticeSolve } from './DashboardPractice';
+import DashboardPracticeHub from './DashboardPracticeHub';
 import DashboardPotdArchive from './DashboardPotdArchive';
 import DashboardKobiCredits from './DashboardKobiCredits';
 import DashboardCompanyUnlock from './DashboardCompanyUnlock';
@@ -74,9 +75,6 @@ const readTheme = () => {
   try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
 };
 
-/* Same plan icons as the pricing cards: Core ⚡ · Plus 🔥 · Ultra 👑 */
-const TIER_ICONS = { core: Zap, plus: Flame, ultra: Crown };
-const PLAN_TIER = { starter: 'core', plus: 'plus', compete: 'ultra' }; // plan id → its tier (icon / label)
 
 const pct = (done, total) => (total ? Math.round((done / total) * 100) : 0);
 
@@ -133,7 +131,7 @@ const LearnerDashboardPage = () => {
   if (!enrollment) return <Navigate to="/premium" replace />;
 
   // The lecture player, coding workspace and MCQ practice take the full width, so the sidebar collapses
-  const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname);
+  const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname) && new URLSearchParams(location.search).has('track'); // the hub (no ?track=) keeps the sidebar open
   const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice|mcq)|practice(?!\/(unlock|dsa-pro|programming-pro|sql-pro))|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
 
   const sidebarCollapsed = onPlayer || (onFreePractice ? !practiceSidebar : collapsed);
@@ -183,7 +181,7 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/course/:courseId/practice/:problemId" element={<CourseSolve ctx={ctx} />} />
             <Route path="/dashboard/potd" element={<DashboardPotdArchive ctx={ctx} />} />
             <Route path="/dashboard/kobi-credits" element={<DashboardKobiCredits ctx={ctx} />} />
-            <Route path="/dashboard/practice" element={<DashboardPractice ctx={ctx} />} />
+            <Route path="/dashboard/practice" element={new URLSearchParams(location.search).get('track') ? <DashboardPractice ctx={ctx} /> : <DashboardPracticeHub ctx={ctx} />} />
             <Route path="/dashboard/practice/unlock" element={<DashboardCompanyUnlock ctx={ctx} />} />
             {PRO_ORDER.map((t) => (
               <Route key={t} path={PRO_TRACKS[t].path} element={<ProView key={t} ctx={ctx} track={t} />} />
@@ -273,7 +271,7 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
   const [practiceOpen, setPracticeOpen] = useState(true);
   // Practice › Sheet (the free starter lists, by ?track=) and DSA Pro (the DSA problem view)
   const onPractice = location.pathname.startsWith('/dashboard/practice');
-  const sheetTrack = location.pathname === '/dashboard/practice' ? (new URLSearchParams(location.search).get('track') || 'DSA') : null;
+  const sheetTrack = location.pathname === '/dashboard/practice' ? new URLSearchParams(location.search).get('track') : null;
   const SHEETS = [
     { label: 'Programming Starter', track: 'Programming' },
     { label: 'DSA Starter', track: 'DSA' },
@@ -328,7 +326,7 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
                 <ul className="dx-nav-sub dx-nav-sub2">
                   {SHEETS.map((sh) => (
                     <li key={sh.track}>
-                      <Link to={sh.track === 'DSA' ? '/dashboard/practice' : `/dashboard/practice?track=${sh.track}`}
+                      <Link to={`/dashboard/practice?track=${sh.track}`}
                         className={`dx-nav-subitem ${sheetTrack === sh.track ? 'active' : ''}`} onClick={onClose}>
                         <span className="dx-nav-text">{sh.label}</span>
                       </Link>
@@ -485,11 +483,6 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
   );
 };
 
-const TierIcon = ({ tier }) => {
-  const Icon = TIER_ICONS[tier];
-  return Icon ? <Icon size={13} className={`dx-tier-icon dx-tier-${tier}`} aria-hidden="true" /> : null;
-};
-
 /* ─────────────────── Module bar (Content) ─────────────────── */
 
 /* ─────────────────────────── Top bar ─────────────────────────── */
@@ -506,14 +499,13 @@ const pageTitle = (pathname, ctx) => {
   if (oc) return { title: 'Content', sub: findPurchase(oc[1])?.title, subTo: `/dashboard/course/${oc[1]}` };
   const pro = PRO_ORDER.map((t) => PRO_TRACKS[t]).find((p) => pathname.startsWith(p.path));
   if (pro) return { title: 'Practice', sub: pro.label, subTo: pro.path };
-  if (pathname.startsWith('/dashboard/practice/unlock')) return { title: 'Practice', sub: 'Unlock companies', subTo: '/dashboard/practice' };
-  if (pathname.startsWith('/dashboard/practice/')) return { title: 'Practice', sub: 'Free DSA', subTo: '/dashboard/practice' };
+  if (pathname.startsWith('/dashboard/practice/unlock')) return { title: 'Practice', sub: 'Unlock companies', subTo: '/dashboard/practice?track=DSA' };
+  if (pathname.startsWith('/dashboard/practice/')) return { title: 'Practice', sub: 'Free DSA', subTo: '/dashboard/practice?track=DSA' };
   if (m) return { title: 'Content', sub: ctx.modules.find((x) => x.id === m[1])?.title, subTo: `/dashboard/m/${m[1]}` };
   return { title: PAGE_TITLES[pathname.replace(/\/$/, '')] || 'Overview' };
 };
 
 const TopBar = ({ ctx, onMenu, theme, onToggleTheme, onSearch }) => {
-  const { planId } = ctx;
   const location = useLocation();
   const { title, sub, subTo } = pageTitle(location.pathname, ctx);
 
@@ -548,12 +540,12 @@ const TopBar = ({ ctx, onMenu, theme, onToggleTheme, onSearch }) => {
         <KobiMenu ctx={ctx} />
         <span className="dx-top-divider" aria-hidden="true" />
         <CoinsMenu ctx={ctx} />
-        <span className="dx-top-divider" aria-hidden="true" />
-        <span className="dx-top-divider" aria-hidden="true" />
-        {ctx.preview ? (
-          <button type="button" className="dx-upgrade" onClick={() => ctx.openUpgrade()}><Sparkles size={15} /> Get a plan</button>
-        ) : (
-          <span className="dx-plan-pill" title={`${PLAN_LABELS[planId]} plan`}><TierIcon tier={PLAN_TIER[planId]} /> <span className="dx-plan-pill-name">{PLAN_LABELS[planId]}</span></span>
+        {/* The plan name shows in the sidebar profile; the top bar only offers a plan on the free preview */}
+        {ctx.preview && (
+          <>
+            <span className="dx-top-divider" aria-hidden="true" />
+            <button type="button" className="dx-upgrade" onClick={() => ctx.openUpgrade()}><Sparkles size={15} /> Get a plan</button>
+          </>
         )}
       </div>
     </header>

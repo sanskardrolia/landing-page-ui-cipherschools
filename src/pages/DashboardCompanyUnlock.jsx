@@ -63,7 +63,7 @@ export const CompanyCheckout = ({ ctx, initial, onPaid, onFinish, onLeave }) => 
         <p className="dx-muted">Their company tags now show on every Practice problem.</p>
         {onFinish
           ? <button type="button" className="dx-btn dx-btn-primary" onClick={onFinish}>Done</button>
-          : <Link to="/dashboard/practice" className="dx-btn dx-btn-primary">Back to Practice</Link>}
+          : <Link to="/dashboard/practice?track=DSA" className="dx-btn dx-btn-primary">Back to Practice</Link>}
       </section>
     );
   }
@@ -110,16 +110,16 @@ export const CompanyCheckout = ({ ctx, initial, onPaid, onFinish, onLeave }) => 
 
 const DashboardCompanyUnlock = ({ ctx }) => {
   const [params] = useSearchParams();
-  if (allCompaniesOpen(ctx)) return <Navigate to="/dashboard/practice" replace />;
+  if (allCompaniesOpen(ctx)) return <Navigate to="/dashboard/practice?track=DSA" replace />;
   const initial = (params.get('c') || '').split(',').map((c) => c.trim()).filter(Boolean);
 
   return (
     <div className="dx-cu">
-      <Link to="/dashboard/practice" className="dx-back-link"><ArrowLeft size={15} /> Practice</Link>
+      <Link to="/dashboard/practice?track=DSA" className="dx-back-link"><ArrowLeft size={15} /> Practice</Link>
       {params.get('plan') === 'plus' || !initial.length ? (
         <div className="dx-cu-solo">
           <PlusCard ctx={ctx} featured />
-          <p className="dx-cu-alt"><Lock size={13} /> Need just one company? <Link to="/dashboard/practice">Pick it in Top Companies</Link> for {rupees(COMPANY_PRICE)}/year</p>
+          <p className="dx-cu-alt"><Lock size={13} /> Need just one company? <Link to="/dashboard/practice?track=DSA">Pick it in Top Companies</Link> for {rupees(COMPANY_PRICE)}/year</p>
         </div>
       ) : <CompanyCheckout ctx={ctx} initial={initial} />}
     </div>

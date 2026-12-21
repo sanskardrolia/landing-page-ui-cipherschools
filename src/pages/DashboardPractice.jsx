@@ -310,7 +310,7 @@ export const FreePracticeSolve = ({ ctx }) => {
   const [solved, setSolved] = useState(() => !!readFreeSolved()[problemId]);
   if (!item) return <Navigate to="/dashboard/practice" replace />;
   const onSolved = (id) => { markFreeSolved(id); setSolved(true); };
-  const back = item.track && item.track !== FREE_TRACKS[0].id ? `/dashboard/practice?track=${item.track}` : '/dashboard/practice';
+  const back = `/dashboard/practice?track=${item.track || FREE_TRACKS[0].id}`;
   return <DashboardWorkspace key={item.id} ctx={ctx} free={{ item, solved, onSolved, backTo: back, companiesOpen: allCompaniesOpen(ctx) || companiesOpen(item), crumbs: [{ label: 'Practice', to: back }] }} />;
 };
 
