@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Bell, CalendarDays, CircleCheck, GraduationCap, Link2, LogOut, Mail, Moon, Pencil, Phone, Sun, UserRound
+  Bell, CalendarDays, CircleCheck, GraduationCap, Link2, LogIn, LogOut, Mail, Moon, Pencil, Phone, Sun, UserRound
 } from 'lucide-react';
 import { SignInCard } from './DashboardSecurity';
 import { BillingHelp, PaymentHistory, PlanIncludes, PlanSummary } from './DashboardSubscription';
@@ -132,7 +133,12 @@ const DashboardAccount = ({ ctx }) => {
         </form>
 
           {/* How you log in + change password */}
-          <SignInCard ctx={ctx} />
+          {ctx.signedIn ? <SignInCard ctx={ctx} /> : (
+            <section className="dx-acct-card dx-acct-session">
+              <div><h3>You're not signed in</h3><p>Log in to keep your account when you leave.</p></div>
+              <Link to="/login" className="dx-btn dx-btn-ghost dx-btn-sm"><LogIn size={14} /> Login</Link>
+            </section>
+          )}
 
           <PlanIncludes ctx={ctx} />
         </div>
@@ -169,8 +175,11 @@ const DashboardAccount = ({ ctx }) => {
           </section>
 
           <section className="dx-acct-card dx-acct-session">
-            <div><h3>Sign out</h3><p>Your progress stays saved for when you're back.</p></div>
-            <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm dx-acct-logout" onClick={ctx.logout}><LogOut size={14} /> Logout</button>
+            <div>
+              <h3>{ctx.signedIn ? 'Sign out' : 'Exit preview'}</h3>
+              <p>{!ctx.preview ? "Your progress stays saved for when you're back." : ctx.signedIn ? 'Your details stay saved for when you’re back.' : 'Leaves the dashboard and clears your details from this device.'}</p>
+            </div>
+            <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm dx-acct-logout" onClick={ctx.logout}><LogOut size={14} /> {ctx.signedIn ? 'Logout' : 'Exit'}</button>
           </section>
         </div>
       </div>

@@ -1,31 +1,33 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, Crown, Flame, Lock, Minus, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
+import { ArrowRight, Check, Flame, Lock, Minus, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
 import { planById } from '../data/upgrade';
-import { PLAN_COMPARE as COMPARE } from '../data/planRows';
+import { FREE_COMPARE, PLAN_COL, PLAN_COMPARE as COMPARE, VALUE_INFO } from '../data/planRows';
+import InfoTip from '../components/InfoTip';
 import { plansIncluding } from '../utils/preview';
 import { useCheckout } from '../checkout/checkoutContext';
 
 /* ══════════════════════════════════════════════════════════════
    Preview mode pop-up: shown when a guest taps anything locked.
-   Lists the plans that include what they tapped (or all plans),
-   with Plus pre-selected when it qualifies, and sends them to the
-   normal purchase flow (details form → payment).
+   Same offer as the pricing page: the free Starter column (what they
+   have now) beside Core and Plus. Ultra is hidden there, so also here.
+   Plus is pre-selected; buying goes to the normal purchase flow.
    ══════════════════════════════════════════════════════════════ */
 
-const ICONS = { starter: Zap, plus: Flame, compete: Crown };
-const ALL = ['starter', 'plus', 'compete'];
+const ICONS = { starter: Zap, plus: Flame };
+const IDS = ['starter', 'plus'];
 
-const Cell = ({ v }) => (v === true
+const Cell = ({ label, v }) => (v === true
   ? <Check size={16} className="dx-pv-yes" aria-label="Included" />
   : v === false
     ? <Minus size={16} className="dx-pv-no" aria-label="Not included" />
-    : <span className="dx-pv-val">{v}</span>);
+    : typeof v === 'string' && v.startsWith('Limited')
+      ? <span className="dx-pv-limited">{v}</span>
+      : <span className="dx-pv-val">{v}{VALUE_INFO[label]?.[v] && <InfoTip info={VALUE_INFO[label][v]} />}</span>);
 
-const DashboardPreviewPlans = ({ mod, target, onClose }) => {
+const DashboardPreviewPlans = ({ mod, onClose }) => {
   const { openCheckout } = useCheckout();
-  const ids = mod ? plansIncluding(mod) : target ? ALL.slice(ALL.indexOf(target)) : ALL;
-  const plans = ids.map(planById);
-  const [selected, setSelected] = useState(ids.includes('plus') ? 'plus' : ids[0]);
+  const plans = IDS.map(planById);
+  const [selected, setSelected] = useState('plus');
   const plan = planById(selected);
 
   useEffect(() => {
@@ -34,9 +36,8 @@ const DashboardPreviewPlans = ({ mod, target, onClose }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const names = plans.map((p) => p.name);
-  const includedIn = names.length === 3 ? 'every plan' : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names[0]} only`;
-  const title = mod ? `Unlock ${mod.title}` : target === 'compete' ? 'Unlock with Ultra' : 'Choose your plan';
+  const includedIn = mod && plansIncluding(mod).includes('starter') ? 'Core and Plus' : 'Plus';
+  const title = mod ? `Unlock ${mod.title}` : 'Choose your plan';
   const isTrack = !!mod?.track; // a Full Stack track (MERN / JFS) of Development
 
   const buy = () => {
@@ -52,19 +53,20 @@ const DashboardPreviewPlans = ({ mod, target, onClose }) => {
             <span className="dx-pv-kicker">{mod ? <><Lock size={13} /> Locked in preview</> : <><Sparkles size={13} /> Unlock the full dashboard</>}</span>
             <h2>{title}</h2>
             <p className="dx-muted dx-small">
-              {mod || target === 'compete' ? `Included in ${includedIn}.` : 'Everything you see in this dashboard unlocks with a plan.'}
-              {isTrack && ' Plus includes one Full Stack track, Ultra includes both.'}
+              {mod ? `Included in ${includedIn}.` : 'Everything you see in this dashboard unlocks with a plan.'}
+              {isTrack && ' You pick one Full Stack track, MERN or JFS, at checkout.'}
             </p>
           </div>
           <button type="button" className="dx-icon-btn" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
 
         <div className="dx-pv-scroll">
-          <table className="dx-pv-table" style={{ '--n': plans.length }}>
-            <colgroup><col className="dx-pv-col-label" />{plans.map((p) => <col key={p.id} />)}</colgroup>
+          <table className="dx-pv-table" style={{ '--n': plans.length + 1 }}>
+            <colgroup><col className="dx-pv-col-label" /><col />{plans.map((p) => <col key={p.id} />)}</colgroup>
             <thead>
               <tr>
                 <th scope="col" className="dx-pv-corner">Compare plans</th>
+                <th scope="col"><span className="dx-pv-head is-free"><span className="dx-pv-head-name"><Sparkles size={15} /> Starter</span></span></th>
                 {plans.map((p) => {
                   const Icon = ICONS[p.id];
                   return (
@@ -80,13 +82,14 @@ const DashboardPreviewPlans = ({ mod, target, onClose }) => {
             </thead>
             {COMPARE.map(({ group, rows }) => (
               <tbody key={group}>
-                <tr className="dx-pv-group"><th scope="rowgroup" colSpan={plans.length + 1}>{group}</th></tr>
+                <tr className="dx-pv-group"><th scope="rowgroup" colSpan={plans.length + 2}>{group}</th></tr>
                 {rows.map(([label, note, v, ai]) => (
                   <tr key={label}>
                     <th scope="row">{label}{ai && <span className="dx-pv-ai">AI</span>}{note && <small>{note}</small>}</th>
+                    <td className="is-free"><Cell label={label} v={FREE_COMPARE[label] ?? false} /></td>
                     {plans.map((p) => (
                       <td key={p.id} className={selected === p.id ? 'is-sel' : ''} onClick={() => setSelected(p.id)}>
-                        <Cell v={v[ALL.indexOf(p.id)]} />
+                        <Cell label={label} v={v[PLAN_COL[p.id]]} />
                       </td>
                     ))}
                   </tr>
@@ -96,14 +99,21 @@ const DashboardPreviewPlans = ({ mod, target, onClose }) => {
             <tfoot>
               <tr>
                 <th scope="row"><ShieldCheck size={14} /> 7-day money-back guarantee</th>
+                <td className="is-free">
+                  <span className="dx-pv-price is-free"><span>
+                    <strong>₹0</strong>
+                    <span className="dx-pv-price-off">Free forever</span>
+                    <span className="dx-pv-price-sub">What you have now</span>
+                  </span></span>
+                </td>
                 {plans.map((p) => (
                   <td key={p.id} className={selected === p.id ? 'is-sel' : ''}>
                     <button type="button" className="dx-pv-price" aria-pressed={selected === p.id} onClick={() => setSelected(p.id)}>
                       <span className="dx-upg-radio" aria-hidden="true" />
                       <span>
-                        <strong>{p.priceFormatted}<small>/yr</small></strong>
+                        <strong>{p.monthlyPriceFormatted}<small>/month</small></strong>
                         <span className="dx-pv-price-off"><s>{p.originalPrice}</s> {p.discount}</span>
-                        <span className="dx-pv-price-sub"><span className="dx-pv-ba">Billed annually · </span>{p.monthlyPriceFormatted}/mo</span>
+                        <span className="dx-pv-price-sub"><span className="dx-pv-ba">Only if billed </span><b>{p.priceFormatted}</b><span className="dx-pv-ba"> annually</span><span className="dx-pv-yr">/yr</span></span>
                       </span>
                     </button>
                   </td>
@@ -115,7 +125,7 @@ const DashboardPreviewPlans = ({ mod, target, onClose }) => {
 
         <div className="dx-dialog-actions">
           <button type="button" className="dx-btn dx-btn-ghost" onClick={onClose}>Keep exploring</button>
-          <span className="dx-pv-sel">{plan.name} · {plan.priceFormatted} billed annually <s>{plan.originalPrice}</s> <b>{plan.discount}</b> · only {plan.monthlyPriceFormatted}/mo</span>
+          <span className="dx-pv-sel">{plan.name} · {plan.monthlyPriceFormatted}/month, only if billed {plan.priceFormatted} annually <s>{plan.originalPrice}</s> <b>{plan.discount}</b></span>
           <button type="button" className="dx-btn dx-btn-primary" onClick={buy}>
             Get {plan.name} · {plan.priceFormatted} <ArrowRight size={15} />
           </button>

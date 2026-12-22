@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Check, CircleCheck, Lock, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import { FREE_LEVELS, INDIAN_COMPANIES, FREE_PROBLEMS, FREE_TRACKS, companiesOpen, findFreeProblem, markFreeSolved, readFreeSolved, topicsFor } from '../data/freePractice';
+import { FREE_LEVELS, FREE_PROBLEMS, FREE_TRACKS, companiesOpen, findFreeProblem, markFreeSolved, readFreeSolved, topicsFor } from '../data/freePractice';
 import { LevelBadge } from './DashboardModuleView';
 import { CheckoutPopup, CompanyTags, PlusPopup } from './PracticeCompanyLock';
 import { COMPANY_PRICE, allCompaniesOpen, readCompanyUnlocks, rupees } from '../data/companyUnlock';
@@ -49,14 +49,13 @@ const FilterMenu = ({ active, onReset, children }) => {
    are still locked add up at ₹1,000 a year each; from 2 on, Plus is suggested instead. */
 const TopCompanies = ({ bank, picked, onToggle, onClear, unlocked, allOpen }) => {
   const [find, setFind] = useState('');
-  const [region, setRegion] = useState('Global');
   const all = useMemo(() => {
     const n = {};
     bank.forEach((p) => p.companies.forEach((c) => { n[c] = (n[c] || 0) + 1; }));
     return Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [bank]);
   const q = find.trim().toLowerCase();
-  const list = all.filter(([c]) => (region === 'Indian') === INDIAN_COMPANIES.has(c) && (!q || c.toLowerCase().includes(q)));
+  const list = all.filter(([c]) => !q || c.toLowerCase().includes(q));
   return (
     <aside className="dx-card dx-fp-co" aria-label="Top companies">
       <div className="dx-fp-co-head">
@@ -67,11 +66,6 @@ const TopCompanies = ({ bank, picked, onToggle, onClear, unlocked, allOpen }) =>
         <Search size={14} />
         <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search companies" aria-label="Search companies" />
       </label>
-      <div className="dx-fp-track dx-fp-co-region" role="group" aria-label="Region">
-        {['Global', 'Indian'].map((r) => (
-          <button key={r} type="button" className={region === r ? 'active' : ''} aria-pressed={region === r} onClick={() => setRegion(r)}>{r}</button>
-        ))}
-      </div>
       <div className="dx-fp-co-list">
         {list.map(([c, n]) => {
           const on = picked.includes(c);

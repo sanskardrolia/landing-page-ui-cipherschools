@@ -24,7 +24,7 @@
   /* takeUforward-inspired secondary surfaces */
   --soft: #202020;
   --soft-line: #333333;
-  --soft-text: #E3E5FF;
+  --soft-text: #EDEDEF;
   --gold: #F5B83D;
   --gold-soft: rgba(245, 184, 61, 0.12);
   --grid: rgba(255, 255, 255, 0.035);
@@ -76,9 +76,9 @@
   --note: #8A5200;
   --shadow: rgba(16, 24, 40, 0.1);
   --on-accent: #FFFFFF;
-  --soft: #EEF0FB;
-  --soft-line: #DCE0F5;
-  --soft-text: #1E2133;
+  --soft: #FFFFFF;
+  --soft-line: #D4D4DA;
+  --soft-text: #18181B;
   --gold: #D98E04;
   --gold-soft: #FFF5DD;
   --grid: rgba(24, 24, 27, 0.045);
@@ -1386,9 +1386,9 @@
 }
 
 /* ─────────────── takeUforward-inspired surfaces ─────────────── */
-/* Secondary buttons: soft lavender fill ("Explore", "Build my plan") */
+/* Secondary buttons: plain white, neutral border, no tint (grey on hover) */
 .dx-btn-ghost { background: var(--soft); border-color: var(--soft-line); color: var(--soft-text) !important; }
-.dx-btn-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--soft) 82%, var(--soft-line)); }
+.dx-btn-ghost:hover:not(:disabled) { background: var(--card-hover); }
 
 /* Upgrade + plan pills: soft gold */
 .dx-upgrade, .dx-plan-pill { color: var(--gold) !important; background: var(--gold-soft); border-color: transparent; }
@@ -1414,7 +1414,7 @@
   letter-spacing: 0.02em;
   text-transform: none;
   color: var(--soft-text);
-  background: var(--soft);
+  background: var(--track);
   border-radius: 4px;
 }
 
@@ -1453,7 +1453,7 @@
 }
 .dx-profile-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .dx-profile-text strong { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dx-profile-text span { font-size: 0.76rem; color: var(--muted); }
+.dx-profile-text span { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dx-profile .dx-upgrade { height: 28px; padding: 0 8px; gap: 4px; font-size: 0.76rem; flex-shrink: 0; }
 .dx-profile { gap: 8px; padding-left: 4px; padding-right: 4px; }
 .dx-collapsed .dx-profile { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -3078,6 +3078,12 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
 }
 .dx-sub-plus { --plan: #F3912E; }
 .dx-sub-compete { --plan: #A855F7; }
+.dx-sub-free { --plan: #16A34A; }
+.dx-sub-up { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.dx-sub-up p { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--muted); }
+.dx-sub-up strong { display: block; font-size: 0.95rem; font-weight: 600; color: var(--text); }
+.dx-sub-up .dx-btn { align-self: center; flex-shrink: 0; gap: 6px; }
+.dx-sub-limited { padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); font-size: 0.72rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .dx-sub-plan { display: flex; align-items: center; gap: 14px; }
 .dx-sub-badge {
   width: 52px; height: 52px; border-radius: 6px; flex-shrink: 0;
@@ -3124,15 +3130,8 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
 .dx-sub-help { align-items: flex-start; }
 .dx-sub-help h3 { font-size: 0.92rem; }
 
-/* ══ Support & Feedback dialog ══ */
-.dx-support { max-width: 520px; }
+/* ══ Ticket form fields (Troubleshoot page) ══ */
 .dx-support-form { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
-.dx-support-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
-.dx .dx-support-tabs button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px;
-  font: inherit; font-size: 0.84rem; color: var(--muted); background: none; border: 0; border-radius: 4px; cursor: pointer;
-}
-.dx .dx-support-tabs button.is-on { color: var(--text); background: var(--card-hover); }
 .dx-support-field { display: flex; flex-direction: column; gap: 8px; }
 .dx-support-field > span { font-size: 0.82rem; font-weight: 500; color: var(--text-2); }
 .dx-support-field small { font-size: 0.74rem; color: var(--muted); align-self: flex-end; }
@@ -3160,7 +3159,7 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
 .dx-support-done span { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
 
 @media (max-width: 900px) {
-  .dx-acct-grid, .dx-sub-hero { grid-template-columns: 1fr; }
+  .dx-acct-grid, .dx-sub-hero { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .dx-acct-hero { flex-direction: column; align-items: flex-start; }
@@ -3338,6 +3337,11 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
   /* tighter right-hand group so it fits a 375px screen */
   .dx-top-right { gap: 6px; }
   .dx-top-right .dx-top-divider { display: none; }
+  /* free plan: "Get a plan" sits here too, so it's tighter still */
+  .dx-preview .dx-top { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .dx-preview .dx-top-right { gap: 2px; }
+  .dx-top .dx-upgrade { padding: 0 9px; font-size: 0.8rem; }
+  .dx-top .dx-upgrade svg { display: none; }
   .dx-top-title { display: none; } /* no room for it beside the icons (it had none before either) */
   /* the plan pill keeps its tier icon; the name is in the account menu */
   .dx-plan-pill-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -4176,7 +4180,6 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 .dx-fp-co-head { display: flex; align-items: baseline; justify-content: space-between; }
 .dx-fp-co-head h2 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
 .dx-fp-co-search { flex: none; }
-.dx-fp-co-region { display: grid; grid-template-columns: 1fr 1fr; }
 .dx-fp-co-list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 420px; overflow-y: auto; }
 .dx-fp-co-chip {
   display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 11px;
@@ -4419,6 +4422,13 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 /* Top Companies as a list: mark, name, question count, recent-questions trend.
    One company picked at a time. */
 .dx-fp-co .dx-fp-co-list { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; margin: 0 -8px; }
+/* Beside the table, the panel runs to the bottom of the screen and the list scrolls inside it
+   (100px = top bar + page padding, 16px = gap below) */
+@media (min-width: 1101px) {
+  .dx-fp-co { top: 100px; max-height: calc(100vh - 116px); }
+  .dx-fp-co .dx-fp-co-list { flex: 1 1 auto; min-height: 0; max-height: none; }
+  .dx-fp-co-row { flex: none; }
+}
 .dx-fp-co-row {
   display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%;
   padding: 9px 8px; font: inherit; text-align: left; color: var(--text); background: none; border: 0;
@@ -4493,7 +4503,7 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 .dx-pv .dx-dialog-head { padding: 0 24px; margin-bottom: 14px; }
 .dx-pv-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); }
 .dx-pv-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 0.86rem; }
-.dx-pv-col-label { width: 34%; }
+.dx-pv-col-label { width: 31%; }
 .dx-pv-table th, .dx-pv-table td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
 .dx-pv-table tbody th { padding-left: 24px; text-align: left; font-weight: 500; color: var(--text); }
 .dx-pv-table tbody th small { display: block; margin-top: 1px; font-size: 0.74rem; font-weight: 400; color: var(--muted); }
@@ -4516,6 +4526,12 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 .dx-pv-ai { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: var(--accent-soft); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; color: var(--accent); vertical-align: 1px; }
 .dx-pv-yes { color: var(--ok); }
 .dx-pv-no { color: var(--line-strong); }
+.dx-pv-limited { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); font-size: 0.72rem; font-weight: 600; color: var(--accent); }
+.dx-pv-table td.is-free, .dx-pv-head.is-free, .dx-pv-price.is-free { cursor: default; }
+.dx .dx-pv .pr-tip-btn { color: var(--muted); }
+.dx .dx-pv .pr-tip-btn:hover { color: var(--text); }
+.dx-pv-price-sub b { font-weight: 700; color: var(--text); }
+.dx-pv-yr { display: none; }
 .dx-pv-val { font-size: 0.8rem; font-weight: 600; color: var(--text); }
 
 /* sticky prices */
@@ -4550,6 +4566,8 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
   .dx-pv-group th { padding: 8px 14px !important; }
   .dx-pv-table tbody th small { display: none; }
   .dx-pv-val { font-size: 0.7rem; }
+  .dx-pv-limited { padding: 2px 4px; font-size: 0.62rem; line-height: 1.25; }
+  .dx-pv-yr { display: inline; }
   .dx-pv-head-name { flex-direction: column; gap: 2px; font-size: 0.82rem; }
   .dx-pv-head .dx-pv-pop { font-size: 0.56rem; padding: 1px 4px; }
   .dx-pv-table tfoot th { font-size: 0.68rem; }
@@ -4772,10 +4790,7 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
   .dx-kc-day { padding: 4px 14px; }
 }
 
-/* ── Support: My tickets (DashboardSupport.jsx) ── */
-.dx-support.is-wide { max-width: 620px; }
-.dx-support-tabs.is-3 { grid-template-columns: repeat(3, 1fr); margin-top: 2px; }
-.dx-support-tabs + .dx-support-form { margin-top: 0; }
+/* ── My tickets (DashboardTickets.jsx) ── */
 .dx .dx-tk-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; font-size: 0.68rem; font-weight: 700; color: var(--on-accent, #fff); background: var(--accent); border-radius: 999px; }
 .dx-tk-made { padding: 4px 10px; font-size: 0.86rem !important; color: var(--text) !important; background: var(--accent-soft); border-radius: 4px; margin-bottom: 4px !important; }
 .dx-tk-made b { color: var(--accent); }
@@ -4836,8 +4851,6 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 .dx-tk-closed > span { flex: 1; }
 .dx-tk-closed .dx-btn-sm { align-self: auto; gap: 6px; }
 @media (max-width: 520px) {
-  .dx .dx-support-tabs.is-3 button { font-size: 0.76rem; gap: 4px; }
-  .dx .dx-support-tabs.is-3 button svg { display: none; }
   .dx .dx-tk-row { grid-template-columns: minmax(0, 1fr) auto; }
   .dx-tk-row-go { display: none; }
   .dx-tk-row-top em { display: none; }

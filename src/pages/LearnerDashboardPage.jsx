@@ -3,14 +3,15 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, usePa
 import {
   Activity, ArrowUpRight, Award, BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleCheck, CirclePlay, ClipboardCheck,
   Code2, Contrast, FileText, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
-  LifeBuoy, LogOut, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
+  LifeBuoy, LogOut, MessageSquareHeart, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
 } from 'lucide-react';
 import { clearEnrollment, getEnrollment, saveEnrollment } from '../utils/enrollment';
 import { clearSession, getSession } from '../utils/auth';
+import { clearGuestAccount, loadFreeAccount, saveFreeAccount } from '../utils/freeAccount';
 import { dayKey, useLearnerProgress, useSessionProgress } from '../utils/learnerProgress';
 import { PREVIEW_SHARE, previewFreeInModule, previewModules } from '../utils/previewAccess';
 import {
-  MODULES, PLAN_LABELS, allLectures, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectTests
+  MODULES, FREE_PLAN_LABEL, PLAN_LABELS, allLectures, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectTests
 } from '../data/learnerModules';
 import ModuleIcon from '../components/ModuleIcon';
 import ModuleView, { ProView } from './DashboardModuleView';
@@ -40,14 +41,15 @@ import DashboardKobiCredits from './DashboardKobiCredits';
 import DashboardCompanyUnlock from './DashboardCompanyUnlock';
 import DashboardCourse, { CourseSolve, CourseWatch } from './DashboardCourse';
 import { findPurchase } from '../data/oneTimePurchases';
-import { PLANNER_LIVE } from '../data/features';
+import { FEEDBACK_LIVE, PLANNER_LIVE } from '../data/features';
 import DashboardCoins from './DashboardCoins';
 import CoinsMenu, { CoinToast } from './DashboardCoinsMenu';
 import KobiMenu from './DashboardKobiMenu';
 import Notifications from './DashboardNotifications';
 import { Coin } from '../components/CipherCoinParts';
 import { fmtCoins, useCipherCoins } from '../utils/cipherCoins';
-import DashboardSupport from './DashboardSupport';
+import DashboardTroubleshoot from './DashboardTroubleshoot';
+import DashboardFeedback from './DashboardFeedback';
 import './LearnerDashboardPage.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -58,7 +60,7 @@ import './LearnerDashboardPage.css';
             /dashboard/content       → opens the module to continue with
             /dashboard/m/:moduleId   → module (Content / Practice / Test / Mock),
                                        with the module bar under the top bar
-            /dashboard/planner · /activity · /certificates · /mentorship
+            /dashboard/planner · /activity · /certificates · /mentorship · /troubleshoot · /feedback
    ══════════════════════════════════════════════════════════════ */
 
 const greeting = () => {
@@ -84,15 +86,17 @@ const LearnerDashboardPage = () => {
   const [realEnrollment, setRealEnrollment] = useState(getEnrollment);
   // Guests who chose "Experience before you pay" get a partly open dashboard
   const [preview] = useState(() => !realEnrollment && isPreviewOn());
-  // Preview after a free login: show the signed-in name instead of "Guest"
+  // Free Starter plan: the signed-in name (else "Guest") and any details saved in My Account
   const [session] = useState(getSession);
+  const [freeAccount, setFreeAccount] = useState(() => loadFreeAccount(session));
+  useEffect(() => { if (preview) saveFreeAccount(session, freeAccount); }, [preview, session, freeAccount]);
   const enrollment = realEnrollment || (preview
-    ? (session?.email ? { ...PREVIEW_ENROLLMENT, learner: { name: session.name || 'Guest', email: session.email } } : PREVIEW_ENROLLMENT)
+    ? { ...PREVIEW_ENROLLMENT, learner: freeAccount.learner, paidAt: freeAccount.joinedAt, authProvider: session?.provider }
     : null);
   const learner = useLearnerProgress();
   const guest = useSessionProgress(); // preview: what a guest tries lasts only for this visit
   const { progress, toggle, set } = preview ? guest : learner;
-  const [purchase, setPurchase] = useState(null); // preview only: { mod?, target? } while the plan pop-up is open
+  const [purchase, setPurchase] = useState(null); // preview only: { mod? } while the plan pop-up is open
   // Crack-wall splash, once per "Experience before you pay" entry
   const [splash, setSplash] = useState(() => preview && wantsSplash());
   const endSplash = useCallback(() => setSplash(false), []);
@@ -105,7 +109,6 @@ const LearnerDashboardPage = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(readTheme);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
   const coins = useCipherCoins(preview); // preview: coins last for this visit only
   const location = useLocation();
 
@@ -138,28 +141,34 @@ const LearnerDashboardPage = () => {
   const sidebarCollapsed = onPlayer || (onFreePractice ? !practiceSidebar : collapsed);
   const planId = enrollment.planId;
   // Paid dashboards show only the plan bought, so there is no upgrade path inside them.
-  // openUpgrade(target?) and lockedTap(mod) are preview-only.
+  // openUpgrade() and lockedTap(mod) are preview-only.
   const ctx = {
     enrollment, planId, extended: isExtendedPlan(planId), devTrack: enrollment.devTrack, progress, toggle, set,
     // Every module as this plan sees it (e.g. Core gets DSA Basics only, not Advanced).
     // Preview shows only DSA, Development and System Design.
     modules: preview ? previewModules() : MODULES.map((m) => moduleForPlan(m, planId, enrollment.devTrack)),
     preview,
+    signedIn: !preview || !!session?.email, // false: a guest trying the dashboard without a login
     // Preview: a plain "Get plan" goes to the premium page's plan comparison; a locked item asks for its plan
-    openUpgrade: (target) => setPurchase({ target }),
+    openUpgrade: () => setPurchase({}),
     lockedTap: (mod) => setPurchase({ mod }),
     theme, toggleTheme,
-    // My Account: save edited details back to the (demo) enrollment
+    // My Account: save edited details back to the (demo) enrollment, or the free account
     updateLearner: (patch) => {
+      if (preview) setFreeAccount((a) => ({ ...a, learner: { ...a.learner, ...patch } }));
       if (!realEnrollment) return;
       const next = { ...realEnrollment, learner: { ...realEnrollment.learner, ...patch } };
       saveEnrollment(next);
       setRealEnrollment(next);
     },
-    openSupport: () => setSupportOpen(true),
+    // Troubleshoot page. query: ?area / ?view / ?topic; where: { label, path } of the page being left
+    openSupport: (query = '', where = null) => navigate(`/dashboard/troubleshoot${query}`, { state: where ? { where } : null }),
     coins,
     // Log out: forget this device's enrollment (progress stays) and go home
-    logout: () => { clearEnrollment(); clearSession(); navigate('/', { replace: true }); }
+    logout: () => {
+      if (preview) { endPreview(); clearGuestAccount(); clearSession(); navigate('/premium'); return; }
+      clearEnrollment(); clearSession(); navigate('/', { replace: true });
+    }
   };
 
   return (
@@ -193,7 +202,9 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/certificates" element={<DashboardCertificates ctx={ctx} />} />
             <Route path="/dashboard/mentorship" element={<DashboardMentorship ctx={ctx} />} />
             <Route path="/dashboard/coins" element={<DashboardCoins ctx={ctx} />} />
-            <Route path="/dashboard/account" element={preview ? <Navigate to="/dashboard" replace /> : <DashboardAccount ctx={ctx} />} />
+            <Route path="/dashboard/account" element={<DashboardAccount ctx={ctx} />} />
+            <Route path="/dashboard/troubleshoot" element={<DashboardTroubleshoot ctx={ctx} />} />
+            <Route path="/dashboard/feedback" element={FEEDBACK_LIVE ? <DashboardFeedback ctx={ctx} /> : <Navigate to="/dashboard" replace />} />
             <Route path="/dashboard/subscription" element={<Navigate to="/dashboard/account" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
@@ -204,9 +215,8 @@ const LearnerDashboardPage = () => {
       <DashboardNextStep ctx={ctx} />
       {searchOpen && <DashboardSearch ctx={ctx} onClose={() => setSearchOpen(false)} />}
       <CoinToast coins={coins} />
-      {supportOpen && <DashboardSupport ctx={ctx} onClose={() => setSupportOpen(false)} />}
       {splash && <DashboardPreviewSplash onDone={endSplash} />}
-      {purchase && <DashboardPreviewPlans mod={purchase.mod} target={purchase.target} onClose={() => setPurchase(null)} />}
+      {purchase && <DashboardPreviewPlans mod={purchase.mod} onClose={() => setPurchase(null)} />}
     </div>
   );
 };
@@ -436,13 +446,16 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
   const go = (to) => { setOpen(false); onNavigate(); navigate(to); };
   const email = enrollment.learner?.email;
   const items = ctx.preview ? [
+    { key: 'account', label: 'My Account', Icon: UserRound, run: () => go('/dashboard/account'), note: FREE_PLAN_LABEL },
     { key: 'activity', label: 'My activity', Icon: Activity, run: () => go('/dashboard/activity') },
-    { key: 'support', label: 'Support & Feedback', Icon: LifeBuoy, run: () => { setOpen(false); onNavigate(); ctx.openSupport(); } },
-    { key: 'exit', label: 'Exit preview', Icon: LogOut, run: () => { setOpen(false); endPreview(); clearSession(); navigate('/premium'); }, danger: true }
+    { key: 'support', label: 'Troubleshoot', Icon: LifeBuoy, run: () => go('/dashboard/troubleshoot') },
+    ...(FEEDBACK_LIVE ? [{ key: 'feedback', label: 'Share feedback', Icon: MessageSquareHeart, run: () => go('/dashboard/feedback') }] : []),
+    { key: 'exit', label: ctx.signedIn ? 'Logout' : 'Exit preview', Icon: LogOut, run: () => { setOpen(false); ctx.logout(); }, danger: true }
   ] : [
     { key: 'account', label: 'My Account', Icon: UserRound, run: () => go('/dashboard/account'), note: PLAN_LABELS[planId] },
     { key: 'activity', label: 'My activity', Icon: Activity, run: () => go('/dashboard/activity') },
-    { key: 'support', label: 'Support & Feedback', Icon: LifeBuoy, run: () => { setOpen(false); onNavigate(); ctx.openSupport(); } },
+    { key: 'support', label: 'Troubleshoot', Icon: LifeBuoy, run: () => go('/dashboard/troubleshoot') },
+    ...(FEEDBACK_LIVE ? [{ key: 'feedback', label: 'Share feedback', Icon: MessageSquareHeart, run: () => go('/dashboard/feedback') }] : []),
     { key: 'logout', label: 'Logout', Icon: LogOut, run: () => { setOpen(false); ctx.logout(); }, danger: true }
   ];
 
@@ -454,7 +467,7 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
             <span className="dx-profile-avatar">{initialsOf(name)}</span>
             <span className="dx-pmenu-who">
               <strong>{name}</strong>
-              <span>{ctx.preview ? 'Previewing the dashboard' : email || `${PLAN_LABELS[planId]} plan`}</span>
+              <span>{email || `${ctx.preview ? FREE_PLAN_LABEL : PLAN_LABELS[planId]} plan`}</span>
             </span>
           </div>
           {items.map((it, i) => (
@@ -471,7 +484,7 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
           <span className="dx-profile-avatar">{initialsOf(name)}</span>
           <span className="dx-profile-text">
             <strong>{name}</strong>
-            <span>{ctx.preview ? 'Preview' : `${PLAN_LABELS[planId]} plan`}</span>
+            <span>{ctx.preview ? FREE_PLAN_LABEL : `${PLAN_LABELS[planId]} plan`}</span>
           </span>
           <ChevronDown size={15} className={`dx-label dx-profile-chev ${open ? 'up' : ''}`} />
         </button>
@@ -491,7 +504,7 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
 const PAGE_TITLES = {
   '/dashboard': 'Overview', '/dashboard/planner': 'Planner', '/dashboard/activity': 'My activity',
   '/dashboard/certificates': 'Certificates', '/dashboard/mentorship': '1:1 Mentorship', '/dashboard/content': 'Content',
-  '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/coins': 'Rewards'
+  '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/troubleshoot': 'Troubleshoot', '/dashboard/feedback': 'Share feedback', '/dashboard/coins': 'Rewards'
 };
 const pageTitle = (pathname, ctx) => {
   const m = pathname.match(/^\/dashboard\/m\/([^/]+)/);

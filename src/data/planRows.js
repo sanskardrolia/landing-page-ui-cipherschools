@@ -1,5 +1,3 @@
-import { MENTOR_CREDITS_INCLUDED } from './learnerModules';
-
 /* Kobi A.I. credits included with each plan (Core's internal id is 'starter') */
 export const KOBI_CREDITS = { starter: 10000, plus: 20000, compete: 40000 };
 
@@ -24,7 +22,7 @@ export const PLAN_COMPARE = [
   { group: 'Practice', rows: [
     ['Programming questions', null, ['120', '120', true]],
     ['SQL questions', null, ['200', '400', true]],
-    ['DSA questions', 'Plus and Ultra add new questions every month', ['600', '1,200 + 20/mo', '2,000 + 30/mo']],
+    ['DSA questions', 'Plus adds new questions every month', ['600', '1,200 + 20/mo', '2,000 + 30/mo']],
     ['Company tags on problems', null, [false, true, true]],
     ['HLD system design practice', null, [false, true, true]],
     ['Debugging practice', null, [false, true, true]],
@@ -32,13 +30,36 @@ export const PLAN_COMPARE = [
   ] },
   { group: 'Tests & interviews', rows: [
     ['Proctored tests', null, ['Generic', '+ Company', '+ Company']],
-    ['A.I. mock interviews', null, ['Generic', '+ Company', '+ Company']],
-    ['1:1 Mentorship', null, [false, false, `${MENTOR_CREDITS_INCLUDED} credits`]]
+    ['A.I. mock interviews', null, ['Generic', '+ Company', '+ Company']]
   ] },
   { group: 'Kobi, your A.I. companion', rows: [
     ['Kobi A.I. credits', 'Ask Kobi in lectures and practice', [credits('starter'), credits('plus'), credits('compete')], true]
   ] }
 ];
+
+/* What "Generic" and "+ Company" mean, behind the i button in the pricing table (by row label, then value) */
+export const VALUE_INFO = {
+  'Proctored tests': {
+    Generic: {
+      title: 'Generic tests',
+      text: 'The questions are for general placement preparation and are not tied to any one company. They check your core concepts, problem solving and speed. Start here to build a strong base and find your weak topics.'
+    },
+    '+ Company': {
+      title: 'Company-specific tests',
+      text: 'The questions are curated around what top companies ask in their hiring tests. Topics and difficulty are chosen to match, so the real test feels familiar. You get all the generic tests as well.'
+    }
+  },
+  'A.I. mock interviews': {
+    Generic: {
+      title: 'Generic mock interviews',
+      text: 'The questions are for general interview preparation and are not tied to any one company. You practise explaining your approach, covering the core concepts and communicating clearly.'
+    },
+    '+ Company': {
+      title: 'Company-specific mock interviews',
+      text: 'The questions are curated around what top companies ask in their interviews. Use these rounds when you are preparing for a particular company. You get the generic interviews as well.'
+    }
+  }
+};
 
 /* The free Starter column on the pricing page, by row label (missing = not included).
    'Limited access' / 'Limited' show as a tag. */

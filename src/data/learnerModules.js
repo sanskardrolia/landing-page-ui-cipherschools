@@ -29,6 +29,7 @@ export const PLAN_TIERS = {
 export const DEV_TRACKS = ['mern', 'jfs'];
 export const DEV_TRACK_LABELS = { mern: 'MERN (MongoDB, Express, React, Node)', jfs: 'JFS (Java, Spring Boot, React)' };
 export const PLAN_LABELS = { starter: 'Core', plus: 'Plus', compete: 'Ultra' };
+export const FREE_PLAN_LABEL = 'Starter'; // the free plan (the partly open dashboard); no plan id of its own
 export const isExtendedPlan = (planId) => planId === 'compete';
 
 /* ── helpers to keep the catalog compact ── */

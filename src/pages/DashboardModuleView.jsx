@@ -105,6 +105,14 @@ export const TabInfo = ({ id, label, text }) => {
   );
 };
 
+/* The line under each tab that leads to the matching Troubleshoot guides */
+const TROUBLE = {
+  watch: { ask: 'Trouble with a lecture?', area: 'lectures' },
+  practice: { ask: 'Trouble with practice?', area: 'practice' },
+  test: { ask: 'Trouble with a test?', area: 'tests' },
+  interview: { ask: 'Trouble with a mock interview?', area: 'mock' }
+};
+
 const ModuleView = ({ ctx }) => {
   const { moduleId } = useParams();
   const [params, setParams] = useSearchParams();
@@ -237,6 +245,11 @@ const ModuleView = ({ ctx }) => {
         {tab === 'test' && <TestTab key={subject.id} mod={viewMod} subject={subject} ctx={viewCtx} isExt={isExt} />}
         {tab === 'interview' && <InterviewTab key={subject.id} mod={viewMod} subject={subject} ctx={viewCtx} isExt={isExt} />}
       </div>
+
+      <p className="dx-ts-link">
+        {TROUBLE[tab].ask}{' '}
+        <button type="button" onClick={() => ctx.openSupport(`?area=${TROUBLE[tab].area}`, { label: viewMod.subjects.length > 1 ? `${viewMod.title} · ${subject.title}` : viewMod.title, path: `/dashboard/m/${mod.id}?tab=${tab}&subject=${subject.id}` })}>Troubleshoot</button>
+      </p>
     </div>
   );
 };

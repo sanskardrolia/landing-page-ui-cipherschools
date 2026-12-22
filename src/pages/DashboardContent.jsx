@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Check, CircleCheck, Clock, Lock, Route } from 'lucide-react';
 import ModuleIcon from '../components/ModuleIcon';
-import { MODULES, PLAN_LABELS, moduleUnlocked, subjectLectures, subjectUnlocked } from '../data/learnerModules';
+import { MODULES, FREE_PLAN_LABEL, PLAN_LABELS, moduleUnlocked, subjectLectures, subjectUnlocked } from '../data/learnerModules';
 import { PLANNER_LIVE } from '../data/features';
 import { ONE_TIME_PURCHASES, courseLectures } from '../data/oneTimePurchases';
 import { courseProgress, coursePillars } from '../utils/oneTimeProgress';
@@ -101,7 +101,7 @@ const DashboardContent = ({ ctx }) => {
       {/* ── Subscription: modules in order, each with its sections in order ── */}
       <div className="dx-cp-group">
         <h2>Subscription</h2>
-        <span>{ctx.preview ? 'Preview' : `${PLAN_LABELS[ctx.planId]} plan`} · {path.length} modules</span>
+        <span>{`${ctx.preview ? FREE_PLAN_LABEL : PLAN_LABELS[ctx.planId]} plan`} · {path.length} modules</span>
       </div>
       <ol className="dx-cp-path">
         {path.map((m, mi) => (

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { CalendarClock, CircleCheck, Crown, Flame, LifeBuoy, Printer, Receipt, Users, Zap } from 'lucide-react';
+import { ArrowRight, CalendarClock, CircleCheck, Code2, Crown, Flame, LifeBuoy, Printer, Receipt, Sparkles, Users, Zap } from 'lucide-react';
 import ModuleIcon from '../components/ModuleIcon';
 import {
-  DEV_TRACK_LABELS, MENTOR_CREDITS_INCLUDED, PLAN_LABELS, allLectures, moduleUnlocked, subjectUnlocked
+  DEV_TRACK_LABELS, FREE_PLAN_LABEL, MENTOR_CREDITS_INCLUDED, PLAN_LABELS, allLectures, moduleUnlocked, subjectUnlocked
 } from '../data/learnerModules';
+import { FREE_COMPARE } from '../data/planRows';
 import { planById } from '../data/upgrade';
 import { mentorCredits } from '../utils/mentorship';
 
@@ -13,6 +14,8 @@ import { mentorCredits } from '../utils/mentorship';
    Subscription blocks, shown inside My Account (/dashboard/account).
    The plan bought (no upgrade path inside a paid dashboard): status,
    validity left, what it includes, and the payment record.
+   The free Starter plan (ctx.preview) has the same blocks, without an
+   end date or payments, and is the one place that offers an upgrade.
    ══════════════════════════════════════════════════════════════ */
 
 const PLAN_ICON = { starter: Zap, plus: Flame, compete: Crown };
@@ -22,8 +25,37 @@ const fmtDate = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 's
 const planModules = (ctx) => ctx.modules.filter((m) => moduleUnlocked(m, ctx.planId, ctx.devTrack));
 const planCredits = (ctx) => (ctx.planId === 'compete' ? mentorCredits(ctx.progress) : null);
 
+/* Starter: free, no end date; numbers come from the pricing table */
+const FREE_STATS = [
+  ['Programming questions', 'Programming questions'], ['SQL questions', 'SQL questions'],
+  ['DSA questions', 'DSA questions'], ['Kobi A.I. credits', 'Kobi A.I. credits']
+];
+const FreeSummary = ({ ctx }) => (
+  <div className="dx-acct-plan">
+    <section className="dx-sub-hero dx-sub-free">
+      <div className="dx-sub-plan">
+        <span className="dx-sub-badge"><Sparkles size={20} /></span>
+        <div>
+          <p className="dx-sub-kicker">Current plan</p>
+          <h2>{FREE_PLAN_LABEL}</h2>
+          <p className="dx-sub-meta"><span className="dx-sub-status is-active">Active</span>Free forever · ₹0</p>
+        </div>
+      </div>
+      <div className="dx-sub-up">
+        <p><strong>Unlock every course with Plus</strong>All modules, company-specific tests and mock interviews.</p>
+        <button type="button" className="dx-btn dx-btn-primary dx-btn-sm" onClick={() => ctx.openUpgrade()}>See plans <ArrowRight size={14} /></button>
+      </div>
+    </section>
+    <section className="dx-sub-stats" aria-label="Plan at a glance">
+      {FREE_STATS.map(([row, label]) => <div key={row}><strong>{FREE_COMPARE[row]}</strong><span>{label}</span></div>)}
+    </section>
+  </div>
+);
+
 /* Plan, status and time left, with the plan's numbers under it */
-export const PlanSummary = ({ ctx }) => {
+export const PlanSummary = ({ ctx }) => (ctx.preview ? <FreeSummary ctx={ctx} /> : <PaidSummary ctx={ctx} />);
+
+const PaidSummary = ({ ctx }) => {
   const { enrollment, planId } = ctx;
   const plan = planById(planId);
   const Icon = PLAN_ICON[planId] || Zap;
@@ -85,9 +117,9 @@ export const PlanSummary = ({ ctx }) => {
 
 /* What the plan includes */
 export const PlanIncludes = ({ ctx }) => {
-  const { planId } = ctx;
+  const { planId, preview } = ctx;
   const mods = planModules(ctx);
-  const credits = planCredits(ctx);
+  const credits = preview ? null : planCredits(ctx);
   return (
     <section className="dx-sub-card">
       <header className="dx-sub-card-head"><h3>What's included</h3><span>{mods.length} modules</span></header>
@@ -102,11 +134,20 @@ export const PlanIncludes = ({ ctx }) => {
                   <strong>{m.title}</strong>
                   {m.subjects.length > 1 && <small>{subs.map((s) => s.title).join(' · ')}</small>}
                 </span>
-                <CircleCheck size={15} className="dx-sub-ok" />
+                {preview ? <span className="dx-sub-limited">Limited access</span> : <CircleCheck size={15} className="dx-sub-ok" />}
               </Link>
             </li>
           );
         })}
+        {preview && (
+          <li>
+            <Link to="/dashboard/practice" className="dx-sub-mod">
+              <span className="dx-mc-icon"><Code2 size={15} /></span>
+              <span className="dx-sub-mod-text"><strong>Practice</strong><small>Programming · SQL · DSA</small></span>
+              <CircleCheck size={15} className="dx-sub-ok" />
+            </Link>
+          </li>
+        )}
         {credits && (
           <li>
             <Link to="/dashboard/mentorship" className="dx-sub-mod">
@@ -117,7 +158,7 @@ export const PlanIncludes = ({ ctx }) => {
           </li>
         )}
       </ul>
-      {planId === 'plus' && ctx.devTrack && <p className="dx-sub-note">Full Stack track: {DEV_TRACK_LABELS[ctx.devTrack]}</p>}
+      {!preview && planId === 'plus' && ctx.devTrack && <p className="dx-sub-note">Full Stack track: {DEV_TRACK_LABELS[ctx.devTrack]}</p>}
     </section>
   );
 };
@@ -155,7 +196,14 @@ const ReceiptPrint = ({ payment, learner, validTill }) => {
 };
 
 /* Payment record */
-export const PaymentHistory = ({ ctx }) => {
+export const PaymentHistory = ({ ctx }) => (ctx.preview ? (
+  <section className="dx-sub-card">
+    <header className="dx-sub-card-head"><h3><Receipt size={15} /> Payment history</h3></header>
+    <p className="dx-sub-note">No payments yet. Your receipts show up here when you get a plan.</p>
+  </section>
+) : <PaidHistory ctx={ctx} />);
+
+const PaidHistory = ({ ctx }) => {
   const { enrollment, planId } = ctx;
   const plan = planById(planId);
   const payments = [
@@ -195,6 +243,6 @@ export const BillingHelp = ({ ctx }) => (
       <h3>Questions about billing?</h3>
       <p>Refunds, invoices or a payment that didn't go through.</p>
     </div>
-    <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={ctx.openSupport}><LifeBuoy size={14} /> Contact support</button>
+    <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => ctx.openSupport('?view=ticket&topic=billing')}><LifeBuoy size={14} /> Raise a ticket</button>
   </section>
 );

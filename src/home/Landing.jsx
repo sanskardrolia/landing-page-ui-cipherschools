@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
+import { ArrowRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
 import { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato } from 'react-icons/si';
 import HeroFlow from '../components/HeroFlow';
 import { PlatformCanvas } from '../components/PlatformExperience';
@@ -8,7 +8,6 @@ import PracticeFlow from '../components/PracticeFlow';
 import { FAQS, PremiumOnHome } from '../pages/PremiumPage';
 import { startPreview } from '../utils/preview';
 import { STUDENT_FEEDBACK } from '../data/studentFeedback';
-import { VIDEO_TESTIMONIALS, youtubeId } from '../data/videoTestimonials';
 import { COMPANY_LOGOS, FEATURES, HOME_FAQS, KOBI_HELPS, KOBI_LINES, KOBI_STORY, NUMBERS, WHY_POINTS } from './landingData';
 import FreddyGuide from './FreddyGuide';
 import { LandingFooter } from './LandingFooter';
@@ -352,74 +351,8 @@ const Stories = () => {
             </ul>
           ))}
         </div>
-        <VideoStories />
       </div>
     </section>
-  );
-};
-
-/* Video testimonials: vertical (9:16) cards in one row that scrolls sideways.
-   A card plays in place when tapped; only one plays at a time. */
-const VideoStories = () => {
-  const rail = useRef(null);
-  const [playing, setPlaying] = useState(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  const sync = () => {
-    const el = rail.current;
-    if (!el) return;
-    setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
-  };
-  useEffect(() => {
-    sync();
-    window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
-  }, []);
-  const step = (dir) => {
-    const el = rail.current;
-    const card = el?.querySelector('li');
-    if (el && card) el.scrollBy({ left: dir * (card.offsetWidth + 16) * 2, behavior: 'smooth' });
-  };
-  const quote = (name) => paras(STUDENT_FEEDBACK.find((f) => f.name === name)?.text || '')[0] || '';
-
-  return (
-    <div className="lp-vids">
-      <div className="lp-vids-head">
-        <h3>Hear it from them</h3>
-        <div className="lp-vids-nav">
-          <button type="button" aria-label="Previous videos" disabled={edge.start} onClick={() => step(-1)}><ArrowLeft size={18} /></button>
-          <button type="button" aria-label="More videos" disabled={edge.end} onClick={() => step(1)}><ArrowRight size={18} /></button>
-        </div>
-      </div>
-      <ul className="lp-vids-rail" ref={rail} onScroll={sync}>
-        {VIDEO_TESTIMONIALS.map((v) => {
-          const yt = youtubeId(v.video);
-          const poster = v.poster || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
-          const on = playing === v.name;
-          return (
-            <li key={v.name} className={`lp-vid${v.video ? '' : ' is-soon'}`}>
-              {on && yt ? (
-                <iframe src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1`} title={`${v.name} on CipherSchools`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-              ) : on ? (
-                <video src={v.video} poster={poster || undefined} controls autoPlay playsInline onEnded={() => setPlaying(null)} />
-              ) : (
-                <>
-                  {poster && <img src={poster} alt="" loading="lazy" />}
-                  {v.video ? (
-                    <button type="button" className="lp-vid-play" onClick={() => setPlaying(v.name)} aria-label={`Play ${v.name}'s video`}><Play size={22} fill="currentColor" /></button>
-                  ) : (
-                    <>
-                      <span className="lp-vid-soon">Video soon</span>
-                      <p className="lp-vid-quote">“{quote(v.name)}”</p>
-                    </>
-                  )}
-                  <span className="lp-vid-who"><span className="lp-avatar is-sm">{initials(v.name)}</span><span><b>{v.name}</b><small>{v.meta}</small></span></span>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 };
 

@@ -385,39 +385,6 @@ body.lp-home .footer-wrapper, body.lp-own-footer .footer-wrapper { display: none
 .lp-story-grid p { margin: 0; color: var(--lp-body); }
 .lp-story-grid .lp-who { margin-top: 6px; }
 
-/* Video testimonials: a sideways-scrolling row of 9:16 cards */
-.lp-vids { margin-top: 64px; }
-.lp-vids-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.lp-vids-head h3 { margin: 0; font-size: clamp(20px, 2vw, 24px); font-weight: 600; color: var(--lp-ink); }
-.lp-vids-nav { display: flex; gap: 8px; }
-.lp-vids-nav button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--lp-line); background: var(--lp-card); color: var(--lp-ink); cursor: pointer; transition: transform .15s, background .15s; }
-.lp-vids-nav button:hover:not(:disabled) { transform: translateY(-1px); background: #fff; box-shadow: var(--lp-shadow); }
-.lp-vids-nav button:active:not(:disabled) { transform: translateY(0) scale(.96); }
-.lp-vids-nav button:disabled { opacity: .35; cursor: default; }
-.lp-vids-rail { display: flex; gap: 16px; margin: 0; padding: 0 0 12px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.lp-vids-rail::-webkit-scrollbar { display: none; }
-.lp-vid { position: relative; flex: 0 0 clamp(220px, 22vw, 260px); aspect-ratio: 9 / 16; overflow: hidden; border-radius: var(--lp-r); background: var(--lp-dark); color: #fff; scroll-snap-align: start; isolation: isolate; }
-.lp-vid.is-soon { background: radial-gradient(120% 70% at 20% 0%, rgba(243, 145, 46, .45), transparent 60%), var(--lp-dark); }
-.lp-vid img, .lp-vid video, .lp-vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
-.lp-vid img { z-index: -2; transition: transform .4s; }
-.lp-vid:hover img { transform: scale(1.03); }
-.lp-vid:not(:has(video, iframe))::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 10, 5, 0) 40%, rgba(20, 10, 5, .85)); }
-.lp-vid-play { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 0; background: rgba(255, 255, 255, .92); color: var(--lp-ink); cursor: pointer; transform: translate(-50%, -50%); transition: transform .15s; }
-.lp-vid-play:hover { transform: translate(-50%, -50%) scale(1.06); }
-.lp-vid-play:active { transform: translate(-50%, -50%) scale(.96); }
-.lp-vid-soon { position: absolute; top: 14px; left: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.lp-vid-quote { position: absolute; top: 56px; left: 18px; right: 18px; margin: 0; font-size: 17px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
-.lp-vid-who { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
-.lp-vid-who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
-.lp-vid-who b { font-size: 14px; font-weight: 600; }
-.lp-vid-who small { font-size: 12px; color: rgba(255, 255, 255, .72); }
-/* beats the site-wide `button { border-radius: 4px !important }` rule, only for these round buttons */
-#root .lp-vids-nav button, #root .lp-vid-play { border-radius: 50% !important; }
-@media (max-width: 639px) {
-  .lp-vids { margin-top: 48px; }
-  .lp-vids-nav { display: none; }
-  .lp-vid { flex-basis: 68vw; }
-}
 .lp-stars { display: inline-flex; gap: 2px; color: #EAE3DB; }
 .lp-stars .is-on { color: var(--lp-acc); fill: var(--lp-acc); }
 

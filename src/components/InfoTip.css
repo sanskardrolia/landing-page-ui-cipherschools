@@ -1,0 +1,10 @@
+/* i button and its note (InfoTip.jsx) */
+.pr-tip-btn { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 5px; padding: 0; border: 0; background: none; color: #8A857D; vertical-align: -4px; cursor: help; }
+.pr-tip-btn::after { content: ''; position: absolute; inset: -7px; } /* larger tap area */
+.pr-tip-btn:hover, .pr-tip-btn:focus-visible { color: #1F1B16; }
+.pr-tip { position: fixed; z-index: 1200; padding: 13px 15px; border-radius: 4px; background: #1F1B16; color: #fff; font-family: 'Inter', sans-serif; text-align: left; box-shadow: 0 10px 30px rgba(20, 10, 5, .22); pointer-events: none; animation: pr-tip-in .14s ease-out; }
+.pr-tip::after { content: ''; position: absolute; left: var(--tip-x); bottom: -5px; width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.pr-tip.is-below::after { top: -5px; bottom: auto; }
+.pr-tip strong { display: block; margin-bottom: 4px; font-size: 0.88rem; font-weight: 600; color: #fff; }
+.pr-tip p { margin: 0; font-size: 0.82rem; line-height: 1.5; color: rgba(255, 255, 255, .86); }
+@keyframes pr-tip-in { from { opacity: 0; } }

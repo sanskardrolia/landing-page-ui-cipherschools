@@ -7,11 +7,12 @@ import {
   Users, X, Zap
 } from 'lucide-react';
 import { getEnrollment } from '../utils/enrollment';
-import { FREE_COMPARE, FREE_KOBI_CREDITS, KOBI_CREDITS, PLAN_COL, PLAN_COMPARE } from '../data/planRows';
+import { FREE_COMPARE, FREE_KOBI_CREDITS, KOBI_CREDITS, PLAN_COL, PLAN_COMPARE, VALUE_INFO } from '../data/planRows';
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
 import './PremiumRedesign.css';
 import { useCheckout } from '../checkout/checkoutContext';
+import InfoTip from '../components/InfoTip';
 import { SiteFooter } from '../home/LandingFooter';
 
 /* ── Topic lists shown in the (i) hover tooltip next to DSA ── */
@@ -335,10 +336,9 @@ const VALUE_COMPARE = [
 ];
 
 export const FAQS = [
-  { q: 'How does pricing work?', a: 'Every plan is a 12-month plan at 50% off, billed once a year: Core ₹3,500 (about ₹292/month), Plus ₹4,500 (₹375/month) and Ultra ₹7,000 (about ₹583/month).' },
+  { q: 'How does pricing work?', a: 'Every plan is a 12-month plan at 50% off, billed once a year: Core ₹3,500 (about ₹292/month) and Plus ₹4,500 (₹375/month).' },
   { q: 'Can I upgrade later?', a: 'Yes, any time from your dashboard. You pay only the difference between the two plans, and your validity resets to 12 months from the day you upgrade.' },
   { q: 'Which Full Stack track do I get with Plus?', a: 'Plus includes one Full Stack track, MERN or JFS, which you pick at checkout. Ultra includes both.' },
-  { q: 'What is 1:1 Mentorship?', a: 'Ultra includes 3 meeting credits for 1:1 sessions with a mentor on DSA, development, system design or your career. Each meeting uses one credit, cancelling refunds it, and you can buy more credits any time.' },
   { q: 'What happens after my plan ends?', a: 'You keep lifetime access to the video lectures of your plan. Practice questions and solutions you unlocked stay in your dashboard.' },
   { q: 'Is there a refund policy?', a: 'Every paid plan comes with a 7-day 100% money-back guarantee.' },
   { q: 'How are the tests proctored?', a: 'Tests run with camera on, full-screen mode and tab-switch monitoring, the same way many companies run online assessments.' }
@@ -445,7 +445,7 @@ export const PremiumHero = ({ actions, onCompare, onHome = false }) => {
             <span className="pr-bleep" aria-hidden="true"><span className="pr-hl pr-hl-draw">shit</span></span>
           </Heading>
           <p className="pr-hero-sub">
-            Lectures, practice, proctored tests, mock interviews and mentorship for CS fundamentals, DSA, development and system design.
+            Lectures, practice, proctored tests and mock interviews for CS fundamentals, DSA, development and system design.
           </p>
           <div className="pr-hero-ctas">
             <button type="button" className="pr-btn pr-btn-dark pr-btn-lg" onClick={onCompare}>Compare all plans <ArrowRight size={17} /></button>
@@ -552,7 +552,7 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
             <div className="pr-head">
               <span className="pr-pill">Pricing Plans</span>
               <h2>Pick your plan, <span className="pr-hl">save 50%</span></h2>
-              <p>12-month plans, billed once. Start with Core, or go straight to Plus or Ultra.</p>
+              <p>12-month plans, billed once. Start with Core, or go straight to Plus.</p>
             </div>
             {offerOn && (
               <div className="pr-offer" role="timer" aria-label="Offer countdown">
@@ -660,7 +660,7 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
                               ? <Minus size={17} className="pr-no" aria-label="Not included" />
                               : isLimited(val)
                                 ? <span className="pr-ct-limited">{val}</span>
-                                : <span className="pr-ct-val">{val}</span>}
+                                : <span className="pr-ct-val">{val}{VALUE_INFO[label]?.[val] && <InfoTip info={VALUE_INFO[label][val]} />}</span>}
                         </td>
                       );
                     })}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, History, Sparkles } from 'lucide-react';
 import AiOrb from '../components/AiOrb';
 import { useAiCredits } from '../utils/aiCredits';
-import { KOBI_CREDITS } from '../data/planRows';
+import { FREE_KOBI_CREDITS, KOBI_CREDITS } from '../data/planRows';
 
 /* ══════════════════════════════════════════════════════════════
    Top bar › Kobi A.I. credits: Kobi's face and the credits left,
@@ -31,7 +31,7 @@ const KobiMenu = ({ ctx }) => {
     return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
   }, [open]);
 
-  const plan = ctx.preview ? 0 : KOBI_CREDITS[ctx.planId] || 0;
+  const plan = ctx.preview ? FREE_KOBI_CREDITS : KOBI_CREDITS[ctx.planId] || 0;
   const left = plan ? Math.max(0, plan - ai.usedTotal) : ai.left;
   const pct = plan ? Math.round((left / plan) * 100) : Math.round((ai.left / ai.total) * 100);
   const close = () => setOpen(false);
@@ -71,7 +71,7 @@ const KobiMenu = ({ ctx }) => {
           <p className="dx-kobi-note">Each question to Kobi uses 1 credit, in Video or Practice. Proctored tests and mock interviews are on us.</p>
           <Link to="/dashboard/kobi-credits" className="dx-kobi-hist" onClick={close}><History size={14} /> View credit history</Link>
 
-          {plan > 0 ? (
+          {!ctx.preview ? (
             <Link to="/dashboard/content" className="dx-kobi-go" onClick={close}>Ask Kobi in a lecture <ArrowRight size={14} /></Link>
           ) : (
             <button type="button" className="dx-kobi-go is-upgrade" onClick={() => { close(); ctx.openUpgrade(); }}>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, CirclePlay, Code2, Gift, Sparkles, X, Zap } from 'lucide-react';
 import AiOrb from '../components/AiOrb';
 import { useAiCredits } from '../utils/aiCredits';
-import { KOBI_CREDITS } from '../data/planRows';
+import { FREE_KOBI_CREDITS, KOBI_CREDITS } from '../data/planRows';
 import { detectIntent } from '../data/lectureAssistant';
 
 /* ══════════════════════════════════════════════════════════════
@@ -94,7 +94,7 @@ const DashboardKobiCredits = ({ ctx }) => {
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState(null); // the entry whose prompt is open
 
-  const plan = ctx.preview ? 0 : KOBI_CREDITS[ctx.planId] || 0;
+  const plan = ctx.preview ? FREE_KOBI_CREDITS : KOBI_CREDITS[ctx.planId] || 0;
   const left = plan ? Math.max(0, plan - ai.usedTotal) : ai.left;
   const by = (a) => ai.log.filter((e) => e.area === a).length;
 
@@ -191,10 +191,10 @@ const DashboardKobiCredits = ({ ctx }) => {
 
       {open && <PromptDialog entry={open} onClose={() => setOpen(null)} />}
 
-      {!plan && (
+      {ctx.preview && (
         <div className="dx-card dx-kc-upgrade">
           <Sparkles size={18} />
-          <span>Plans come with {fmt(KOBI_CREDITS.starter)} to {fmt(KOBI_CREDITS.compete)} Kobi credits.</span>
+          <span>Plans come with {fmt(KOBI_CREDITS.starter)} to {fmt(KOBI_CREDITS.plus)} Kobi credits.</span>
           <button type="button" className="dx-btn dx-btn-primary" onClick={ctx.openUpgrade}>See plans</button>
         </div>
       )}

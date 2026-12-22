@@ -251,9 +251,6 @@ export const FREE_TRACKS = [
 
 export const FREE_LEVELS = ['Easy', 'Medium', 'Hard'];
 
-/* Top Companies panel on Practice: which companies count as Indian (the rest are Global) */
-export const INDIAN_COMPANIES = new Set(INDIAN_CO);
-
 /* Company tags: only the first N problems of each list show them on free Practice.
    The rest show a lock that asks to upgrade; inside Content (DSA Basics / Advanced) they are all shown. */
 export const FREE_COMPANY_OPEN = 2;

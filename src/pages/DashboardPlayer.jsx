@@ -199,7 +199,7 @@ const DashboardPlayer = ({ ctx, course = null }) => {
               <AiOrb size={18} still /> Ask Kobi
             </button>
             {ctx.openSupport && (
-              <button type="button" className="dx-lp-btn" onClick={ctx.openSupport}><AlertCircle size={16} /> Report</button>
+              <button type="button" className="dx-lp-btn" onClick={() => ctx.openSupport('?area=lectures', { label: current.title, path: lectureUrl(current.id) })}><AlertCircle size={16} /> Report</button>
             )}
           </div>
         </div>
