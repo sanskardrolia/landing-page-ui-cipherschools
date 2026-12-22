@@ -19,7 +19,7 @@ export const PlusPopup = ({ ctx, onClose, compare = null }) => {
       <div className="dx-cu-pop" role="dialog" aria-modal="true" aria-label="Unlock every company with Plus" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="dx-icon-btn dx-cu-pop-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
         <PlusCard ctx={ctx} featured compare={compare} onLeave={onClose} />
-        {!compare && <p className="dx-cu-alt"><Lock size={13} /> Need just one company? <Link to="/dashboard/practice?track=DSA" onClick={onClose}>Pick it in Top Companies</Link> for {rupees(COMPANY_PRICE)}/year</p>}
+        {!compare && <p className="dx-cu-alt"><Lock size={13} /> Need just one company? <Link to="/dashboard/practice" onClick={onClose}>Pick it in Top Companies</Link> for {rupees(COMPANY_PRICE)}/year</p>}
       </div>
     </div>,
     document.querySelector('.dx') || document.body

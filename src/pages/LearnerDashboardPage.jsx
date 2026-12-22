@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, usePa
 import {
   Activity, ArrowUpRight, Award, BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleCheck, CirclePlay, ClipboardCheck,
   Code2, Contrast, FileText, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
-  CreditCard, LifeBuoy, LogOut, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
+  LifeBuoy, LogOut, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
 } from 'lucide-react';
 import { clearEnrollment, getEnrollment, saveEnrollment } from '../utils/enrollment';
 import { clearSession, getSession } from '../utils/auth';
@@ -26,6 +26,7 @@ import { PREVIEW_ENROLLMENT, clearSplash, endPreview, isPreviewOn, wantsSplash }
 import DashboardPreviewPlans from './DashboardPreviewPlans';
 import DashboardPreviewSplash from './DashboardPreviewSplash';
 import DashboardActivity from './DashboardActivity';
+import { syncProfile } from '../utils/publicProfile';
 import DashboardSearch from './DashboardSearch';
 import DashboardPlanner from './DashboardPlanner';
 import DashboardCertificates from './DashboardCertificates';
@@ -34,7 +35,6 @@ import WhatsNext from './DashboardWhatsNext';
 import DashboardAccount from './DashboardAccount';
 import DashboardContent from './DashboardContent';
 import DashboardPractice, { FreePracticeSolve } from './DashboardPractice';
-import DashboardPracticeHub from './DashboardPracticeHub';
 import DashboardPotdArchive from './DashboardPotdArchive';
 import DashboardKobiCredits from './DashboardKobiCredits';
 import DashboardCompanyUnlock from './DashboardCompanyUnlock';
@@ -47,7 +47,6 @@ import KobiMenu from './DashboardKobiMenu';
 import Notifications from './DashboardNotifications';
 import { Coin } from '../components/CipherCoinParts';
 import { fmtCoins, useCipherCoins } from '../utils/cipherCoins';
-import DashboardSubscription from './DashboardSubscription';
 import DashboardSupport from './DashboardSupport';
 import './LearnerDashboardPage.css';
 
@@ -98,6 +97,8 @@ const LearnerDashboardPage = () => {
   const [splash, setSplash] = useState(() => preview && wantsSplash());
   const endSplash = useCallback(() => setSplash(false), []);
   useEffect(() => { if (splash) clearSplash(); }, [splash]);
+  // Keep the public profile's name, college and plan in step with the account
+  useEffect(() => { if (realEnrollment) syncProfile(realEnrollment); }, [realEnrollment]);
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [practiceSidebar, setPracticeSidebar] = useState(false); // free Practice opens with the sidebar collapsed (wide table + Top Companies)
@@ -131,7 +132,7 @@ const LearnerDashboardPage = () => {
   if (!enrollment) return <Navigate to="/premium" replace />;
 
   // The lecture player, coding workspace and MCQ practice take the full width, so the sidebar collapses
-  const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname) && new URLSearchParams(location.search).has('track'); // the hub (no ?track=) keeps the sidebar open
+  const onFreePractice = /^\/dashboard\/practice\/?$/.test(location.pathname);
   const onPlayer = /^\/dashboard\/(m\/[^/]+\/(watch|practice|mcq)|practice(?!\/(unlock|dsa-pro|programming-pro|sql-pro))|course\/[^/]+\/(watch|practice))\/[^/]/.test(location.pathname);
 
   const sidebarCollapsed = onPlayer || (onFreePractice ? !practiceSidebar : collapsed);
@@ -181,7 +182,7 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/course/:courseId/practice/:problemId" element={<CourseSolve ctx={ctx} />} />
             <Route path="/dashboard/potd" element={<DashboardPotdArchive ctx={ctx} />} />
             <Route path="/dashboard/kobi-credits" element={<DashboardKobiCredits ctx={ctx} />} />
-            <Route path="/dashboard/practice" element={new URLSearchParams(location.search).get('track') ? <DashboardPractice ctx={ctx} /> : <DashboardPracticeHub ctx={ctx} />} />
+            <Route path="/dashboard/practice" element={<DashboardPractice ctx={ctx} />} />
             <Route path="/dashboard/practice/unlock" element={<DashboardCompanyUnlock ctx={ctx} />} />
             {PRO_ORDER.map((t) => (
               <Route key={t} path={PRO_TRACKS[t].path} element={<ProView key={t} ctx={ctx} track={t} />} />
@@ -193,7 +194,7 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/mentorship" element={<DashboardMentorship ctx={ctx} />} />
             <Route path="/dashboard/coins" element={<DashboardCoins ctx={ctx} />} />
             <Route path="/dashboard/account" element={preview ? <Navigate to="/dashboard" replace /> : <DashboardAccount ctx={ctx} />} />
-            <Route path="/dashboard/subscription" element={preview ? <Navigate to="/dashboard" replace /> : <DashboardSubscription ctx={ctx} />} />
+            <Route path="/dashboard/subscription" element={<Navigate to="/dashboard/account" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </main>
@@ -271,7 +272,7 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
   const [practiceOpen, setPracticeOpen] = useState(true);
   // Practice › Sheet (the free starter lists, by ?track=) and DSA Pro (the DSA problem view)
   const onPractice = location.pathname.startsWith('/dashboard/practice');
-  const sheetTrack = location.pathname === '/dashboard/practice' ? new URLSearchParams(location.search).get('track') : null;
+  const sheetTrack = location.pathname === '/dashboard/practice' ? (new URLSearchParams(location.search).get('track') || 'DSA') : null;
   const SHEETS = [
     { label: 'Programming Starter', track: 'Programming' },
     { label: 'DSA Starter', track: 'DSA' },
@@ -326,7 +327,7 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
                 <ul className="dx-nav-sub dx-nav-sub2">
                   {SHEETS.map((sh) => (
                     <li key={sh.track}>
-                      <Link to={`/dashboard/practice?track=${sh.track}`}
+                      <Link to={sh.track === 'DSA' ? '/dashboard/practice' : `/dashboard/practice?track=${sh.track}`}
                         className={`dx-nav-subitem ${sheetTrack === sh.track ? 'active' : ''}`} onClick={onClose}>
                         <span className="dx-nav-text">{sh.label}</span>
                       </Link>
@@ -439,9 +440,8 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
     { key: 'support', label: 'Support & Feedback', Icon: LifeBuoy, run: () => { setOpen(false); onNavigate(); ctx.openSupport(); } },
     { key: 'exit', label: 'Exit preview', Icon: LogOut, run: () => { setOpen(false); endPreview(); clearSession(); navigate('/premium'); }, danger: true }
   ] : [
-    { key: 'account', label: 'My Account', Icon: UserRound, run: () => go('/dashboard/account') },
+    { key: 'account', label: 'My Account', Icon: UserRound, run: () => go('/dashboard/account'), note: PLAN_LABELS[planId] },
     { key: 'activity', label: 'My activity', Icon: Activity, run: () => go('/dashboard/activity') },
-    { key: 'sub', label: 'My Subscription', Icon: CreditCard, run: () => go('/dashboard/subscription'), note: PLAN_LABELS[planId] },
     { key: 'support', label: 'Support & Feedback', Icon: LifeBuoy, run: () => { setOpen(false); onNavigate(); ctx.openSupport(); } },
     { key: 'logout', label: 'Logout', Icon: LogOut, run: () => { setOpen(false); ctx.logout(); }, danger: true }
   ];
@@ -491,7 +491,7 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
 const PAGE_TITLES = {
   '/dashboard': 'Overview', '/dashboard/planner': 'Planner', '/dashboard/activity': 'My activity',
   '/dashboard/certificates': 'Certificates', '/dashboard/mentorship': '1:1 Mentorship', '/dashboard/content': 'Content',
-  '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/coins': 'Rewards', '/dashboard/subscription': 'My Subscription'
+  '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/coins': 'Rewards'
 };
 const pageTitle = (pathname, ctx) => {
   const m = pathname.match(/^\/dashboard\/m\/([^/]+)/);
@@ -499,8 +499,8 @@ const pageTitle = (pathname, ctx) => {
   if (oc) return { title: 'Content', sub: findPurchase(oc[1])?.title, subTo: `/dashboard/course/${oc[1]}` };
   const pro = PRO_ORDER.map((t) => PRO_TRACKS[t]).find((p) => pathname.startsWith(p.path));
   if (pro) return { title: 'Practice', sub: pro.label, subTo: pro.path };
-  if (pathname.startsWith('/dashboard/practice/unlock')) return { title: 'Practice', sub: 'Unlock companies', subTo: '/dashboard/practice?track=DSA' };
-  if (pathname.startsWith('/dashboard/practice/')) return { title: 'Practice', sub: 'Free DSA', subTo: '/dashboard/practice?track=DSA' };
+  if (pathname.startsWith('/dashboard/practice/unlock')) return { title: 'Practice', sub: 'Unlock companies', subTo: '/dashboard/practice' };
+  if (pathname.startsWith('/dashboard/practice/')) return { title: 'Practice', sub: 'Free DSA', subTo: '/dashboard/practice' };
   if (m) return { title: 'Content', sub: ctx.modules.find((x) => x.id === m[1])?.title, subTo: `/dashboard/m/${m[1]}` };
   return { title: PAGE_TITLES[pathname.replace(/\/$/, '')] || 'Overview' };
 };

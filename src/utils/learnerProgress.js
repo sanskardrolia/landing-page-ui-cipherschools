@@ -35,6 +35,9 @@ const read = () => {
   }
 };
 
+/* Read-only copy, for pages that show progress without changing it (public profile) */
+export const readProgress = read;
+
 // Module an event belongs to. Lecture ids carry no module prefix, so look them up;
 // every other key starts with the module id ("dsa--arrays--0", "dsa:ai:module" …).
 let lectureModule = null;

@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, ChevronDown, CirclePlay, ClipboardCheck, Flame, Info, ListChecks, Mic, Sparkles, Trophy } from 'lucide-react';
+import { CalendarDays, CirclePlay, ClipboardCheck, Flame, Info, ListChecks, Mic, Sparkles, Trophy } from 'lucide-react';
 import ModuleIcon from '../components/ModuleIcon';
 import { dayKey } from '../utils/learnerProgress';
-import { findModule, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectExtended, subjectPractice } from '../data/learnerModules';
+import { findModule, moduleUnlocked } from '../data/learnerModules';
 import { activityFor } from '../utils/demoActivity';
+import DashboardTopics from './DashboardTopics';
+import { ProfileHeader, ProfileProof, ProfileSolved } from './DashboardProfile';
+import { profileStats } from '../utils/profileStats';
+import { certificateRows } from '../utils/certificates';
 
 /* ══════════════════════════════════════════════════════════════
    Activity — /dashboard/activity
@@ -14,6 +18,10 @@ import { activityFor } from '../utils/demoActivity';
    4. Insights: activity mix · weekly rhythm · top modules
    Built from the dated `progress.activity` log (+ demo sample).
    Colours match the dashboard pillars.
+   Around it, the learner profile (DashboardProfile.jsx): who they are and
+   the Public / Private switch on top, problems solved per area, then
+   certificates and recent solves at the end. The same page is the public
+   profile at /u/:username, where ctx.publicView turns links and edits off.
    ══════════════════════════════════════════════════════════════ */
 
 const KINDS = [
@@ -22,7 +30,6 @@ const KINDS = [
   { id: 'test', label: 'Tests', one: 'test attempt', many: 'test attempts', tab: 'test', Icon: ClipboardCheck, color: '#10B981' },
   { id: 'interview', label: 'Mock', one: 'mock interview', many: 'mock interviews', tab: 'interview', Icon: Mic, color: '#A855F7' }
 ];
-const PRACTICE_COLOR = KINDS.find((k) => k.id === 'practice').color;
 const FILTERS = [{ id: 'all', label: 'All', color: '#E8801A' }, ...KINDS];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -33,13 +40,24 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 const level = (n) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4); // GitHub-style buckets
 const countFor = (day, filter) =>
   !day ? 0 : filter === 'all' ? KINDS.reduce((a, k) => a + (day[k.id] || 0), 0) : day[filter] || 0;
-const hash = (str) => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const parseKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+
+/* Links into the dashboard for the learner; plain rows for a visitor on the public profile */
+const RowLink = ({ pub, to, className, children }) => (pub
+  ? <div className={`${className} is-static`}>{children}</div>
+  : <Link to={to} className={className}>{children}</Link>);
 
 const DashboardActivity = ({ ctx }) => {
   const { enrollment } = ctx;
+  const pub = !!ctx.publicView;
   // Demo: every plan, and the preview, gets a year of sample activity from its own modules under the real log
-  const activity = activityFor(ctx, ctx.modules.filter((m) => moduleUnlocked(m, ctx.planId, ctx.devTrack)));
+  const unlocked = ctx.modules.filter((m) => moduleUnlocked(m, ctx.planId, ctx.devTrack));
+  const activity = activityFor(ctx, unlocked);
+  // Profile numbers don't depend on the filters, so work them out once per visit
+  const [{ stats, certs }] = useState(() => ({
+    stats: profileStats(ctx, unlocked, activity),
+    certs: certificateRows(ctx, unlocked, Date.now()).filter((c) => c.earned)
+  }));
   const [filter, setFilter] = useState('all');
   const [period, setPeriod] = useState('last'); // 'last' or a year number
   const [showHow, setShowHow] = useState(false);
@@ -140,41 +158,7 @@ const DashboardActivity = ({ ctx }) => {
   const topMods = Object.entries(modCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const topMax = Math.max(1, ...topMods.map(([, n]) => n));
 
-  /* Practice by topic: each module's solved count spread over its units (topics), earlier units
-     first, as learners practise in course order. The log keeps modules, not topics, so this is
-     an estimate per unit, capped at the unit's problem count. Shown on All and Practice. */
-  const [topicsShown, setTopicsShown] = useState(8);
-  // submissions include retries; roughly 3 in 5 are a newly solved problem
-  const practiceByMod = {};
-  rangeKeys.forEach((key) => Object.entries(activity[key].mods || {}).forEach(([tag, c]) => {
-    const [kind, mod] = tag.split('|');
-    if (kind === 'practice') practiceByMod[mod] = (practiceByMod[mod] || 0) + c;
-  }));
   const showTopics = filter === 'all' || filter === 'practice';
-  const topicRows = !showTopics ? [] : Object.entries(practiceByMod).flatMap(([id, subs]) => {
-    const solved = Math.round(subs * 0.6);
-    const base = modOf(id);
-    if (!base) return [];
-    const mod = moduleForPlan(base, ctx.planId, ctx.devTrack);
-    const ext = isExtendedPlan(ctx.planId);
-    const units = mod.subjects.flatMap((subj) => subj.units.map((u) => ({
-      id: `${id}|${subj.id}|${u.id}`, title: u.title, mod,
-      total: subjectPractice(mod, subj).reduce((a, k) => a + ((subjectExtended(ext, mod, subj) && k.extendedPerUnit) || k.perUnit || 0), 0)
-    }))).filter((u) => u.total > 0);
-    let left = solved;
-    const weights = units.map((u, i) => (units.length - i) * (1 + (hash(u.id) % 5) / 10));
-    const wSum = weights.reduce((a, w) => a + w, 0) || 1;
-    const rows = units.map((u, i) => {
-      const n = Math.min(u.total, Math.round((solved * weights[i]) / wSum), left);
-      left -= n;
-      return { ...u, n };
-    });
-    // whatever rounding or caps left over goes to the next topics with room
-    rows.forEach((r) => { const add = Math.min(left, r.total - r.n); r.n += add; left -= add; });
-    return rows;
-  }).sort((a, b) => b.n - a.n || a.title.localeCompare(b.title));
-  const topicSolved = topicRows.reduce((a, r) => a + r.n, 0);
-  const topicTotal = topicRows.reduce((a, r) => a + r.total, 0);
 
   const color = FILTERS.find((f) => f.id === filter).color;
   const periodLabel = period === 'last' ? 'in the last year' : `in ${period}`;
@@ -182,6 +166,9 @@ const DashboardActivity = ({ ctx }) => {
 
   return (
     <div className="dx-act">
+      <ProfileHeader ctx={ctx} />
+      <ProfileSolved groups={stats.topicGroups} />
+
       {/* 1. Header */}
       <header className="dx-act-head">
         <p className="dx-act-total">
@@ -215,12 +202,12 @@ const DashboardActivity = ({ ctx }) => {
         <div className="dx-act-kpi is-streak">
           <span className="dx-act-kpi-label"><Flame size={14} /> Current streak</span>
           <strong>{currentStreak}<small> {currentStreak === 1 ? 'day' : 'days'}</small></strong>
-          <span className="dx-act-kpi-sub">{currentStreak ? 'Keep it going today' : 'Start one today'}</span>
+          <span className="dx-act-kpi-sub">{pub ? (currentStreak ? 'Still going' : 'No streak right now') : currentStreak ? 'Keep it going today' : 'Start one today'}</span>
         </div>
         <div className="dx-act-kpi">
           <span className="dx-act-kpi-label"><Trophy size={14} /> Longest streak</span>
           <strong>{longestStreak}<small> {longestStreak === 1 ? 'day' : 'days'}</small></strong>
-          <span className="dx-act-kpi-sub">{currentStreak && currentStreak >= longestStreak ? 'You’re on your best run' : `${Math.max(0, longestStreak - currentStreak)} days to beat it`}</span>
+          <span className="dx-act-kpi-sub">{pub ? 'Best run so far' : currentStreak && currentStreak >= longestStreak ? 'You’re on your best run' : `${Math.max(0, longestStreak - currentStreak)} days to beat it`}</span>
         </div>
         <div className="dx-act-kpi">
           <span className="dx-act-kpi-label"><CalendarDays size={14} /> Active days</span>
@@ -310,7 +297,7 @@ const DashboardActivity = ({ ctx }) => {
               </div>
             ))}
           </div>
-          <p className="dx-act-note">{weekday[busiest] > 0 ? <>You learn most on <strong>{WEEKDAYS_LONG[busiest]}</strong>.</> : 'No pattern yet.'}</p>
+          <p className="dx-act-note">{weekday[busiest] > 0 ? <>{pub ? 'Most active on' : 'You learn most on'} <strong>{WEEKDAYS_LONG[busiest]}</strong>.</> : 'No pattern yet.'}</p>
         </section>
 
         <section className="dx-act-card dx-act-top">
@@ -321,12 +308,12 @@ const DashboardActivity = ({ ctx }) => {
                 const mod = modOf(id);
                 return (
                   <li key={id}>
-                    <Link to={`/dashboard/m/${id}`} className="dx-act-top-row">
+                    <RowLink pub={pub} to={`/dashboard/m/${id}`} className="dx-act-top-row">
                       <span className="dx-act-top-icon">{mod ? <ModuleIcon mod={mod} size={14} /> : null}</span>
                       <span className="dx-act-top-name">{modTitle(id)}</span>
                       <span className="dx-act-top-n">{fmt(n)}</span>
                       <span className="dx-act-top-track" aria-hidden="true"><span style={{ width: `${(n / topMax) * 100}%`, background: color }} /></span>
-                    </Link>
+                    </RowLink>
                   </li>
                 );
               })}
@@ -335,35 +322,10 @@ const DashboardActivity = ({ ctx }) => {
         </section>
       </div>
 
-      {/* 4b. Practice: problems solved per topic */}
-      {showTopics && topicRows.length > 0 && (
-        <section className="dx-act-card dx-act-topics" aria-labelledby="dx-act-topics-h">
-          <header className="dx-act-topics-head">
-            <h3 id="dx-act-topics-h">{filter === 'all' ? 'Problems practiced by topic' : 'Solved by topic'}</h3>
-            <span className="dx-muted dx-small"><strong>{fmt(topicSolved)}</strong> of {fmt(topicTotal)} problems · {topicRows.filter((r) => r.n > 0).length} topics practised</span>
-          </header>
-          <ul className="dx-act-topics-list">
-            {topicRows.slice(0, topicsShown).map((r) => {
-              const pct = Math.round((r.n / r.total) * 100);
-              return (
-                <li key={r.id}>
-                  <Link to={`/dashboard/m/${r.mod.id}?tab=practice`} className="dx-act-topic">
-                    <span className="dx-act-topic-name">{r.title}<small>{r.mod.title}</small></span>
-                    <span className="dx-act-topic-track" aria-hidden="true"><span style={{ width: `${pct}%`, background: PRACTICE_COLOR }} /></span>
-                    <span className="dx-act-topic-n"><strong>{r.n}</strong>/{r.total}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          {topicRows.length > 8 && (
-            <button type="button" className="dx-act-topics-more" onClick={() => setTopicsShown((n) => (n >= topicRows.length ? 8 : topicRows.length))}>
-              {topicsShown >= topicRows.length ? 'Show fewer' : `Show all ${topicRows.length} topics`}
-              <ChevronDown size={14} className={topicsShown >= topicRows.length ? 'up' : ''} />
-            </button>
-          )}
-        </section>
-      )}
+      {/* 4b. Practice: problems solved per topic, in four groups */}
+      {showTopics && <DashboardTopics groups={stats.topicGroups} pub={pub} />}
+
+      <ProfileProof stats={stats} certs={certs} pub={pub} />
     </div>
   );
 };

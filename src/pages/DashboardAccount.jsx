@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  Bell, CalendarDays, CircleCheck, CreditCard, GraduationCap, Link2, LogOut, Mail, Moon, Pencil, Phone, Sun, UserRound
+  Bell, CalendarDays, CircleCheck, GraduationCap, Link2, LogOut, Mail, Moon, Pencil, Phone, Sun, UserRound
 } from 'lucide-react';
-import { PLAN_LABELS } from '../data/learnerModules';
 import { SignInCard } from './DashboardSecurity';
+import { BillingHelp, PaymentHistory, PlanIncludes, PlanSummary } from './DashboardSubscription';
 
 /* ══════════════════════════════════════════════════════════════
    My Account — /dashboard/account
-   Profile summary, editable personal details (saved to the demo
+   Profile summary, the plan (status, validity, what it includes,
+   payments), editable personal details (saved to the demo
    enrollment), notification preferences (this device) and sign-out.
    ══════════════════════════════════════════════════════════════ */
 
@@ -46,7 +46,7 @@ const validate = (f) => {
 };
 
 const DashboardAccount = ({ ctx }) => {
-  const { enrollment, planId } = ctx;
+  const { enrollment } = ctx;
   const learner = enrollment.learner || {};
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(learner);
@@ -78,12 +78,14 @@ const DashboardAccount = ({ ctx }) => {
           <h2>{name}</h2>
           <p>{learner.email || 'No email added'}</p>
           <div className="dx-acct-tags">
-            <Link to="/dashboard/subscription" className="dx-acct-tag is-plan"><CreditCard size={13} /> {PLAN_LABELS[planId]} plan</Link>
             <span className="dx-acct-tag"><CalendarDays size={13} /> Member since {fmtDate(enrollment.paidAt)}</span>
             {learner.college && <span className="dx-acct-tag"><GraduationCap size={13} /> {learner.college}</span>}
           </div>
         </div>
       </section>
+
+      {/* Subscription: plan, validity and numbers */}
+      <PlanSummary ctx={ctx} />
 
       <div className="dx-acct-grid">
         {/* Personal details */}
@@ -131,9 +133,14 @@ const DashboardAccount = ({ ctx }) => {
 
           {/* How you log in + change password */}
           <SignInCard ctx={ctx} />
+
+          <PlanIncludes ctx={ctx} />
         </div>
 
         <div className="dx-acct-side">
+          <PaymentHistory ctx={ctx} />
+          <BillingHelp ctx={ctx} />
+
           {/* Notifications */}
           <section className="dx-acct-card">
             <header className="dx-acct-card-head">

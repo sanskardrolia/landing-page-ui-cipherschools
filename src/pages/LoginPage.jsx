@@ -62,7 +62,9 @@ const LoginPage = () => {
   // DEMO: log in / sign up opens the dashboard — the paid one for a plan, else the preview
   const go = (result) => {
     if (!result.ok) { setError(result.error); setBusy(false); return; }
-    setTimeout(() => navigate('/dashboard'), 350);
+    // ?next= returns to the dashboard page that asked for login (dashboard paths only)
+    const next = params.get('next') || '';
+    setTimeout(() => navigate(/^\/dashboard\/[\w\-/]+(\?[\w=&-]*)?$/.test(next) ? next : '/dashboard'), 350);
   };
   const handleSubmit = (e) => {
     e.preventDefault();

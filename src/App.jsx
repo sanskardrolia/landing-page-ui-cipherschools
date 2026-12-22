@@ -27,6 +27,8 @@ import { WAITLIST_FIRST, waitlistSeen } from './waitlist/waitlistGate';
 // /waitlist: standalone demo page in its own bundle (loaded only on that route)
 const WaitlistPage = lazy(() => import('./waitlist/WaitlistPage'));
 const AlumniPage = lazy(() => import('./alumni/AlumniPage'));
+// /u/:username: a learner's public profile
+const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
 const AboutPage = lazy(() => import('./about/AboutPage'));
 
 function App() {
@@ -116,6 +118,15 @@ function App() {
   // Learner dashboard is full-screen (own course sidebar); it self-guards on a paid enrollment
   if (location.pathname === '/dashboard' || location.pathname.startsWith('/dashboard/')) {
     return <LearnerDashboardPage />;
+  }
+
+  // Public learner profile: its own light top bar, no site navbar/footer
+  if (location.pathname.startsWith('/u/')) {
+    return (
+      <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+        <Routes><Route path="/u/:username" element={<PublicProfilePage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>
+      </Suspense>
+    );
   }
 
   return (
