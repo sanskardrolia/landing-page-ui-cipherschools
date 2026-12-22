@@ -325,7 +325,7 @@ const DashboardActivity = ({ ctx }) => {
       {/* 4b. Practice: problems solved per topic, in four groups */}
       {showTopics && <DashboardTopics groups={stats.topicGroups} pub={pub} />}
 
-      <ProfileProof stats={stats} certs={certs} pub={pub} />
+      <ProfileProof stats={stats} certs={certs} pub={pub} name={ctx.publicView?.name} />
     </div>
   );
 };

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Award, Building2, CalendarDays, Check, Code2, Copy, ExternalLink, GitBranch, Globe, Link2, Lock, MapPin, Pencil
+  Award, Building2, CalendarDays, Check, Code2, Copy, ExternalLink, Eye, GitBranch, Globe, Link2, Lock, MapPin, Pencil
 } from 'lucide-react';
+import PublicCertificate from './PublicCertificate';
 import { githubUrl, loadProfile, safeUrl, saveProfile, skillList, validateProfile } from '../utils/publicProfile';
 import { whenLabel } from '../utils/practiceAttempts';
 
@@ -10,7 +11,8 @@ import { whenLabel } from '../utils/practiceAttempts';
    Learner profile blocks around My activity, and on /u/:username:
    ProfileHeader  who they are, links, skills + Private / Public switch
    ProfileSolved  System Design, Development and DSA problems solved
-   ProfileProof   certificates and recent solves
+   ProfileProof   certificates and recent solves; a visitor opens a
+                  certificate in a view-only pop-up
    Email, phone, plan and payments are never part of the profile.
    ══════════════════════════════════════════════════════════════ */
 
@@ -100,7 +102,7 @@ export const ProfileHeader = ({ ctx }) => {
               </button>
             ))}
           </div>
-          <p role="status">{saved.isPublic ? 'Anyone with the link can see it.' : 'Only you can see it.'} Your email, phone and plan are never shown.</p>
+          <p role="status">{saved.isPublic ? 'Anyone with the link can see it.' : 'Visitors see only your name, username, headline and joined date.'} Your email, phone and plan are never shown.</p>
           {saved.isPublic ? (
             <>
               <code className="dx-pf-url">{window.location.host}{path}</code>
@@ -110,8 +112,12 @@ export const ProfileHeader = ({ ctx }) => {
               </div>
             </>
           ) : (
-            <a className="dx-btn dx-btn-ghost dx-btn-sm" href={`${path}?preview=1`} target="_blank" rel="noopener noreferrer"
-              onClick={(e) => { if (!save({})) e.preventDefault(); }}><ExternalLink size={14} /> Preview public page</a>
+            <div className="dx-pf-vis-btns">
+              {[['', 'Private view'], ['?preview=1', 'Public view']].map(([query, label]) => (
+                <a key={label} className="dx-btn dx-btn-ghost dx-btn-sm" href={`${path}${query}`} target="_blank" rel="noopener noreferrer"
+                  onClick={(e) => { if (!save({})) e.preventDefault(); }}><ExternalLink size={14} /> {label}</a>
+              ))}
+            </div>
           )}
           {failed && <p className="dx-pf-error" role="alert">Couldn't save. Your browser is blocking storage.</p>}
         </div>
@@ -201,7 +207,9 @@ export const ProfileSolved = ({ groups }) => {
 
 const shortDate = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const ProfileProof = ({ stats, certs, pub }) => (
+export const ProfileProof = ({ stats, certs, pub, name }) => {
+  const [open, setOpen] = useState(null); // certificate a visitor is viewing
+  return (
   <div className="dx-pf-row is-two">
     <section className="dx-act-card">
       <h3>Recently solved</h3>
@@ -223,16 +231,24 @@ export const ProfileProof = ({ stats, certs, pub }) => (
       <h3>Certificates</h3>
       {certs.length > 0 ? (
         <ul className="dx-pf-list">
-          {certs.map(({ mod, date, serial, sample }) => (
-            <li key={serial}>
-              <Award size={16} aria-hidden="true" />
-              <span className="dx-pf-list-t">{pub ? mod.title : <Link to="/dashboard/certificates">{mod.title}</Link>}<small>{serial}</small></span>
-              {sample && <span className="dx-cert-sample">Sample</span>}
-              <time>{shortDate(date)}</time>
-            </li>
-          ))}
+          {certs.map((cert) => {
+            const { mod, date, serial, sample } = cert;
+            const row = (
+              <>
+                <Award size={16} aria-hidden="true" />
+                <span className="dx-pf-list-t">{pub ? mod.title : <Link to="/dashboard/certificates">{mod.title}</Link>}<small>{serial}</small></span>
+                {sample && <span className="dx-cert-sample">Sample</span>}
+                <time>{shortDate(date)}</time>
+              </>
+            );
+            return pub
+              ? <li key={serial} className="is-open"><button type="button" aria-haspopup="dialog" onClick={() => setOpen(cert)}>{row}<span className="dx-pf-view"><Eye size={14} aria-hidden="true" /> View</span></button></li>
+              : <li key={serial}>{row}</li>;
+          })}
         </ul>
       ) : <p className="dx-muted dx-small">No certificates yet.</p>}
     </section>
+    {open && <PublicCertificate cert={open} name={name} onClose={() => setOpen(null)} />}
   </div>
-);
+  );
+};

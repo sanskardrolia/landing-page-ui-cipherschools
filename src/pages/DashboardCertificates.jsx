@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Award, ChevronDown, CircleCheck, CirclePlay, ClipboardCheck, Eye, ListChecks, Lock, Mail, Mic, Printer, Share2, X } from 'lucide-react';
+import CertificateArt from '../components/CertificateArt';
 import ModuleIcon from '../components/ModuleIcon';
 import { moduleUnlocked } from '../data/learnerModules';
 import { CRITERIA, certificateRows } from '../utils/certificates';
@@ -16,29 +17,10 @@ import { CRITERIA, certificateRows } from '../utils/certificates';
    sample earned certificate so the page isn't empty.
    ══════════════════════════════════════════════════════════════ */
 
-const fmt = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const fmtShort = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /* One icon per criterion, for the compact progress chips on each card */
 const CRIT_ICON = { lectures: CirclePlay, practice: ListChecks, tests: ClipboardCheck, interview: Mic };
-
-const CertificateArt = ({ mod, name, date, serial }) => (
-  <div className="dx-cert-art">
-    <div className="dx-cert-art-top">
-      <img src="/cipherschools-logo.png" alt="" />
-      <span>CipherSchools</span>
-    </div>
-    <p className="dx-cert-kicker">Certificate of Completion</p>
-    <p className="dx-cert-presented">This is presented to</p>
-    <p className="dx-cert-name">{name}</p>
-    <p className="dx-cert-for">for completing the <strong>{mod.title}</strong> module</p>
-    <div className="dx-cert-foot">
-      <span>{date ? fmt(date) : '—'}</span>
-      <span className="dx-cert-seal"><Award size={20} /></span>
-      <span>{serial}</span>
-    </div>
-  </div>
-);
 
 /* Share an earned certificate: LinkedIn, X, WhatsApp or email, from a small drop-down */
 const GLYPHS = {

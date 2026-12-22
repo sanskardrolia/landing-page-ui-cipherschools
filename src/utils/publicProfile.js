@@ -4,8 +4,8 @@ import { getEnrollment } from './enrollment';
    Public learner profile: /u/:username
    DEMO: saved in this browser only, one record per account email, so a
    public link opens only on this device. Replace load/save/find with the
-   real profile API; the server must check username uniqueness and must
-   not return private profiles.
+   real profile API; the server must check username uniqueness and, for a
+   private profile, return only the privateCard fields to anyone but its owner.
    A record never holds the learner's phone. The email is only the storage
    key and is never handed to the public page.
    ────────────────────────────────────────────────────────────── */
@@ -52,11 +52,19 @@ export const syncProfile = (enrollment) => {
   if (readAll()[keyOf(enrollment)]) saveProfile(enrollment, {});
 };
 
+/* All that a private profile shows to visitors */
+export const privateCard = ({ name, username, headline, paidAt }) => ({ name, username, headline, paidAt });
+
 /* { profile, isOwner } for a username, or null when nobody has it */
 export const findProfile = (username = '') => {
-  const hit = Object.entries(readAll()).find(([, r]) => r.username === username.toLowerCase());
-  if (!hit) return null;
+  const wanted = username.toLowerCase();
   const mine = getEnrollment();
+  const hit = Object.entries(readAll()).find(([, r]) => r.username === wanted);
+  if (!hit) {
+    // The owner's profile before they have saved anything on it
+    const own = mine && loadProfile(mine);
+    return own?.username === wanted ? { profile: own, isOwner: true } : null;
+  }
   return { profile: hit[1], isOwner: !!mine && keyOf(mine) === hit[0] };
 };
 
