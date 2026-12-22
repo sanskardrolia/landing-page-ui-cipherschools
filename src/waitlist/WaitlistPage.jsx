@@ -9,6 +9,7 @@ import WaitlistHeardPopup from './WaitlistHeardPopup';
 import { trackWaitlistHearAboutSubmitted } from './waitlistTracking';
 import WaitlistEmailPreview from './WaitlistEmailPreview';
 import WaitlistNote from './WaitlistNote';
+import WaitlistCountdown from './WaitlistCountdown';
 import { downloadPass, showDevTools, joinWaitlist, nameFrom, pad, rupees, saveGuess, saveSource, shareText, shareUrl, waitingCount } from './waitlistUtils';
 import './waitlist.css';
 
@@ -216,6 +217,7 @@ const WaitlistPage = () => {
       {/* dev tool: preview of the confirmation email this person gets (local, *.vercel.app or ?dev=1) */}
       {devTools && state === 'done' && pass && <WaitlistEmailPreview pass={pass} />}
       <CursorTrail />
+      {onNote && <WaitlistCountdown />}
       {asking && <WaitlistHeardPopup onClose={() => setAsking(false)} onConfirm={join} />}
       {phase && <PixelSplash phase={phase} />}
     </div>
