@@ -941,9 +941,6 @@ html body #root button.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me { 
 #root .wl-paper ul { margin: 0 0 1.3em; padding: 0; list-style: none; }
 #root .wl-paper-shifts li { position: relative; padding-left: 28px; margin-bottom: 0.45em; }
 #root .wl-paper-shifts li::before { content: '→'; position: absolute; left: 2px; top: 0; color: var(--o); font-weight: 600; }
-/* the four questions: a soft panel, one per line */
-#root .wl-paper-asks { padding: 16px 20px !important; background: #FBF7F2; border-left: 3px solid var(--o); border-radius: 4px; }
-#root .wl-paper-asks li { margin: 0.2em 0; color: var(--ink); }
 
 #root .wl-paper-pull {
   margin: 1.4em 0 1.5em; padding: 0;
@@ -1004,7 +1001,7 @@ html body #root button.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me { 
 }
 
 /* ── video on the left (sticky), note on the right ── */
-#root .wl-letter { max-width: 1440px; padding-left: clamp(20px, 3vw, 48px); padding-right: clamp(20px, 3vw, 48px); }
+#root .wl-letter { max-width: 1560px; padding-left: clamp(20px, 3vw, 48px); padding-right: clamp(20px, 3vw, 48px); }
 #root .wl-letter-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; width: 100%; }
 #root .wl-video { display: flex; flex-direction: column; align-items: center; width: 100%; }
 #root .wl-video > .wl-video-frame { width: 100%; margin-top: clamp(32px, 5vh, 56px); animation: wl-up 0.6s ease 0.15s both; }
@@ -1026,18 +1023,21 @@ html body #root button.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me { 
 #root .wl-video-link { display: inline-block; margin-top: 12px; font-size: 0.86rem; font-weight: 500; color: var(--mut); text-decoration: none; }
 #root .wl-video-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
+@media (max-width: 640px) {
+  #root .wl-letter { padding-left: 12px; padding-right: 12px; }
+  #root .wl-paper { padding-left: 20px; padding-right: 20px; }
+}
 @media (min-width: 1100px) {
-  #root .wl-letter-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 72px; align-items: start; margin-top: 2vh; }
+  #root .wl-letter-grid { grid-template-columns: minmax(0, 0.66fr) minmax(0, 1.34fr); gap: 56px; align-items: start; margin-top: 2vh; }
   #root .wl-letter-grid .wl-paper { margin-top: 76px; padding-left: clamp(40px, 4.4vw, 68px); padding-right: clamp(40px, 4.4vw, 68px); }
   #root .wl-video { position: sticky; top: 104px; align-items: flex-start; }
   #root .wl-video .wl-letter-kicker { text-align: left; }
-  #root .wl .wl-video .wl-letter-title { margin-top: 10px; text-align: left; font-size: clamp(2.6rem, 3.7vw, 3.5rem); }
+  #root .wl .wl-video .wl-letter-title { margin-top: 10px; text-align: left; font-size: clamp(2rem, 2.95vw, 2.9rem); }
   #root .wl-video > .wl-video-frame { margin-top: 28px; }
 }
 /* short laptop screens: keep the whole sticky column on screen */
 @media (min-width: 1100px) and (max-height: 820px) {
   #root .wl-video { top: 88px; }
-  #root .wl .wl-video .wl-letter-title { font-size: clamp(2.2rem, 3.1vw, 2.9rem); }
   #root .wl-video > .wl-video-frame { margin-top: 20px; }
 }
 
@@ -1058,57 +1058,54 @@ html body #root button.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me { 
 @media (min-width: 1100px) { #root .wl-video-actions { justify-content: flex-start; } }
 @media (max-width: 640px) { #root .wl-paper-join .wl-cta.is-lg { width: 100%; } }
 
-/* ══ Launch countdown: a layer over the note, sliding in from the right. Orange, dark and white only ══ */
-#root .wl-cd { --cd-dark: #1B2027; position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; overflow: hidden; color: var(--cd-dark); outline: none; }
+/* ══ Launch countdown: a layer over the note, sliding in from the right. White pixels, dark type, orange accents ══ */
+#root .wl-cd { --cd-dark: #1B2027; --cd-o: #DB6F0C; position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; overflow: hidden; color: var(--cd-dark); outline: none; }
 #root .wl-cd.is-open { animation: wl-cd-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }
 #root .wl-cd.is-closing { animation: wl-cd-out 0.62s cubic-bezier(0.7, 0, 0.84, 0) both; }
 @keyframes wl-cd-in { from { transform: translateX(100%); } }
 @keyframes wl-cd-out { to { transform: translateX(100%); } }
 #root .wl-cd-wall { position: absolute; inset: 0; width: 100%; height: 100%; }
-#root .wl-cd-glass {
-  position: relative; width: min(680px, 100%); padding: clamp(24px, 4vh, 44px) clamp(20px, 5vw, 56px); text-align: center; border-radius: 4px;
-  background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 40px 90px -30px rgba(10, 13, 17, 0.6);
-}
-#root .wl-cd-when { margin: 16px 0 0; font-weight: 600; font-size: 1rem; color: #A8560A; }
+#root .wl-cd-stage { position: relative; width: min(680px, 100%); text-align: center; }
+#root .wl-cd-when { margin: 16px 0 0; font-weight: 600; font-size: 1rem; color: #964905; }
 #root .wl .wl-cd h2 { margin: 6px 0 0; font-family: var(--head); font-weight: 600; font-size: clamp(1.5rem, 3.6vw, 2.3rem); line-height: 1.14; letter-spacing: -0.025em; color: var(--cd-dark); text-wrap: balance; }
 #root .wl-cd-units { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(8px, 1.4vw, 12px); margin: clamp(18px, 3vh, 28px) 0; }
-#root .wl-cd-units > div { padding: clamp(14px, 2vw, 20px) 4px clamp(10px, 1.4vw, 14px); border-radius: 4px; color: #fff; background: var(--cd-dark); }
-#root .wl-cd-units strong { display: flex; justify-content: center; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 7.6vw, 3.6rem); line-height: 1; }
-#root .wl-cd-units > div:last-child strong { color: var(--o); }
+#root .wl-cd-units > div { min-width: 0; }
+#root .wl-cd-units strong { display: flex; justify-content: center; font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 5rem); line-height: 1; }
+#root .wl-cd-units > div:last-child strong { color: var(--cd-o); }
 #root .wl-cd-units strong span { width: 0.92em; animation: wl-cd-roll 0.35s ease-out both; }
-@keyframes wl-cd-roll { from { opacity: 0; transform: translateY(-0.2em); } }
-#root .wl-cd-units small { display: block; margin-top: 8px; font-size: 0.82rem; color: #C3C9D1; }
+@keyframes wl-cd-roll { from { transform: translateY(-0.1em); } }
+#root .wl-cd-units small { display: block; margin-top: 8px; font-size: 0.82rem; color: #565F6B; }
 #root .wl-cd-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 #root .wl .wl-cd-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; font-weight: 600; font-size: 0.96rem; white-space: nowrap;
-  color: var(--cd-dark); background: #fff; border: 1px solid #D5D8DC; border-radius: 4px; transition: background 0.15s, border-color 0.15s;
+  color: var(--cd-dark); background: #fff; border: 1px solid #CBCFD5; border-radius: 4px; transition: background 0.15s, border-color 0.15s;
 }
-#root .wl .wl-cd-btn:hover { background: #F4F4F3; border-color: #B9BEC5; }
+#root .wl .wl-cd-btn:hover { background: #F5F5F4; border-color: #A9B0B9; }
 #root .wl .wl-cd-btn.is-solid { color: #fff; background: var(--o); border-color: var(--o); }
 #root .wl .wl-cd-btn.is-solid:hover { background: #E57F17; border-color: #E57F17; }
 #root .wl .wl-cd-btn:focus-visible { outline: 3px solid var(--cd-dark); outline-offset: 3px; }
 
-/* the logo, sketched then coloured in */
+/* the logo, drawn then coloured in */
 #root .wl-sk { display: block; width: clamp(108px, 17vh, 150px); height: auto; margin: 0 auto; overflow: visible; }
-#root .wl-sk-pencil path { fill: none; stroke: #2B323C; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-#root .wl-sk-guide { fill: none; stroke: #9AA2AC; stroke-width: 3; stroke-dasharray: 14 12; }
+#root .wl-sk-line path { fill: none; stroke: #232932; stroke-width: 8; stroke-linejoin: round; }
+#root .wl-sk-line path.is-c { stroke: #E8801A; }
+#root .wl-sk-guide { fill: none; stroke: #B4BAC2; stroke-width: 3; stroke-dasharray: 14 12; }
 
 /* the 60-second reveal: logo on the left, seconds on the right */
-#root .wl-cd-glass.is-big { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); align-items: center; gap: clamp(16px, 4vw, 48px); width: min(960px, 100%); padding: clamp(24px, 5vh, 52px) clamp(20px, 4vw, 52px); }
-#root .wl-cd-glass.is-big .wl-sk { width: min(100%, 46vh); }
+#root .wl-cd-stage.is-big { --w: min(900px, 100vw - 40px); --gap: clamp(16px, 4vw, 48px); --to-x: calc(var(--w) * 0.295 + var(--gap) * 0.205); display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); align-items: center; gap: var(--gap); width: var(--w); }
+#root .wl-cd-stage.is-big .wl-sk { width: min(100%, 46vh); }
 #root .wl-cd-num { margin: 0 0 clamp(10px, 2.4vh, 22px); font-family: var(--display); font-weight: 800; font-size: clamp(6rem, min(23vw, 40vh), 17rem); line-height: 1; letter-spacing: -0.03em; color: var(--cd-dark); }
-#root .wl-cd-num.is-last { color: var(--o); }
+#root .wl-cd-num.is-last { color: var(--cd-o); }
 #root .wl-cd-num span { display: block; margin: 0 -0.1em; animation: wl-cd-pop 0.4s ease-out both; }
-@keyframes wl-cd-pop { from { opacity: 0.75; transform: scale(1.05); } }
+@keyframes wl-cd-pop { from { transform: scale(1.04); } }
 
 /* the finish: seconds step aside, the finished logo takes the centre, then everything clears */
-#root .wl-cd.is-burst .wl-cd-side { animation: wl-cd-fade 0.25s ease both; }
-#root .wl-cd.is-burst .wl-cd-glass { animation: wl-cd-clear 0.5s ease 1.4s both; }
-#root .wl-sk.is-end { animation: wl-sk-end 0.7s cubic-bezier(0.3, 0, 0.1, 1) both; }
+#root .wl-cd.is-burst .wl-cd-stage .wl-cd-side { animation: wl-cd-fade 0.25s ease both; }
+#root .wl-cd.is-burst .wl-cd-stage { animation: wl-cd-clear 0.5s ease 1.4s both; }
+#root .wl-cd-stage .wl-sk.is-end { animation: wl-sk-end 0.7s cubic-bezier(0.3, 0, 0.1, 1) both; }
 @keyframes wl-cd-fade { to { opacity: 0; } }
 @keyframes wl-cd-clear { to { opacity: 0; transform: scale(1.08); } }
-@keyframes wl-sk-end { to { transform: translate(var(--to-x, 72%), var(--to-y, 0)) scale(1.12); } }
+@keyframes wl-sk-end { to { transform: translate(var(--to-x), var(--to-y, 0px)) scale(1.12); } }
 
 /* the tab left on the right edge once the layer is slid away */
 #root .wl .wl-cd-tab {
@@ -1121,10 +1118,10 @@ html body #root button.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me { 
 #root .wl .wl-cd-tab:focus-visible { outline: 3px solid var(--o); outline-offset: 2px; }
 
 @media (max-width: 640px) and (orientation: portrait) {
-  #root .wl-cd-glass.is-big { grid-template-columns: minmax(0, 1fr); }
-  #root .wl-cd-glass.is-big .wl-sk { width: min(62%, 30vh); }
+  #root .wl-cd-stage.is-big { grid-template-columns: minmax(0, 1fr); }
+  #root .wl-cd-stage.is-big .wl-sk { width: min(62%, 30vh); }
   #root .wl-cd-num { font-size: min(38vw, 26vh); }
-  #root .wl-sk.is-end { --to-x: 0; --to-y: 55%; }
+  #root .wl-sk.is-end { --to-x: 0px; --to-y: 55%; }
 }
 @media (max-width: 480px) {
   #root .wl-cd-btns { flex-direction: column; }
@@ -1132,18 +1129,15 @@ html body #root button.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me { 
 }
 @media (max-height: 480px) {
   #root .wl-cd { padding: 10px; }
-  #root .wl-cd-glass, #root .wl-cd-glass.is-big { padding: 12px 24px; }
-  #root .wl-cd-glass:not(.is-big) .wl-sk { width: 64px; }
+  #root .wl-cd-stage:not(.is-big) .wl-sk { width: 64px; }
   #root .wl-cd-when { margin-top: 6px; font-size: 0.88rem; }
   #root .wl .wl-cd h2 { margin-top: 2px; font-size: 1.25rem; }
   #root .wl-cd-units { margin: 10px 0; }
-  #root .wl-cd-units > div { padding: 8px 4px 6px; }
-  #root .wl-cd-units strong { font-size: 1.8rem; }
+  #root .wl-cd-units strong { font-size: 2.4rem; }
   #root .wl-cd-units small { margin-top: 2px; }
   #root .wl .wl-cd-btn { height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #root .wl-cd, #root .wl .wl-cd-tab, #root .wl-cd-num span, #root .wl-cd-units strong span { animation: none !important; }
+  #root .wl-cd, #root .wl .wl-cd-tab, #root .wl-cd-num span, #root .wl-cd-units strong span, #root .wl-sk.is-end { animation: none !important; }
   #root .wl-cd.is-closing { opacity: 0; transition: opacity 0.3s; }
-  #root .wl-sk.is-end { animation-duration: 0.01s; }
 }

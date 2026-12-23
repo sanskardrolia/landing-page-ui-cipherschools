@@ -107,7 +107,7 @@ const WaitlistPage = () => {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'Are we cooked? A note from Anurag · CipherSchools';
+    document.title = 'We owe you an apology. A note from Anurag · CipherSchools';
     markWaitlistSeen(); // the homepage won't redirect back here during this visit
     const t = timers.current;
     return () => { document.title = prev; t.forEach(clearTimeout); };

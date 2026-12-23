@@ -106,7 +106,7 @@ const WaitlistNote = ({ invite }) => (
     {/* title and video share the left column, which stays in place on wide screens */}
     <aside className="wl-video">
       <p className="wl-letter-kicker">A note from Anurag, Founder, CipherSchools</p>
-      <h1 className="wl-letter-title">Are We Cooked? <span>Or Are We Preparing for What&rsquo;s Next?</span></h1>
+      <h1 className="wl-letter-title">We owe you an apology. <span>We&rsquo;ve kept something from you for far too long.</span></h1>
       <NoteVideo />
       <div className="wl-video-actions">
         <ExperienceCta />
@@ -121,59 +121,33 @@ const WaitlistNote = ({ invite }) => (
 
       {invite}
 
-      <p>7 years ago, we started CipherSchools with a simple thought: make quality tech education accessible and help students build careers in technology.</p>
-      <p>Since then, we&rsquo;ve been part of thousands of learning journeys.</p>
-      <p>We&rsquo;ve seen students start with their first lines of code, struggle with DSA, build their first projects, prepare for technical interviews, face rejections, learn from them and eventually land opportunities they&rsquo;ve worked hard for.</p>
-      <p>But while students were learning, the industry was changing too.</p>
+      <p><b>Hack The Rank. KeetCode. And 300+ coding problems might not be enough to crack your next technical interview.</b></p>
+      <p>And we probably should have talked about this sooner.</p>
+      <p>Seven years ago, we started CipherSchools to make quality tech education accessible and help students build careers in technology.</p>
+      <p>Since then, we&rsquo;ve seen thousands of students learn programming, grind DSA, build projects and prepare for placements.</p>
+      <p>But the industry didn&rsquo;t stand still.</p>
+      <p>We&rsquo;ve moved from Stack Overflow to ChatGPT. Developers are now building with AI assistants, reviewing generated code, debugging applications and making architectural decisions.</p>
+      <p>Hiring expectations are changing too.</p>
+
+      <blockquote className="wl-paper-pull">The problem isn&rsquo;t DSA. The problem is treating DSA as the entire preparation strategy.</blockquote>
+
+      <p>Can you build real-world applications? Understand System Design? Evaluate AI-generated code? Make technical decisions and explain why you made them?</p>
+      <p>That&rsquo;s what being a developer increasingly demands.</p>
+      <p><b>And that&rsquo;s why we&rsquo;re rethinking CipherSchools.</b></p>
+      <p>We&rsquo;re bringing three important parts of technical preparation together:</p>
 
       <ul className="wl-paper-shifts">
-        <li>We&rsquo;ve witnessed the transition from the Stack Overflow era to the ChatGPT era.</li>
-        <li>From searching for solutions on the internet to building with AI assistants.</li>
-        <li>From DSA-focused preparation to System Design, real-world engineering and AI-assisted coding.</li>
+        <li><b>Learn:</b> Programming, CS fundamentals, System Design and modern engineering concepts.</li>
+        <li><b>Build:</b> Real-world project experience, feature development practice, debugging practice, System Design practice and more.</li>
+        <li><b>Practise:</b> Coding assessments, technical evaluations and mock interviews.</li>
       </ul>
 
-      <p>We&rsquo;ve seen companies rethink their hiring processes. We&rsquo;ve seen technical interviews evolve. We&rsquo;ve seen AI become part of everyday development workflows, and we&rsquo;ve seen its impact on how companies evaluate talent.</p>
-      <p>And somewhere along this journey, a question started becoming increasingly relevant:</p>
+      <p>Seven years of building, learning and understanding student challenges have brought us here.</p>
+      <p>Do DSA and fundamentals still matter? Absolutely. But preparation needs to go beyond solving questions.</p>
 
-      <blockquote className="wl-paper-pull">Are we preparing students for the industry that exists today, or the industry that existed yesterday?</blockquote>
+      <blockquote className="wl-paper-pull">We&rsquo;re sorry we kept this conversation waiting for so long. Now it&rsquo;s time to prepare differently.</blockquote>
 
-      <p>Because let&rsquo;s be honest.</p>
-      <p>Knowing how to solve a set of DSA problems is important. Understanding computer science fundamentals is important. Building projects is important.</p>
-      <p><b>But is that enough anymore?</b></p>
-
-      <ul className="wl-paper-asks">
-        <li>Can you work with AI tools?</li>
-        <li>Can you evaluate AI-generated code?</li>
-        <li>Can you understand system architecture?</li>
-        <li>Can you explain your approach, make technical decisions and solve problems beyond what you&rsquo;ve practised?</li>
-      </ul>
-
-      <p>The expectations are changing, and we believe preparation needs to change with them.</p>
-      <p><b>This is why we&rsquo;re rethinking CipherSchools.</b></p>
-      <p>We didn&rsquo;t want to simply add a few more courses or introduce another set of practice questions.</p>
-      <p>We wanted to rethink the entire learning and career preparation journey.</p>
-      <p>A place where students can learn technical concepts, build real projects, strengthen their fundamentals, practise coding, experience AI-assisted development, prepare for interviews and understand what the evolving hiring landscape expects from them.</p>
-
-      <ul className="wl-paper-shifts">
-        <li>From learning your first programming language to preparing for technical interviews.</li>
-        <li>From solving coding problems to understanding System Design.</li>
-        <li>From traditional development to building with AI.</li>
-        <li>From knowing the answer to understanding why that answer works.</li>
-      </ul>
-
-      <p>We want to help you prepare for more than just your next interview. We want to help you prepare for the next version of the tech industry.</p>
-      <p>The journey is far from over.</p>
-      <p>We know that no platform can guarantee a job or make you industry-ready overnight.</p>
-      <p>Learning takes time. Building takes consistency. And staying relevant requires continuous effort.</p>
-      <p>But we can make that journey more structured, practical and aligned with what&rsquo;s actually happening in the industry.</p>
-      <p>That&rsquo;s the responsibility we&rsquo;re taking forward.</p>
-      <p>CipherSchools has evolved, and so has our vision.</p>
-      <p>To every student who&rsquo;s confused about what to learn next, worried about changing hiring expectations, preparing for placements or simply trying to figure out their place in this industry:</p>
-
-      <blockquote className="wl-paper-pull">You&rsquo;re not late. You&rsquo;re not behind. But it&rsquo;s time to prepare differently.</blockquote>
-
-      <p>And we&rsquo;re here to be part of that journey.</p>
-      <p>Let&rsquo;s learn, build, practise and grow together.</p>
+      <p><b>CipherSchools is entering its next chapter.</b></p>
 
       <footer className="wl-paper-sign">
         <span className="wl-paper-hand" aria-hidden="true">Anurag</span>

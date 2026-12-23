@@ -34,14 +34,12 @@ const partsOf = (ms) => {
 };
 const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/* ── The pixel wall: one canvas, dark square tiles with a slow drift of brand orange ── */
-const DARK = [24, 29, 36];
-const SLATE = [44, 52, 63];
-const ORANGE = [243, 145, 46];
-const mix = (a, b, k) => a + (b - a) * k;
+/* ── The pixel wall: one canvas, white square tiles with a slow soft shadow ── */
 const noise = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
-const buildTiles = (w, h) => {
+/* stage: size of the countdown in the middle. Its tiles stay and are the last to go
+   (only in the finish), so the dark numbers never sit on the note's text. */
+const buildTiles = (w, h, stage) => {
   const size = Math.max(22, Math.round(Math.sqrt((w * h) / 1300)));
   const cols = Math.ceil(w / size);
   const rows = Math.ceil(h / size);
@@ -49,11 +47,18 @@ const buildTiles = (w, h) => {
   const tiles = Array.from({ length: cols * rows }, (_, i) => {
     const x = i % cols;
     const y = Math.floor(i / cols);
-    const dist = Math.hypot(x + 0.5 - cols / 2, y + 0.5 - rows / 2) / far;
-    // scattered, but the edges tend to go first so the number keeps its backdrop longest
-    return { x, y, dist, seed: noise(i), rank: noise(i + 9973) * 0.65 + (1 - dist) * 0.35, at: 0 };
+    const dx = (x + 0.5) * size - w / 2;
+    const dy = (y + 0.5) * size - h / 2;
+    const dist = Math.hypot(dx, dy) / size / far;
+    const seed = noise(i);
+    // an oval around the countdown with a loose, scattered edge, so it never reads as a box
+    const reach = Math.abs(dx / (stage.w / 2 + size)) ** 2.6 + Math.abs(dy / (stage.h / 2 + size)) ** 2.6;
+    const middle = reach < 1 + seed * 0.9;
+    // scattered, but the further from the countdown, the sooner a tile goes
+    return { x, y, dist, seed, middle, rank: noise(i + 9973) * 0.55 - Math.min(1, reach / 9) * 0.45, at: 0.975 + seed * 0.02 };
   });
-  [...tiles].sort((a, b) => a.rank - b.rank).forEach((t, i, all) => { t.at = i / all.length; });
+  const outer = tiles.filter((t) => !t.middle).sort((a, b) => a.rank - b.rank);
+  outer.forEach((t, i) => { t.at = (i / outer.length) * 0.9; });
   return { size, tiles };
 };
 
@@ -61,7 +66,9 @@ const buildTiles = (w, h) => {
 const PixelWall = ({ start, burst }) => {
   const ref = useRef(null);
   const live = useRef({ start, burst });
+  const refit = useRef(null);
   useEffect(() => { live.current = { start, burst }; }, [start, burst]);
+  useEffect(() => { refit.current?.(); }, [start]); // the 60-second stage has its own size
 
   useEffect(() => {
     const c = ref.current;
@@ -76,26 +83,32 @@ const PixelWall = ({ start, burst }) => {
       const now = Date.now();
       const t = still ? 0 : performance.now() / 1000;
       let gone = from === null ? 0 : Math.min(1, Math.max(0, (now - from) / REVEAL_MS)) * 0.96;
-      let fall = 0.014; // how long one tile takes to go, as a share of the whole reveal
+      let fall = 0.035; // how long one tile takes to go, as a share of the whole reveal
       if (cut) { gone += (1.2 - gone) * Math.min(1, (now - cut) / (BURST_MS - 300)); fall = 0.16; }
       const beat = from === null || still ? -1 : ((now - from) % 1000) / 1000 * 1.35; // a ring of light every second
       const { size, tiles } = wall;
+      g.globalAlpha = 1;
       g.clearRect(0, 0, c.width, c.height);
       tiles.forEach(({ x, y, dist, seed, at }) => {
         const k = gone > at ? (gone - at) / fall : 0; // 0 in place → 1 gone
         if (k >= 1) return;
-        // two slow waves; only where both peak do a few tiles warm up to orange
-        const wave = Math.sin(x * 0.1 + t * 0.22 + Math.sin(y * 0.15 - t * 0.16) * 1.5) * 0.5 + Math.sin(y * 0.12 - x * 0.06 + t * 0.18) * 0.5;
-        const warm = Math.max(0, Math.min(1, (wave - 0.25 + (seed - 0.75) * 1.5) * 1.6)) * 0.95;
-        const ring = beat < 0 ? 0 : Math.max(0, 1 - Math.abs(dist - beat) * 7) * 0.22;
-        const glow = Math.min(1, Math.max(warm, k * 1.4) + ring);
-        const [r, gr, bl] = [0, 1, 2].map((n) => Math.round(mix(mix(DARK[n], SLATE[n], seed), ORANGE[n], glow)));
-        const s = Math.ceil(size * (1 - k * k));
-        g.fillStyle = `rgb(${r},${gr},${bl})`;
+        // paper white, with a slow soft shadow moving across it so the pixels show
+        const wave = 0.5 + 0.5 * Math.sin(x * 0.1 + t * 0.35 + Math.sin(y * 0.15 - t * 0.25) * 1.5);
+        const ring = beat < 0 ? 0 : Math.max(0, 1 - Math.abs(dist - beat) * 6) * 14;
+        const v = Math.round(255 - seed * (5 + wave * 13) - ring * 0.6);
+        const s = Math.ceil(size * (1 - k * k * 0.35));
+        g.globalAlpha = 1 - k; // tiles fade as they go
+        g.fillStyle = `rgb(${v},${v},${Math.min(255, v + 1)})`;
         g.fillRect(x * size + (size - s) / 2, y * size + (size - s) / 2, s, s);
       });
     };
-    const fit = () => { c.width = c.clientWidth; c.height = c.clientHeight; wall = buildTiles(c.width, c.height); draw(); };
+    const fit = () => {
+      c.width = c.clientWidth; c.height = c.clientHeight;
+      const el = c.parentElement.querySelector('.wl-cd-stage');
+      wall = buildTiles(c.width, c.height, { w: el.offsetWidth, h: el.offsetHeight });
+      draw();
+    };
+    refit.current = fit;
     const loop = (ts) => {
       const { start: from, burst: cut } = live.current;
       const every = still && !cut ? 500 : from === null ? 45 : 22;
@@ -177,7 +190,7 @@ const WaitlistCountdown = () => {
     <div ref={layer} className={`wl-cd is-${view}`} role="dialog" aria-modal="true" aria-label={revealing ? 'Launch reveal' : 'Launch countdown'} tabIndex={-1} onKeyDown={onKeyDown}>
       <PixelWall start={revealing ? start : null} burst={burst} />
       {revealing ? (
-        <div className="wl-cd-glass is-big">
+        <div className="wl-cd-stage is-big">
           {view === 'burst'
             ? <SketchLogoPlay ms={900} from={drawn} className="is-end" />
             : <SketchLogo t={drawn} />}
@@ -187,7 +200,7 @@ const WaitlistCountdown = () => {
           </div>
         </div>
       ) : (
-        <div className="wl-cd-glass">
+        <div className="wl-cd-stage">
           <SketchLogoPlay ms={3400} delay={500} />
           <p className="wl-cd-when">23 December, 7:45 PM IST</p>
           <h2>The new CipherSchools is almost here</h2>
