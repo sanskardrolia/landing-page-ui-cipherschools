@@ -1,0 +1,6 @@
+node_modules
+out
+audio/*.wav
+audio/*.npy
+audio/v1/*.wav
+audio/v2/*.wav

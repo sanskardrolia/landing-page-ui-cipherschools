@@ -117,13 +117,6 @@ body.lp-home .footer-wrapper, body.lp-own-footer .footer-wrapper { display: none
 @media (prefers-reduced-motion: reduce) {
   .lp-grid-icon { display: none; }
 }
-.lp-hero-pill {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; margin-bottom: 28px;
-  border: 1px solid rgba(26, 18, 12, .1); border-radius: 6px; background: #FFFFFF;
-  font-size: 14px; color: rgba(26, 18, 12, .72); text-decoration: none;
-  transition: background-color 150ms var(--ease);
-}
-.lp-hero-pill:hover { background: #FFF8F1; }
 .lp .lp-hero .lp-h1 { color: var(--lp-ink); }
 .lp-sub { margin: 24px 0 0; max-width: 52ch; font-size: clamp(17px, .4vw + 14px, 19px); line-height: 1.55; color: var(--lp-body); }
 .lp-hero .lp-ctas { justify-content: center; margin-top: 32px; }
@@ -142,7 +135,7 @@ body.lp-home .footer-wrapper, body.lp-own-footer .footer-wrapper { display: none
 .lp-dots i { width: 10px; height: 10px; border-radius: 50%; background: #E9E2DA; }
 .lp-window-body { padding: 20px 28px; }
 @media (prefers-reduced-motion: no-preference) {
-  .lp-hero-pill, .lp-hero .lp-h1 { animation: lp-rise 700ms var(--ease-enter) both; }
+  .lp-hero .lp-h1 { animation: lp-rise 700ms var(--ease-enter) both; }
   .lp-sub { animation: lp-rise 520ms var(--ease-enter) 300ms both; }
   .lp-hero .lp-ctas { animation: lp-rise 520ms var(--ease-enter) 380ms both; }
   .lp-window { animation: lp-settle 900ms var(--ease-enter) both; }

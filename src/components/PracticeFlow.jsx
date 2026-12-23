@@ -69,7 +69,7 @@ const Highlight = ({ text }) => {
   return out;
 };
 
-/* part: 'all' (heading + coding + system design), 'coding' (the coding window only) or 'design' (system design only) */
+/* part: 'all' (heading + coding + system design) or 'design' (system design only) */
 const PracticeFlow = ({ part = 'all' }) => {
   const ref = useRef(null); // the coding window: it plays while on screen
   const clock = useLoopClock(T.end, ref);
@@ -120,7 +120,6 @@ const PracticeFlow = ({ part = 'all' }) => {
   }, [readLine]);
 
   if (part === 'design') return <div className="pf pf-solo"><SystemDesignFlow /></div>;
-  const solo = part === 'coding';
 
   const coding = (
         <div ref={ref} className={`pf-window ${aiOpen ? 'is-ai' : ''}`} data-focus={step === 0 ? 'problem' : step === 3 ? 'ai' : 'editor'} aria-hidden="true">
@@ -229,8 +228,6 @@ const PracticeFlow = ({ part = 'all' }) => {
           </div>
         </div>
   );
-
-  if (solo) return <div className="pf pf-solo">{coding}</div>;
 
   return (
     <section className="hs-section pf" id="practice-flow">

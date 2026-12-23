@@ -4,6 +4,7 @@ import { ArrowRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle
 import { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato } from 'react-icons/si';
 import HeroFlow from '../components/HeroFlow';
 import { PlatformCanvas } from '../components/PlatformExperience';
+import DebugFlow from '../components/DebugFlow';
 import PracticeFlow from '../components/PracticeFlow';
 import { FAQS, PremiumOnHome } from '../pages/PremiumPage';
 import { startPreview } from '../utils/preview';
@@ -57,7 +58,6 @@ const Hero = () => {
     <section className="lp-hero" id="hero-impact-section" data-guide="hero">
       <HeroLines />
       <div className="lp-wrap lp-hero-in">
-        <a href="#plans-section" className="lp-hero-pill"><span>See plans</span> <ArrowRight size={13} /></a>
         <h1 className="lp-h1">The <span className="lp-hl">placement prep</span> platform for <span className="lp-hl is-second">college students</span></h1>
         <p className="lp-sub">Lectures, practice, proctored tests and mock interviews in one plan, from your first lecture to the final round.</p>
         <div className="lp-ctas">
@@ -195,7 +195,7 @@ const DevVisual = () => {
       </div>
       <div className="lp-dev-screen" ref={box}>
         <div className="lp-dev-zoom" style={zoom ? { width: DEV_W, zoom } : undefined}>
-          <PracticeFlow key={view} part={view === 'debug' ? 'coding' : 'design'} />
+          {view === 'debug' ? <DebugFlow /> : <PracticeFlow part="design" />}
         </div>
       </div>
     </div>

@@ -93,7 +93,7 @@ const FreddyGuide = ({ onStart }) => {
       const r = hero.getBoundingClientRect();
       return r.bottom > window.innerHeight * 0.55 ? r : null;   // the hero still owns most of the screen
     };
-    const blocked = () => ['.lp-hero .lp-h1', '.lp-hero .lp-sub', '.lp-hero .lp-ctas', '.lp-hero-pill']
+    const blocked = () => ['.lp-hero .lp-h1', '.lp-hero .lp-sub', '.lp-hero .lp-ctas']
       .map((q) => document.querySelector(q)?.getBoundingClientRect()).filter(Boolean);
     const pick = (hero) => {
       const { left, top, size } = rest();

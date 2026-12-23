@@ -278,17 +278,17 @@ const resetCard = (e) => {
 };
 
 /* Payment methods under each paid plan's button: UPI, cards (Visa, Mastercard, RuPay) and net banking.
-   Simple stand-in marks: swap in the official artwork from each network's brand kit when available. */
+   UPI and RuPay use their real logos; Visa and Mastercard are simple stand-in marks. */
 const PayMethods = () => (
   <div className="pr-pc-pay">
     <span>Pay by UPI, card or net banking</span>
     <span className="pr-pay-marks" role="img" aria-label="UPI, Visa, Mastercard and RuPay accepted">
-      <span className="pr-pay-mark is-upi" aria-hidden="true">UPI<i /></span>
+      <span className="pr-pay-mark is-logo" aria-hidden="true"><img src="/logos/upi.webp" alt="" width="40" height="11" /></span>
       <span className="pr-pay-mark is-visa" aria-hidden="true">VISA</span>
       <span className="pr-pay-mark is-mc" aria-hidden="true">
         <svg viewBox="0 0 24 15" width="22" height="14"><circle cx="8" cy="7.5" r="6.5" fill="#EB001B" /><circle cx="16" cy="7.5" r="6.5" fill="#F79E1B" /><path d="M12 2.4a6.5 6.5 0 0 1 0 10.2 6.5 6.5 0 0 1 0-10.2z" fill="#FF5F00" /></svg>
       </span>
-      <span className="pr-pay-mark is-rupay" aria-hidden="true">Ru<b>Pay</b></span>
+      <span className="pr-pay-mark is-logo" aria-hidden="true"><img src="/logos/rupay.webp" alt="" width="42" height="11" /></span>
     </span>
   </div>
 );

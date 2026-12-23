@@ -771,9 +771,5 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-pc-pay.is-free { min-height: 44px; justify-content: flex-start; }
 .pr-pay-marks { display: inline-flex; align-items: center; gap: 5px; }
 .pr-pay-mark { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 34px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 0.62rem; font-weight: 800; line-height: 1; }
-.pr-pay-mark.is-upi { position: relative; gap: 2px; color: #5F6368; font-style: italic; letter-spacing: 0.02em; }
-.pr-pay-mark.is-upi i { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid #097939; box-shadow: none; }
-.pr-pay-mark.is-upi i::after { content: ''; }
+.pr-pay-mark.is-logo img { display: block; width: auto; height: 11px; }
 .pr-pay-mark.is-visa { color: #1A1F71; font-style: italic; font-size: 0.7rem; letter-spacing: 0.01em; }
-.pr-pay-mark.is-rupay { color: #1B3F8F; font-style: italic; }
-.pr-pay-mark.is-rupay b { color: #F37021; font-weight: 800; }
