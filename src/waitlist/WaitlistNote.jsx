@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Play } from 'lucide-react';
 import CipherWord from './CipherWord';
+import WaitlistJoinForm from './WaitlistJoinForm';
 
 /* The waitlist's join screen as a founder's note: a serif title, the letter on a paper
    card with stickers on its edges (Anurag's photo and the logo up top, pixel fire and
@@ -101,13 +102,14 @@ const NoteVideo = () => {
   );
 };
 
-const WaitlistNote = ({ invite }) => (
+const WaitlistNote = ({ invite, referral }) => (
   <main className="wl-letter">
     <div className="wl-letter-grid">
-    {/* wide screens: title above the note on the right, video in place on the left; phones: title, video, note */}
+    {/* wide screens: title above the note on the right, video in place on the left; phones: title and join form, video, note */}
     <header className="wl-letter-head">
       <p className="wl-letter-kicker">A note from Anurag, Founder, CipherSchools</p>
       <h1 className="wl-letter-title">We owe you an apology. <span>We&rsquo;ve kept something from you for far too long.</span></h1>
+      <WaitlistJoinForm referral={referral} />
     </header>
 
     <aside className="wl-video">

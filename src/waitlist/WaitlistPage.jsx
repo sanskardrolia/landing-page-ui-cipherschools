@@ -89,8 +89,8 @@ const PixelSplash = ({ phase }) => (
 );
 
 const WaitlistPage = () => {
-  // the email form is off: the note's "Experience now" buttons open the homepage instead.
-  // The join flow below (source pop-up, price guess, pass) stays wired up for when the form comes back.
+  // the note's own form (WaitlistJoinForm) joins and confirms in place.
+  // The longer join flow below (source pop-up, price guess, pass) is off but stays wired up.
   const [email] = useState('');
   const [state, setState] = useState('idle'); // idle · error · loading · guess · done
   const [phase, setPhase] = useState(null);   // pixel splash: cover · reveal · null
@@ -168,7 +168,7 @@ const WaitlistPage = () => {
       </header>
 
       {state !== 'done' && state !== 'guess' ? (
-        <WaitlistNote invite={ref ? <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span> : null} />
+        <WaitlistNote referral={ref} invite={ref ? <span className="wl-invite"><Sparkles size={13} /> A friend saved you a spot</span> : null} />
       ) : state === 'guess' ? (
         <WaitlistGuess pass={pass} onDone={(amount) => {
           saveGuess(pass.email, amount);

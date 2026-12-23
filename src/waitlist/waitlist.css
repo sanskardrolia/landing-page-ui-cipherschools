@@ -1063,6 +1063,19 @@ html body #root button.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me.wl-fred-me { 
 @media (min-width: 1100px) { #root .wl-video-actions { justify-content: flex-start; } }
 @media (max-width: 640px) { #root .wl-paper-join .wl-cta.is-lg { width: 100%; } }
 
+/* ── join form under the note's title ── */
+#root .wl-head-join, #root .wl-head-joined { width: 100%; max-width: 480px; margin: 24px 0 0; animation: wl-up 0.6s ease 0.16s both; }
+#root .wl-head-join .wl-form { max-width: none; margin: 0; }
+#root .wl-head-join .wl-form input { font-size: 1rem; }
+#root .wl .wl-head-join .wl-form button { background: var(--o); }
+#root .wl .wl-head-join .wl-form button:hover { background: #E57F17; }
+#root .wl .wl-head-join .wl-form button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#root .wl-head-join .wl-note { margin-top: 10px; font-size: 0.86rem; text-align: left; }
+#root .wl-head-joined { display: flex; align-items: center; gap: 12px; min-height: 56px; font-size: 1rem; line-height: 1.45; text-align: left; color: var(--mut); overflow-wrap: anywhere; outline: none; }
+#root .wl-head-joined b { font-weight: 600; color: var(--ink); }
+#root .wl-head-tick { flex: none; display: grid; place-items: center; width: 30px; height: 30px; color: #fff; background: var(--o); border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { #root .wl-head-join, #root .wl-head-joined, #root .wl-head-join .wl-form.is-shake { animation: none; } }
+
 /* ══ Launch countdown: a layer over the note, sliding in from the right. White pixels, dark type, orange accents ══ */
 #root .wl-cd { --cd-dark: #1B2027; --cd-o: #DB6F0C; position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; overflow: hidden; color: var(--cd-dark); outline: none; }
 #root .wl-cd.is-open { animation: wl-cd-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }

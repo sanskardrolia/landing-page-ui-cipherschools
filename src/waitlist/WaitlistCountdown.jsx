@@ -17,7 +17,9 @@ import { showDevTools } from './waitlistUtils';
      *.vercel.app or ?dev=1 only, never on the live site.
    ══════════════════════════════════════════════════════════════ */
 
-const LAUNCH_AT = Date.parse('2026-12-23T19:45:00+05:30');
+const LAUNCH_AT = Date.parse('2026-12-24T18:00:00+05:30');
+// "24 December, 6:00 PM IST": written from LAUNCH_AT, so the two always match
+const LAUNCH_LABEL = `${new Date(LAUNCH_AT).toLocaleDateString('en-US', { day: 'numeric', timeZone: 'Asia/Kolkata' })} ${new Date(LAUNCH_AT).toLocaleDateString('en-US', { month: 'long', timeZone: 'Asia/Kolkata' })}, ${new Date(LAUNCH_AT).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST`;
 const REVEAL_MS = 60000;
 const SLIDE_MS = 620;
 const BURST_MS = 1900; // the finish: logo completes, holds, and the last pixels clear
@@ -202,7 +204,7 @@ const WaitlistCountdown = () => {
       ) : (
         <div className="wl-cd-stage">
           <SketchLogoPlay ms={3400} delay={500} />
-          <p className="wl-cd-when">23 December, 7:45 PM IST</p>
+          <p className="wl-cd-when">{LAUNCH_LABEL}</p>
           <h2>The new CipherSchools is almost here</h2>
           <div className="wl-cd-units" role="timer">
             {partsOf(start - now).map(([label, n]) => (
