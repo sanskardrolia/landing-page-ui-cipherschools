@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Play } from 'lucide-react';
+import CipherWord from './CipherWord';
 
 /* The waitlist's join screen as a founder's note: a serif title, the letter on a paper
    card with stickers on its edges (Anurag's photo and the logo up top, pixel fire and
@@ -103,10 +104,13 @@ const NoteVideo = () => {
 const WaitlistNote = ({ invite }) => (
   <main className="wl-letter">
     <div className="wl-letter-grid">
-    {/* title and video share the left column, which stays in place on wide screens */}
-    <aside className="wl-video">
+    {/* wide screens: title above the note on the right, video in place on the left; phones: title, video, note */}
+    <header className="wl-letter-head">
       <p className="wl-letter-kicker">A note from Anurag, Founder, CipherSchools</p>
       <h1 className="wl-letter-title">We owe you an apology. <span>We&rsquo;ve kept something from you for far too long.</span></h1>
+    </header>
+
+    <aside className="wl-video">
       <NoteVideo />
       <div className="wl-video-actions">
         <ExperienceCta />
@@ -121,9 +125,9 @@ const WaitlistNote = ({ invite }) => (
 
       {invite}
 
-      <p><b>Hack The Rank. KeetCode. And 300+ coding problems might not be enough to crack your next technical interview.</b></p>
       <p>And we probably should have talked about this sooner.</p>
-      <p>Seven years ago, we started CipherSchools to make quality tech education accessible and help students build careers in technology.</p>
+      <p><b><CipherWord text="H&*K" /> The Rank. <CipherWord text="K%^tCode" delay={14} />. And 300+ coding problems might not be enough to crack your next technical interview.</b></p>
+      <p>7 years ago, we started CipherSchools to make quality tech education accessible and help students build careers in technology.</p>
       <p>Since then, we&rsquo;ve seen thousands of students learn programming, grind DSA, build projects and prepare for placements.</p>
       <p>But the industry didn&rsquo;t stand still.</p>
       <p>We&rsquo;ve moved from Stack Overflow to ChatGPT. Developers are now building with AI assistants, reviewing generated code, debugging applications and making architectural decisions.</p>
@@ -142,7 +146,7 @@ const WaitlistNote = ({ invite }) => (
         <li><b>Practise:</b> Coding assessments, technical evaluations and mock interviews.</li>
       </ul>
 
-      <p>Seven years of building, learning and understanding student challenges have brought us here.</p>
+      <p>7 years of building, learning and understanding student challenges have brought us here.</p>
       <p>Do DSA and fundamentals still matter? Absolutely. But preparation needs to go beyond solving questions.</p>
 
       <blockquote className="wl-paper-pull">We&rsquo;re sorry we kept this conversation waiting for so long. Now it&rsquo;s time to prepare differently.</blockquote>
@@ -150,7 +154,6 @@ const WaitlistNote = ({ invite }) => (
       <p><b>CipherSchools is entering its next chapter.</b></p>
 
       <footer className="wl-paper-sign">
-        <span className="wl-paper-hand" aria-hidden="true">Anurag</span>
         <span>Anurag</span>
         <small>Founder, CipherSchools</small>
       </footer>
