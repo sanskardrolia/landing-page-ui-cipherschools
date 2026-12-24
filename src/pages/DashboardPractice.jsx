@@ -305,7 +305,10 @@ export const FreePracticeSolve = ({ ctx }) => {
   if (!item) return <Navigate to="/dashboard/practice" replace />;
   const onSolved = (id) => { markFreeSolved(id); setSolved(true); };
   const back = item.track && item.track !== FREE_TRACKS[0].id ? `/dashboard/practice?track=${item.track}` : '/dashboard/practice';
-  return <DashboardWorkspace key={item.id} ctx={ctx} free={{ item, solved, onSolved, backTo: back, companiesOpen: allCompaniesOpen(ctx) || companiesOpen(item), crumbs: [{ label: 'Practice', to: back }] }} />;
+  const sheet = FREE_PROBLEMS.filter((p) => p.track === item.track);
+  const at = sheet.indexOf(item);
+  const to = (p) => (p ? `/dashboard/practice/${p.id}` : null);
+  return <DashboardWorkspace key={item.id} ctx={ctx} free={{ item, solved, onSolved, backTo: back, prevTo: to(sheet[at - 1]), nextTo: to(sheet[at + 1]), companiesOpen: allCompaniesOpen(ctx) || companiesOpen(item), crumbs: [{ label: 'Practice', to: back }] }} />;
 };
 
 export default DashboardPractice;

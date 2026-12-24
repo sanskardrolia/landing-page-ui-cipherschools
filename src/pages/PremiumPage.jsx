@@ -713,11 +713,13 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
   );
 };
 
-/* Slim sticky banner at the bottom: pushes the next plan up (Plus for new learners).
+/* Slim sticky banner at the bottom: pushes Core to visitors without a plan and Plus to Core
+   learners. Plus learners don't see it: Ultra is hidden, so there is nothing to upgrade to.
    Home page only, and it steps aside while the pricing section is on screen
    (the pricing page itself doesn't show it: the plans are already there). */
 export const PremiumStickyBar = ({ actions, onHome = false }) => {
-  const { ctaLabel, handleOpenCheckout, featured, offerOn, clock } = actions;
+  const { ctaLabel, handleOpenCheckout, planRelation, offerOn, clock } = actions;
+  const featured = PRICING_PLANS.find((p) => !p.isFree && ['new', 'upgrade'].includes(planRelation(p.id)));
   const [away, setAway] = useState(false);
   useEffect(() => {
     const plans = document.getElementById('plans-section');

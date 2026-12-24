@@ -51,6 +51,10 @@ const buildPath = (ctx) => {
   }).filter((m) => m.subjects.length);
 };
 
+/* Planner block picture: [day, tasks ticked off, tasks left] */
+const PLANNER_WEEK = [['M', 3, 0], ['T', 2, 0], ['W', 3, 0], ['T', 1, 2], ['F', 0, 2], ['S', 0, 3], ['S', 0, 1]];
+const PLANNER_TODAY = 3;
+
 const DashboardContent = ({ ctx }) => {
   const path = buildPath(ctx);
   const allOpen = path.flatMap((m) => m.subjects.filter((s) => !s.locked).map((s) => ({ ...s, mod: m.mod })));
@@ -89,7 +93,18 @@ const DashboardContent = ({ ctx }) => {
                 <strong>Planner</strong>
                 {!PLANNER_LIVE && <span className="dx-nav-soon">Coming soon</span>}
               </span>
-              <p>Plan your week one day at a time. Add lectures and problems from your modules in a tap, set a weekly lecture goal and tick tasks off as you go.</p>
+              <p>Your week, one day at a time.</p>
+              {/* A picture of a planned week (not the learner's data): one bar per task, orange = ticked off */}
+              <span className="dx-cp-week" aria-hidden="true">
+                {PLANNER_WEEK.map(([day, done, left], i) => (
+                  <span key={i} className={`dx-cp-day ${i === PLANNER_TODAY ? 'is-today' : ''}`}>
+                    <span className="dx-cp-day-tasks">
+                      {Array.from({ length: done + left }, (_, t) => <i key={t} className={t < done ? 'is-done' : ''} />)}
+                    </span>
+                    <b>{day}</b>
+                  </span>
+                ))}
+              </span>
             </>
           );
           return PLANNER_LIVE

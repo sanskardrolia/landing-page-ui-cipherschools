@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  Bell,
+  Briefcase, Bell,
   Activity, ArrowUpRight, Award, BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleCheck, CirclePlay, ClipboardCheck,
   Code2, Contrast, FileText, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
   LifeBuoy, LogOut, MessageSquareHeart, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
@@ -110,6 +110,7 @@ const LearnerDashboardPage = () => {
   const [practiceSidebar, setPracticeSidebar] = useState(false); // free Practice opens with the sidebar collapsed (wide table + Top Companies)
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(readTheme);
+  const [topSlot, setTopSlot] = useState(null); // spot beside the header title that a page can fill
   const [searchOpen, setSearchOpen] = useState(false);
   const coins = useCipherCoins(preview); // preview: coins last for this visit only
   const location = useLocation();
@@ -154,7 +155,7 @@ const LearnerDashboardPage = () => {
     // Preview: a plain "Get plan" goes to the premium page's plan comparison; a locked item asks for its plan
     openUpgrade: () => setPurchase({}),
     lockedTap: (mod) => setPurchase({ mod }),
-    theme, toggleTheme,
+    theme, toggleTheme, topSlot,
     // My Account: save edited details back to the (demo) enrollment, or the free account
     updateLearner: (patch) => {
       if (preview) setFreeAccount((a) => ({ ...a, learner: { ...a.learner, ...patch } }));
@@ -179,7 +180,7 @@ const LearnerDashboardPage = () => {
       {mobileOpen && <div className="dx-scrim" onClick={() => setMobileOpen(false)} />}
 
       <div className="dx-main">
-        <TopBar ctx={ctx} onMenu={() => setMobileOpen(true)} theme={theme} onToggleTheme={toggleTheme} onSearch={() => setSearchOpen(true)} />
+        <TopBar ctx={ctx} slotRef={setTopSlot} onMenu={() => setMobileOpen(true)} theme={theme} onToggleTheme={toggleTheme} onSearch={() => setSearchOpen(true)} />
         <main className="dx-page">
           <Routes>
             <Route path="/dashboard" element={<Overview ctx={ctx} />} />
@@ -250,7 +251,7 @@ const WorkspaceRoute = ({ ctx }) => {
   const { moduleId, itemId } = useParams();
   // Preview: only the open (first ~30%) practice problems can be solved
   if (ctx.preview && !previewOpen(ctx, moduleId, itemId)) return <Navigate to={`/dashboard/m/${moduleId}?tab=practice`} replace />;
-  return <DashboardWorkspace key={itemId} ctx={ctx} />;
+  return <DashboardWorkspace key={itemId} ctx={ctx} isOpen={ctx.preview ? (id) => previewOpen(ctx, moduleId, id) : null} />;
 };
 
 const McqRoute = ({ ctx }) => {
@@ -272,6 +273,7 @@ const initialsOf = (name) => name.trim().split(/\s+/).map((w) => w[0]).slice(0, 
 const TOOLS = [
   { to: '/resume', label: 'Resume Builder', Icon: FileText },
   { to: '/resume/ats-checker', label: 'ATS Checker', Icon: ScanSearch },
+  { href: 'https://www.cipherschools.com/careers', label: 'Career', Icon: Briefcase }, // live site, opens in a new tab
   { to: '/online-compiler', label: 'Compiler', Icon: Code2 }
 ];
 
@@ -408,11 +410,11 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
                 )}
               </li>
               {TOOLS.map((t) => (
-                <li key={t.to}>
-                  <Link to={t.to} className="dx-nav-subitem" onClick={onClose}>
+                <li key={t.label}>
+                  <Link to={t.to || t.href} className="dx-nav-subitem" onClick={onClose} {...(t.href && { target: '_blank', rel: 'noopener noreferrer' })}>
                     <t.Icon size={14} className="dx-nav-subicon" />
                     <span className="dx-nav-text">{t.label}</span>
-                    <ArrowUpRight size={13} className="dx-nav-ext" aria-label="Opens outside the dashboard" />
+                    <ArrowUpRight size={13} className="dx-nav-ext" aria-label={t.href ? 'Opens in a new tab' : 'Opens outside the dashboard'} />
                   </Link>
                 </li>
               ))}
@@ -523,7 +525,7 @@ const pageTitle = (pathname, ctx) => {
   return { title: PAGE_TITLES[pathname.replace(/\/$/, '')] || 'Overview' };
 };
 
-const TopBar = ({ ctx, onMenu, theme, onToggleTheme, onSearch }) => {
+const TopBar = ({ ctx, slotRef, onMenu, theme, onToggleTheme, onSearch }) => {
   const location = useLocation();
   const { title, sub, subTo } = pageTitle(location.pathname, ctx);
 
@@ -540,6 +542,7 @@ const TopBar = ({ ctx, onMenu, theme, onToggleTheme, onSearch }) => {
           </>
         ) : <h1>{title}</h1>}
       </div>
+      <div className="dx-top-slot" ref={slotRef} />
 
       {/* Phones: the sidebar is a drawer, so search also sits here */}
       <button type="button" className="dx-icon-btn dx-top-search" onClick={onSearch} aria-label="Search the dashboard"><Search size={17} /></button>

@@ -859,8 +859,10 @@
 }
 .dx-ws-divider:hover, .dx-ws-divider:focus-visible { color: var(--accent); background: var(--accent-soft); outline: none; }
 
-.dx-ws-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.dx-ws-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .dx-ws-toolbar .dx-btn-sm { align-self: auto; }
+/* Phone: language and reset on the first row, the two buttons share the second */
+@media (max-width: 560px) { .dx-ws-toolbar .dx-btn-sm { flex: 1 1 0; } .dx-ws-toolbar .dx-spacer { flex: 1 1 40%; } }
 .dx-select { position: relative; display: inline-flex; align-items: center; }
 .dx-select select {
   appearance: none;
@@ -2645,6 +2647,14 @@
   .dx-top-title h1, .dx-top-title-root { font-size: 1rem; }
 }
 @media (max-width: 480px) { .dx-top-title-root, .dx-top-title-sep { display: none; } }
+/* Page buttons beside the title (Previous / Next on a problem) */
+.dx-top-slot { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 4px; }
+.dx-top-slot:empty { display: none; }
+.dx-top-title:has(+ .dx-top-slot:not(:empty)) { flex: 0 1 auto; }
+.dx-top-slot .dx-btn-sm { align-self: auto; gap: 4px; }
+.dx-ws-prev { padding-left: 8px; }
+.dx-ws-next { padding-right: 8px; }
+@media (max-width: 900px) { .dx-top-slot { gap: 4px; margin-left: 0; } .dx-top-slot .dx-btn-sm { padding: 0 8px; } .dx-top-slot span { display: none; } }
 
 /* Roomier sidebar top: brand row and search get breathing space */
 /* Logo row and top bar share one height, so their divider lines meet */
@@ -3317,6 +3327,8 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
   .dx-preview .dx-top-right { gap: 2px; }
   .dx-top .dx-upgrade { padding: 0 9px; font-size: 0.8rem; }
   .dx-top .dx-upgrade svg { display: none; }
+  /* …and with Previous / Next there too, search stays in the menu only */
+  .dx-preview .dx-top-slot:not(:empty) + .dx-top-search { display: none; }
   .dx-top-title { display: none; } /* no room for it beside the icons (it had none before either) */
   /* the plan pill keeps its tier icon; the name is in the account menu */
   .dx-plan-pill-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -4063,7 +4075,15 @@ a.dx-cp-plan:hover { border-color: var(--line-strong); }
 .dx-cp-plan-top strong { font-size: 0.98rem; font-weight: 600; }
 .dx-cp-plan-icon { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; color: var(--accent); background: var(--accent-soft); }
 .dx-cp-plan .dx-nav-soon { margin-left: auto; }
-.dx-cp-plan p { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--muted); }
+.dx-cp-plan p { margin: 0; font-size: 0.84rem; line-height: 1.4; color: var(--muted); }
+/* Mini week: tasks stack up from the day letter */
+.dx-cp-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 4px; }
+.dx-cp-day { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.dx-cp-day-tasks { height: 36px; display: flex; flex-direction: column-reverse; gap: 4px; }
+.dx-cp-day-tasks i { height: 9px; border-radius: 2px; background: var(--track); }
+.dx-cp-day-tasks i.is-done { background: var(--accent); }
+.dx-cp-day b { padding: 2px 0; font-size: 0.7rem; font-weight: 600; line-height: 1.3; text-align: center; color: var(--muted); border-radius: 4px; }
+.dx-cp-day.is-today b { color: var(--accent); background: var(--accent-soft); }
 
 /* "Newly added" problems */
 .dx-new-tag {

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  ChevronDown, ChevronLeft, ChevronUp, CircleCheck, Clock, Code, GripVertical, Lightbulb, Play, RotateCcw, Sparkles
+  ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, Clock, Code, GripVertical, Lightbulb, Play, RotateCcw, Sparkles
 } from 'lucide-react';
 import { findModule, isExtendedPlan, moduleForPlan, moduleUnlocked, subjectExtended } from '../data/learnerModules';
-import { LANGUAGES, WORKSPACE_KINDS, findPracticeItem, starterCode } from '../data/practiceBank';
+import { LANGUAGES, WORKSPACE_KINDS, findPracticeItem, practiceForUnit, starterCode } from '../data/practiceBank';
 import { LevelBadge } from './DashboardModuleView';
 import LectureAI from './DashboardLectureAI';
 import AiOrb from '../components/AiOrb';
@@ -29,10 +30,21 @@ const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); 
 // so every time one opens, the setup screen shows first.
 const KIND_TITLE = { coding: 'Problem', debugging: 'Debugging', vibe: 'Vibe Coding', sql: 'SQL' };
 
+/* The problems before and after this one in the same section, across its units (null at either end).
+   `isOpen` (preview only) leaves out the locked problems. */
+const aroundInSection = (mod, found, isExt, isOpen) => {
+  const list = found.subject.units
+    .flatMap((u) => practiceForUnit(mod, u, isExt))
+    .filter((p) => WORKSPACE_KINDS.includes(p.kind) && (!isOpen || isOpen(p.id)));
+  const at = list.findIndex((p) => p.id === found.item.id);
+  const to = (p) => (p ? `/dashboard/m/${mod.id}/practice/${p.id}` : null);
+  return { prevTo: to(list[at - 1]), nextTo: to(list[at + 1]) };
+};
+
 /* `free` (optional): a problem outside the plan's modules — the free DSA bank or a one-time
-   purchased course: { item, solved, onSolved, backTo, crumbs: [{ label, to }] }.
+   purchased course: { item, solved, onSolved, backTo, prevTo, nextTo, crumbs: [{ label, to }] }.
    It opens without a module, goes back to `backTo`, and saves "solved" in its own store. */
-const DashboardWorkspace = ({ ctx, free = null }) => {
+const DashboardWorkspace = ({ ctx, free = null, isOpen = null }) => {
   const params = useParams();
   const moduleId = free ? null : params.moduleId;
   const itemId = free ? free.item.id : params.itemId;
@@ -49,8 +61,9 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const needsBoot = !free && mod?.id === 'development' && ['debugging', 'vibe'].includes(item?.kind);
   const [booting, setBooting] = useState(needsBoot);
 
+  const pickedLang = useLocation().state?.lang; // Previous / Next keep the language you were using
   const langs = item?.kind === 'coding' ? LANGUAGES : [{ id: item?.language, label: (item?.language || '').toUpperCase() }];
-  const [lang, setLang] = useState(langs[0]?.id);
+  const [lang, setLang] = useState(() => (langs.find((l) => l.id === pickedLang) || langs[0])?.id);
   const codeKey = `${itemId}::${lang}`;
   const [code, setCode] = useState(() => (item ? readJSON(CODE_KEY)[codeKey] ?? starterCode(item, lang) : ''));
   const [leftTab, setLeftTab] = useState('problem');
@@ -131,6 +144,8 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
   const lines = code.split('\n').length;
   const backTo = free ? free.backTo : `/dashboard/m/${mod.id}?tab=practice`;
 
+  const { prevTo, nextTo } = free || aroundInSection(mod, found, isExt, isOpen);
+
   const switchLang = (next) => {
     setLang(next);
     setCode(readJSON(CODE_KEY)[`${itemId}::${next}`] ?? starterCode(item, next));
@@ -180,6 +195,16 @@ const DashboardWorkspace = ({ ctx, free = null }) => {
         onReady={() => setBooting(false)}
         onCancel={() => navigate(backTo)}
       />
+    )}
+    {/* Previous / Next sit in the page header, beside its title */}
+    {ctx.topSlot && createPortal(
+      <>
+        <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm dx-ws-prev" onClick={() => navigate(prevTo, { state: { lang } })} disabled={!prevTo}
+          aria-label="Previous problem" title={prevTo ? 'Go to the previous problem' : 'This is the first problem'}><ChevronLeft size={15} /> <span>Previous</span></button>
+        <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm dx-ws-next" onClick={() => navigate(nextTo, { state: { lang } })} disabled={!nextTo}
+          aria-label="Next problem" title={nextTo ? 'Go to the next problem' : 'This is the last problem'}><span>Next</span> <ChevronRight size={15} /></button>
+      </>,
+      ctx.topSlot
     )}
     <div className={`dx-ws ${aiOpen ? 'has-ai' : ''}`} ref={splitRef} style={{ '--ws-left': `${leftPct}%`, '--ws-ai': `${aiW}px` }}>
       {/* ── Left: problem / submissions ── */}

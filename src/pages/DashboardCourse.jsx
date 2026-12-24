@@ -315,7 +315,10 @@ const CourseSolveInner = ({ ctx }) => {
   const { courseId, problemId } = useParams();
   const course = findPurchase(courseId);
   const [progress, update] = useCourseProgress(course);
-  const item = course ? courseUnits(course).flatMap((u) => u.problems).find((p) => p.id === problemId) : null;
+  const problems = course ? courseUnits(course).flatMap((u) => u.problems) : [];
+  const at = problems.findIndex((p) => p.id === problemId);
+  const item = problems[at];
+  const to = (p) => (p ? `${base(course)}/practice/${p.id}` : null);
   if (!course || !item) return <Navigate to={course ? `${base(course)}?tab=practice` : '/dashboard/content'} replace />;
   const backTo = `${base(course)}?tab=practice`;
   return (
@@ -324,6 +327,8 @@ const CourseSolveInner = ({ ctx }) => {
       solved: !!progress.solved[item.id],
       onSolved: (id) => update('solved', id, new Date().toISOString()),
       backTo,
+      prevTo: to(problems[at - 1]),
+      nextTo: to(problems[at + 1]),
       crumbs: [{ label: course.title, to: backTo }]
     }} />
   );
