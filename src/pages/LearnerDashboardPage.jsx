@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
+  Bell,
   Activity, ArrowUpRight, Award, BookOpen, CalendarDays, ChevronDown, ChevronRight, CircleCheck, CirclePlay, ClipboardCheck,
   Code2, Contrast, FileText, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
   LifeBuoy, LogOut, MessageSquareHeart, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
@@ -46,6 +47,7 @@ import DashboardCoins from './DashboardCoins';
 import CoinsMenu, { CoinToast } from './DashboardCoinsMenu';
 import KobiMenu from './DashboardKobiMenu';
 import Notifications from './DashboardNotifications';
+import DashboardMyNotifications from './DashboardMyNotifications';
 import { Coin } from '../components/CipherCoinParts';
 import { fmtCoins, useCipherCoins } from '../utils/cipherCoins';
 import DashboardTroubleshoot from './DashboardTroubleshoot';
@@ -60,7 +62,7 @@ import './LearnerDashboardPage.css';
             /dashboard/content       → opens the module to continue with
             /dashboard/m/:moduleId   → module (Content / Practice / Test / Mock),
                                        with the module bar under the top bar
-            /dashboard/planner · /activity · /certificates · /mentorship · /troubleshoot · /feedback
+            /dashboard/planner · /activity · /certificates · /mentorship · /notifications · /troubleshoot · /feedback
    ══════════════════════════════════════════════════════════════ */
 
 const greeting = () => {
@@ -202,6 +204,7 @@ const LearnerDashboardPage = () => {
             <Route path="/dashboard/certificates" element={<DashboardCertificates ctx={ctx} />} />
             <Route path="/dashboard/mentorship" element={<DashboardMentorship ctx={ctx} />} />
             <Route path="/dashboard/coins" element={<DashboardCoins ctx={ctx} />} />
+            <Route path="/dashboard/notifications" element={<DashboardMyNotifications key={location.key} ctx={ctx} />} />
             <Route path="/dashboard/account" element={<DashboardAccount ctx={ctx} />} />
             <Route path="/dashboard/troubleshoot" element={<DashboardTroubleshoot ctx={ctx} />} />
             <Route path="/dashboard/feedback" element={FEEDBACK_LIVE ? <DashboardFeedback ctx={ctx} /> : <Navigate to="/dashboard" replace />} />
@@ -448,12 +451,14 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
   const items = ctx.preview ? [
     { key: 'account', label: 'My Account', Icon: UserRound, run: () => go('/dashboard/account'), note: FREE_PLAN_LABEL },
     { key: 'activity', label: 'My activity', Icon: Activity, run: () => go('/dashboard/activity') },
+    { key: 'notifications', label: 'My Notifications', Icon: Bell, run: () => go('/dashboard/notifications') },
     { key: 'support', label: 'Troubleshoot', Icon: LifeBuoy, run: () => go('/dashboard/troubleshoot') },
     ...(FEEDBACK_LIVE ? [{ key: 'feedback', label: 'Share feedback', Icon: MessageSquareHeart, run: () => go('/dashboard/feedback') }] : []),
     { key: 'exit', label: ctx.signedIn ? 'Logout' : 'Exit preview', Icon: LogOut, run: () => { setOpen(false); ctx.logout(); }, danger: true }
   ] : [
     { key: 'account', label: 'My Account', Icon: UserRound, run: () => go('/dashboard/account'), note: PLAN_LABELS[planId] },
     { key: 'activity', label: 'My activity', Icon: Activity, run: () => go('/dashboard/activity') },
+    { key: 'notifications', label: 'My Notifications', Icon: Bell, run: () => go('/dashboard/notifications') },
     { key: 'support', label: 'Troubleshoot', Icon: LifeBuoy, run: () => go('/dashboard/troubleshoot') },
     ...(FEEDBACK_LIVE ? [{ key: 'feedback', label: 'Share feedback', Icon: MessageSquareHeart, run: () => go('/dashboard/feedback') }] : []),
     { key: 'logout', label: 'Logout', Icon: LogOut, run: () => { setOpen(false); ctx.logout(); }, danger: true }
@@ -504,7 +509,7 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
 const PAGE_TITLES = {
   '/dashboard': 'Overview', '/dashboard/planner': 'Planner', '/dashboard/activity': 'My activity',
   '/dashboard/certificates': 'Certificates', '/dashboard/mentorship': '1:1 Mentorship', '/dashboard/content': 'Content',
-  '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/troubleshoot': 'Troubleshoot', '/dashboard/feedback': 'Share feedback', '/dashboard/coins': 'Rewards'
+  '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/notifications': 'My Notifications', '/dashboard/troubleshoot': 'Troubleshoot', '/dashboard/feedback': 'Share feedback', '/dashboard/coins': 'Rewards'
 };
 const pageTitle = (pathname, ctx) => {
   const m = pathname.match(/^\/dashboard\/m\/([^/]+)/);
