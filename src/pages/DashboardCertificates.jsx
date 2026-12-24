@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Award, ChevronDown, CircleCheck, CirclePlay, ClipboardCheck, Eye, ListChecks, Lock, Mail, Mic, Printer, Share2, X } from 'lucide-react';
 import CertificateArt from '../components/CertificateArt';
 import ModuleIcon from '../components/ModuleIcon';
@@ -65,16 +66,6 @@ const ShareMenu = ({ mod, serial }) => {
   );
 };
 
-/* Card thumbnail: a pared-down certificate (logo, title, module, seal) that reads at card size */
-const CertificateMini = ({ mod }) => (
-  <div className="dx-cert-mini" aria-hidden="true">
-    <img src="/cipherschools-logo.png" alt="" className="dx-cert-mini-logo" />
-    <span className="dx-cert-mini-kicker">Certificate</span>
-    <span className="dx-cert-mini-mod">{mod.title}</span>
-    <span className="dx-cert-mini-seal"><Award size={14} /></span>
-  </div>
-);
-
 const DashboardCertificates = ({ ctx }) => {
   const name = ctx.preview ? 'Your name' : ctx.enrollment.learner?.name?.trim() || 'Learner';
   const mods = ctx.preview ? ctx.modules : ctx.modules.filter((m) => moduleUnlocked(m, ctx.planId, ctx.devTrack));
@@ -123,7 +114,7 @@ const DashboardCertificates = ({ ctx }) => {
           return (
             <article key={mod.certId} className={`dx-card dx-cert-card ${earned ? 'is-earned' : ''}`}>
               <div className="dx-cert-thumb">
-                <CertificateMini mod={mod} />
+                <div className="dx-cert-preview" aria-hidden="true"><CertificateArt mod={mod} name={name} date={date} serial={serial} /></div>
                 {!earned && <span className="dx-cert-lock" title={ctx.preview ? 'Earned with a plan' : 'Locked'}><Lock size={13} /></span>}
               </div>
               <div className="dx-cert-body">
@@ -169,15 +160,18 @@ const DashboardCertificates = ({ ctx }) => {
               <strong>{open.mod.title}</strong>
               <div>
                 <ShareMenu mod={open.mod} serial={open.serial} />
-                <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => window.print()}><Printer size={14} /> Print / Save PDF</button>
+                <button type="button" className="dx-btn dx-btn-ghost dx-btn-sm" onClick={() => window.print()} aria-label="Print / Save PDF"><Printer size={14} /> <span className="dx-cert-print-label">Print / Save PDF</span></button>
                 <button type="button" className="dx-icon-btn" onClick={() => setOpen(null)} aria-label="Close"><X size={18} /></button>
               </div>
             </div>
-            <div className="dx-cert-print">
-              <CertificateArt mod={open.mod} name={name} date={open.date} serial={open.serial} />
-            </div>
+            <CertificateArt mod={open.mod} name={name} date={open.date} serial={open.serial} />
           </div>
         </div>
+      )}
+      {/* what Print / Save PDF puts on paper: hidden on screen, one full A4 page */}
+      {open && createPortal(
+        <div className="dx-cert-print" aria-hidden="true"><CertificateArt mod={open.mod} name={name} date={open.date} serial={open.serial} /></div>,
+        document.body
       )}
     </div>
   );

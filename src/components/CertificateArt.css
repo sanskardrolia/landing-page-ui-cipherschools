@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@700&family=Roboto:ital,wght@0,400;0,700;1,700&family=Tinos:ital,wght@0,700;1,700&display=swap');
+
+/* The certificate: portrait, close to A4. Its size comes from the box it sits in */
+.dx-cert-art { display: block; width: 100%; height: auto; aspect-ratio: 702 / 994; background: #FFFDF2; }
+
+/* card preview: the whole certificate, standing on the card's tinted panel */
+.dx-cert-preview { width: min(200px, 76%); }
+.dx-cert-preview .dx-cert-art { border-radius: 2px; box-shadow: 0 0 0 1px rgba(120, 90, 30, 0.14), 0 10px 22px -12px rgba(60, 40, 10, 0.4); }
+.dx-cert-card:not(.is-earned) .dx-cert-art { filter: grayscale(1); opacity: 0.55; }
+
+/* full view: as tall as the screen allows, never too small to read (the pop-up scrolls instead) */
+.dx-cert-modal { overflow-y: auto; align-items: flex-start; }
+.dx-cert-view { margin: auto; width: min(100%, max(480px, min(700px, calc((100dvh - 110px) * 0.706)))); }
+
+/* public profile pop-up */
+.dx-pcert .dx-cert-art { width: min(100%, 460px); margin: 0 auto; box-shadow: 0 0 0 1px rgba(120, 90, 30, 0.18); }
+
+@media (max-width: 560px) {
+  .dx-cert-print-label { display: none; }
+}
+
+/* print: a copy on <body>, hidden on screen, printed on its own as one full A4 page */
+.dx-cert-print { display: none; }
+@media print {
+  @page certificate { size: A4 portrait; margin: 0; }
+  body:has(> .dx-cert-print) { min-height: 0; margin: 0; background: #fff !important; }
+  body:has(> .dx-cert-print) > :not(.dx-cert-print) { display: none !important; }
+  .dx-cert-print { page: certificate; display: block; }
+  .dx-cert-print .dx-cert-art { width: 209.5mm; height: 296.5mm; margin: 0 auto; }
+}

@@ -2450,8 +2450,6 @@
 .dx-cert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .dx .dx-cert-card { display: flex; flex-direction: column; overflow: hidden; }
 .dx-cert-thumb { position: relative; padding: 14px; background: color-mix(in srgb, var(--accent) 5%, var(--bg)); border-bottom: 1px solid var(--line); }
-.dx-cert-thumb .dx-cert-art { transform-origin: top left; }
-.dx-cert-card:not(.is-earned) .dx-cert-art { filter: grayscale(1); opacity: 0.55; }
 .dx-cert-veil {
   position: absolute; inset: auto 50% 50% auto; transform: translate(50%, 50%);
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; white-space: nowrap;
@@ -2471,35 +2469,12 @@
 .dx-cert-req li.ok svg { color: var(--ok); }
 .dx-cert-req li span { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
 
-/* The certificate itself (thumbnail + full view + print) */
-.dx-cert-art {
-  position: relative; aspect-ratio: 1.414 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.35em; padding: 6%; text-align: center; color: #1F1F23; font-size: clamp(8px, 1.6vw, 11px);
-  background: #FFFDF8; border: 1px solid #E8DCC6; border-radius: 4px;
-  box-shadow: inset 0 0 0 6px #FFFDF8, inset 0 0 0 7px #E9C79D;
-}
-.dx-cert-art-top { position: absolute; top: 8%; left: 8%; display: flex; align-items: center; gap: 0.5em; font-weight: 700; font-size: 1em; }
-.dx-cert-art-top img { width: 1.6em; height: 1.6em; }
-.dx-cert-kicker { margin: 0; font-size: 1.5em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #C2650C; }
-.dx-cert-presented { margin: 0.6em 0 0; font-size: 0.95em; color: #6B6B73; }
-.dx-cert-name { margin: 0; font-size: 2.1em; font-weight: 600; font-family: Georgia, 'Times New Roman', serif; border-bottom: 1px solid #E9C79D; padding: 0 1em 0.1em; }
-.dx-cert-for { margin: 0.4em 0 0; font-size: 1em; color: #4B4B53; }
-.dx-cert-foot { position: absolute; left: 8%; right: 8%; bottom: 8%; display: flex; align-items: center; justify-content: space-between; font-size: 0.85em; color: #6B6B73; }
-.dx-cert-seal { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; color: #fff; background: #E8801A; }
-.dx-cert-seal svg { width: 1.4em; height: 1.4em; }
+/* Full view + print (the certificate itself: components/CertificateArt.css) */
 
-.dx-cert-view { width: min(860px, 100%); display: flex; flex-direction: column; gap: 10px; }
+.dx-cert-view { display: flex; flex-direction: column; gap: 10px; }
 .dx-cert-view-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; }
 .dx-cert-view-bar > div { display: flex; align-items: center; gap: 8px; }
 .dx-cert-view-bar .dx-btn, .dx-cert-view-bar .dx-icon-btn { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
-.dx-cert-print .dx-cert-art { font-size: clamp(9px, 1.9vw, 17px); }
-
-@media print {
-  body * { visibility: hidden !important; }
-  .dx-cert-print, .dx-cert-print * { visibility: visible !important; }
-  .dx-cert-print { position: fixed; inset: 0; display: grid; place-items: center; padding: 10mm; background: #fff; }
-  .dx-cert-print .dx-cert-art { width: 100%; font-size: 16px; }
-}
 
 /* Payment receipt: rendered on <body>, hidden on screen, printed on its own */
 .dx-receipt-print { display: none; }
@@ -4858,14 +4833,8 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
   .dx-tk-msg { max-width: 92%; }
 }
 
-/* Certificates: compact cards (mini certificate, progress bar, icon chips) */
+/* Certificates: compact cards (certificate preview, progress bar, icon chips) */
 .dx-cert-thumb { display: grid; place-items: center; }
-.dx-cert-mini { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; aspect-ratio: 1.9 / 1; padding: 12px; border: 1px solid #E9C79D; border-radius: 4px; background: #FFFDF8; box-shadow: inset 0 0 0 4px #FFFDF8, inset 0 0 0 5px #F1DFC4; text-align: center; }
-.dx-cert-mini-logo { position: absolute; top: 10px; left: 10px; width: 18px; height: 18px; }
-.dx-cert-mini-kicker { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #C2650C; }
-.dx-cert-mini-mod { font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; font-weight: 600; line-height: 1.2; color: #1F1E1B; }
-.dx-cert-mini-seal { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; background: #E8801A; }
-.dx-cert-card:not(.is-earned) .dx-cert-mini { filter: grayscale(1); opacity: 0.5; }
 .dx-cert-lock { position: absolute; top: 20px; right: 20px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--card, #fff); border: 1px solid var(--line); color: var(--muted); }
 .dx-cert-earned { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dx-cert-progress { display: flex; align-items: center; gap: 10px; }
@@ -4958,7 +4927,6 @@ button.dx-co-lock:hover { color: var(--accent); border-color: var(--accent); }
 .dx-pcert-in { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 20px; }
 .dx-pcert header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dx-pcert h2 { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 600; }
-.dx-pcert .dx-cert-art { font-size: clamp(7.5px, 1.9vw, 15px); }
 .dx-pcert-join { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; }
 .dx-pcert-join h3 { font-size: 1.1rem; font-weight: 600; }
 .dx-pcert-join ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.84rem; color: var(--text-2); }
