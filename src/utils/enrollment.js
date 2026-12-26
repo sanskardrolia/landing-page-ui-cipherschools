@@ -25,6 +25,13 @@ export const getEnrollment = () => {
   }
 };
 
+/* When access ends: 12 months from payment, or fewer for a free offer (accessMonths) */
+export const accessEnd = (enrollment) => {
+  const end = new Date(enrollment.paidAt);
+  end.setMonth(end.getMonth() + (enrollment.accessMonths || 12));
+  return end;
+};
+
 export const clearEnrollment = () => {
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 };

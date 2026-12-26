@@ -29,7 +29,7 @@ export const isUpgrade = (fromId, toId) =>
   PLAN_ORDER.indexOf(toId) > PLAN_ORDER.indexOf(fromId) && PLAN_ORDER.indexOf(fromId) >= 0;
 
 /* Price breakdown for moving from `fromId` to `toId` (or a fresh purchase when fromId is null) */
-export const upgradeQuote = (fromId, toId, now = new Date()) => {
+export const upgradeQuote = (fromId, toId, now = new Date(), months = 12) => {
   const target = planById(toId);
   const current = fromId ? planById(fromId) : null;
   const list = toNumber(target.originalPrice);          // before the 50% discount
@@ -37,7 +37,7 @@ export const upgradeQuote = (fromId, toId, now = new Date()) => {
   const credit = current ? current.price : 0;           // what they already paid
   const payable = Math.max(0, target.price - credit);
   const validTill = new Date(now);
-  validTill.setFullYear(validTill.getFullYear() + 1);   // validity resets to 12 months
+  validTill.setMonth(validTill.getMonth() + months);   // 12 months, or fewer on a free offer
 
   return {
     target,

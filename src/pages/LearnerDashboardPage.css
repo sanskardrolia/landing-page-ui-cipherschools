@@ -3795,6 +3795,8 @@ button.dx-act-modtag:hover { background: var(--card-hover); }
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
 }
 .dx-fp-clear { padding: 0 6px; height: 36px; font: inherit; font-size: 0.84rem; font-weight: 500; color: var(--muted); background: none; border: 0; cursor: pointer; }
+.dx-pro-tools { margin: 4px 0 16px; }
+.dx-pro-else { border: 0; background: none; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .dx-fp-clear:hover { color: var(--text); }
 
 .dx-fp-card { padding: 4px 8px; overflow-x: auto; }

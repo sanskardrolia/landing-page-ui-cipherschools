@@ -6,7 +6,7 @@ import {
   Code2, Contrast, FileText, Info, LayoutDashboard, ListChecks, Lock, Menu, Mic, Moon, PanelLeft, RotateCcw,
   LifeBuoy, LogOut, MessageSquareHeart, ScanSearch, Search, Sparkles, Sun, UserRound, Users, Wrench, X
 } from 'lucide-react';
-import { clearEnrollment, getEnrollment, saveEnrollment } from '../utils/enrollment';
+import { accessEnd, clearEnrollment, getEnrollment, saveEnrollment } from '../utils/enrollment';
 import { clearSession, getSession } from '../utils/auth';
 import { clearGuestAccount, loadFreeAccount, saveFreeAccount } from '../utils/freeAccount';
 import { dayKey, useLearnerProgress, useSessionProgress } from '../utils/learnerProgress';
@@ -35,6 +35,7 @@ import DashboardCertificates from './DashboardCertificates';
 import DashboardNextStep from './DashboardNextStep';
 import WhatsNext from './DashboardWhatsNext';
 import DashboardAccount from './DashboardAccount';
+import DashboardOfferBanner from './DashboardOfferBanner';
 import DashboardContent from './DashboardContent';
 import DashboardPractice, { FreePracticeSolve } from './DashboardPractice';
 import DashboardPotdArchive from './DashboardPotdArchive';
@@ -338,7 +339,7 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
           {practiceOpen && (
             <ul className="dx-nav-sub">
               <li>
-                <span className="dx-nav-subhead">Free</span>
+                <span className="dx-nav-subhead">Problem Statement</span>
                 <ul className="dx-nav-sub dx-nav-sub2">
                   {SHEETS.map((sh) => (
                     <li key={sh.track}>
@@ -351,7 +352,7 @@ const Sidebar = ({ ctx, onCollapse, mobileOpen, onClose, onSearch }) => {
                 </ul>
               </li>
               <li>
-                <span className="dx-nav-subhead">Pro</span>
+                <span className="dx-nav-subhead">Unique Questions</span>
                 <ul className="dx-nav-sub dx-nav-sub2">
                   {PRO_ORDER.map((t) => {
                     const pro = PRO_TRACKS[t];
@@ -610,8 +611,7 @@ const Overview = ({ ctx }) => {
   // Demo: sample numbers so the stat cards aren't empty (see utils/demoActivity.js)
   const stats = SHOW_DEMO_PROGRESS && !ctx.preview ? withDemoStats(realStats, planId) : realStats;
 
-  const validTill = new Date(enrollment.paidAt);
-  validTill.setFullYear(validTill.getFullYear() + 1);
+  const validTill = accessEnd(enrollment);
   const hideBanner = () => { setBannerHidden(true); try { sessionStorage.setItem(BANNER_KEY, '1'); } catch { /* blocked */ } };
 
   const stateOf = (p) => (p.pct >= 100 ? 'done' : p.pct > 0 ? 'progress' : 'new');
@@ -674,6 +674,9 @@ const Overview = ({ ctx }) => {
           })}
         </section>
       )}
+
+      {/* Free plan only: the New Year offer, while it runs */}
+      {ctx.preview && <DashboardOfferBanner />}
 
       {/* Modules first: the main way into learning */}
       <section className="dx-ov-modules">

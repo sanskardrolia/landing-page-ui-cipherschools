@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, Crown, Flame, Sparkles, X } from 'lucide-react';
 import { upgradeBenefits, upgradeQuote, upgradeTargets } from '../data/upgrade';
+import { accessEnd } from '../utils/enrollment';
 import { useCheckout } from '../checkout/checkoutContext';
 
 /* ══════════════════════════════════════════════════════════════
@@ -25,8 +26,7 @@ const DashboardUpgrade = ({ ctx, initialTarget, onClose }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const currentValid = new Date(enrollment.paidAt);
-  currentValid.setFullYear(currentValid.getFullYear() + 1);
+  const currentValid = accessEnd(enrollment);
   const currentValidLabel = currentValid.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   const currentName = { starter: 'Core', plus: 'Plus', compete: 'Ultra' }[planId];
 

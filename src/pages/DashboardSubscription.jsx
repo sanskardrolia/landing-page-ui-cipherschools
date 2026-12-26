@@ -8,6 +8,7 @@ import {
 } from '../data/learnerModules';
 import { FREE_COMPARE } from '../data/planRows';
 import { planById } from '../data/upgrade';
+import { accessEnd } from '../utils/enrollment';
 import { mentorCredits } from '../utils/mentorship';
 
 /* ══════════════════════════════════════════════════════════════
@@ -62,8 +63,7 @@ const PaidSummary = ({ ctx }) => {
   const [now] = useState(() => Date.now());
 
   const start = new Date(enrollment.paidAt);
-  const end = new Date(start);
-  end.setFullYear(end.getFullYear() + 1);
+  const end = accessEnd(enrollment);
   const totalDays = Math.round((end - start) / DAY);
   const left = Math.max(0, Math.ceil((end - now) / DAY));
   const usedPct = Math.min(100, Math.round(((totalDays - left) / totalDays) * 100));
@@ -214,8 +214,7 @@ const PaidHistory = ({ ctx }) => {
       amount: enrollment.amount || plan?.priceFormatted || '—'
     }
   ];
-  const validTill = new Date(enrollment.paidAt);
-  validTill.setFullYear(validTill.getFullYear() + 1);
+  const validTill = accessEnd(enrollment);
 
   return (
     <section className="dx-sub-card">

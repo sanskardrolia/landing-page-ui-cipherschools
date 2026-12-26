@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, BadgePercent, Check, ChevronDown, CircleCheck, ClipboardCheck, ListChecks, Clock, Crown, Eye,
-  Flame, Info, Lock, Mic, Minus, PlayCircle, RefreshCw, ShieldCheck, Sparkles,
+  Flame, Gift, Info, Lock, Mic, Minus, PlayCircle, RefreshCw, ShieldCheck, Sparkles,
   Users, X, Zap
 } from 'lucide-react';
 import { getEnrollment } from '../utils/enrollment';
@@ -11,6 +11,7 @@ import { FREE_COMPARE, FREE_KOBI_CREDITS, KOBI_CREDITS, PLAN_COL, PLAN_COMPARE, 
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
 import './PremiumRedesign.css';
+import { NEW_YEAR_OFFER, newYearOfferLeft, removeOffer, useAppliedOffer } from '../data/offer';
 import { useCheckout } from '../checkout/checkoutContext';
 import InfoTip from '../components/InfoTip';
 import { SiteFooter } from '../home/LandingFooter';
@@ -506,7 +507,15 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
   // The free plan opens the dashboard; a paying learner already has everything in it
   const freeRel = enrollment ? 'included' : 'new';
   const relOf = (plan) => (plan.isFree ? freeRel : planRelation(plan.id));
-  const openPlan = (plan) => (plan.isFree ? experience() : handleOpenCheckout(plan));
+  // New Year code grabbed from the home sticker: shown on the Plus card and carried to checkout
+  const { openCheckout } = useCheckout();
+  const applied = useAppliedOffer();
+  const offerFor = (plan) => (applied && plan.id === NEW_YEAR_OFFER.planId && relOf(plan) === 'new' && newYearOfferLeft() > 0);
+  const openPlan = (plan) => {
+    if (plan.isFree) experience();
+    else if (offerFor(plan)) openCheckout(plan.id, { code: NEW_YEAR_OFFER.code });
+    else handleOpenCheckout(plan);
+  };
   // The slim plan bar pins to the bottom of the screen once the plan cards have scrolled up
   // under the navbar, and only while the compare table is still on screen
   const cardsRef = useRef(null);
@@ -583,9 +592,10 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
             {PRICING_PLANS.map((plan) => {
               const meta = PLAN_META[plan.id];
               const rel = relOf(plan);
+              const offer = offerFor(plan);
               return (
                 <div key={plan.id} className="pr-pc-col">
-                  <article className={`pr-pc ${plan.isPopular ? 'is-popular' : ''} ${rel === 'current' ? 'is-current' : ''}`}>
+                  <article id={`plan-${plan.id}`} className={`pr-pc ${offer ? 'has-offer' : ''} ${plan.isPopular ? 'is-popular' : ''} ${rel === 'current' ? 'is-current' : ''}`}>
                     <div className="pr-pc-head">
                       <h3><meta.Icon size={16} /> {plan.name}</h3>
                       {rel === 'current'
@@ -618,7 +628,13 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
                     </button>
                     {plan.isFree
                       ? <p className="pr-pc-pay is-free">Upgrade any time, pay only the difference</p>
-                      : <PayMethods />}
+                      : offer ? (
+                        <div className="pr-pc-code" role="status">
+                          <CircleCheck size={16} aria-hidden="true" />
+                          <span><b>{NEW_YEAR_OFFER.code}</b> {applied.copied ? 'Copied and applied' : 'Code applied'}</span>
+                          <button type="button" onClick={removeOffer}>Remove</button>
+                        </div>
+                      ) : <PayMethods />}
                   </article>
                 </div>
               );
@@ -713,7 +729,8 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
   );
 };
 
-/* Slim sticky banner at the bottom: pushes Core to visitors without a plan and Plus to Core
+/* Slim sticky banner at the bottom. While the New Year offer runs, visitors without a plan see
+   that (the button opens checkout with the code applied). Otherwise it pushes Core to visitors without a plan and Plus to Core
    learners. Plus learners don't see it: Ultra is hidden, so there is nothing to upgrade to.
    Home page only, and it steps aside while the pricing section is on screen
    (the pricing page itself doesn't show it: the plans are already there). */
@@ -728,7 +745,26 @@ export const PremiumStickyBar = ({ actions, onHome = false }) => {
     io.observe(plans);
     return () => io.disconnect();
   }, []);
+  const { openCheckout } = useCheckout();
   if (!featured) return null;
+  // `actions` ticks every second, so the time left stays live and the offer drops off when it ends
+  const offerLeft = planRelation(NEW_YEAR_OFFER.planId) === 'new' ? newYearOfferLeft() : 0;
+  if (offerLeft > 0) {
+    const [[, d], [, h], [, m]] = splitTime(offerLeft);
+    return createPortal(
+      <div className={`pr-sticky is-offer ${onHome ? 'is-home' : ''} ${away ? 'is-away' : ''}`} role="region" aria-label="New Year offer" aria-hidden={away || undefined} inert={away || undefined}>
+        <div className="pr-sticky-inner">
+          <span className="pr-sticky-tag"><Gift size={15} /> <span><span className="pr-sticky-get">Get </span>Plus for {NEW_YEAR_OFFER.months} months <em>FREE</em></span></span>
+          <span className="pr-sticky-code"><span>Code </span><b>{NEW_YEAR_OFFER.code}</b></span>
+          <span className="pr-sticky-timer"><Clock size={13} /> Till {NEW_YEAR_OFFER.endsLabel} · {d}d {h}h {String(m).padStart(2, '0')}m left</span>
+          <button type="button" className="pr-sticky-btn" onClick={() => openCheckout(NEW_YEAR_OFFER.planId, { code: NEW_YEAR_OFFER.code })}>
+            <span>Claim<span className="pr-sticky-get"> offer</span></span> <ArrowRight size={14} />
+          </button>
+        </div>
+      </div>,
+      document.body
+    );
+  }
   // Rendered straight into <body>: Safari clips position:fixed inside an ancestor with overflow: clip (.pr)
   return createPortal(
         <div className={`pr-sticky ${onHome ? 'is-home' : ''} ${away ? 'is-away' : ''}`} role="region" aria-label={`Upgrade to ${featured.name}`} aria-hidden={away || undefined} inert={away || undefined}>

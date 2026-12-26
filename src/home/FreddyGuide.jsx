@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Compass, Sparkles, X } from 'lucide-react';
 import Freddy from '../components/Freddy';
+import { NEW_YEAR_OFFER, useAppliedOffer } from '../data/offer';
 import './FreddyGuide.css';
 
 /* ══════════════════════════════════════════════════════════════
@@ -39,6 +40,10 @@ const FreddyGuide = ({ onStart }) => {
   const [high, setHigh] = useState(true);           // in the top half: bubble and menu open below
   const [left, setLeft] = useState(false);          // on the left half: bubble and menu open to his right
   const menuOpen = useRef(false);
+  // the offer code was just applied: he stays quiet and in his corner, off the Plus card
+  const offer = useAppliedOffer();
+  const offerOn = useRef(false);
+  useEffect(() => { offerOn.current = Boolean(offer); }, [offer]);
   const avatar = useRef(null);
   const root = useRef(null);
   const taps = useRef(0);
@@ -108,6 +113,10 @@ const FreddyGuide = ({ onStart }) => {
       return { x: 0, y: TOP - top };   // nowhere free: the top right corner
     };
     const edge = () => {
+      if (offerOn.current) {
+        const card = document.getElementById(`plan-${NEW_YEAR_OFFER.planId}`)?.getBoundingClientRect();
+        if (card && card.top < window.innerHeight && card.bottom > 0) return { x: 0, y: 0 };
+      }
       const { top } = rest();
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
@@ -224,7 +233,7 @@ const FreddyGuide = ({ onStart }) => {
   const s = STEPS[step];
   return (
     <div className={`fg ${look ? 'is-crawling' : ''} ${high ? 'is-high' : ''} ${left ? 'is-left' : ''}`} ref={root}>
-      {bubble && !menu && (
+      {bubble && !menu && !(offer && step === 'pricing') && (
         <p className="fg-bubble" role="status" key={step} onClick={() => setBubble(false)}>{s.line}</p>
       )}
       {menu && (

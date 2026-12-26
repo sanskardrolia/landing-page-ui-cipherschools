@@ -365,6 +365,10 @@
   background: var(--accent); border: none; border-radius: var(--r); cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
 }
+.pr-sticky-tag em { font-style: normal; color: var(--accent); }
+.pr-sticky-get { white-space: pre; }
+.pr-sticky-code { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); font-size: 0.78rem; color: #B9B7B2; white-space: nowrap; }
+.pr-sticky-code b { font-weight: 700; letter-spacing: 0.04em; color: #fff; }
 .pr-sticky-btn:hover { background: var(--accent-dark); }
 .pr-sticky-btn svg { transition: transform 0.2s ease; }
 .pr-sticky-btn:hover svg { transform: translateX(3px); }
@@ -398,6 +402,10 @@
   .pr-final { padding: 44px 20px; }
   .pr-sticky { padding: 0 12px; }
   .pr-sticky-inner { gap: 10px; }
+  .is-offer .pr-sticky-inner { gap: 8px; }
+  .is-offer .pr-sticky-tag { margin-right: auto; font-size: 0.8rem; }
+  .is-offer .pr-sticky-tag svg, .pr-sticky-get, .pr-sticky-code > span { display: none; }
+  .pr-sticky-code { padding: 3px 6px; font-size: 0.7rem; }
   .pr-sticky-timer, .pr-sticky-price s, .pr-sticky-off, .pr-sticky-billed { display: none; }
   .pr-clock-cell { min-width: 40px; }
 }
@@ -773,3 +781,13 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-pay-mark { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 34px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 0.62rem; font-weight: 800; line-height: 1; }
 .pr-pay-mark.is-logo img { display: block; width: auto; height: 11px; }
 .pr-pay-mark.is-visa { color: #1A1F71; font-style: italic; font-size: 0.7rem; letter-spacing: 0.01em; }
+
+/* Plus card with the New Year code applied (from the home page sticker) */
+.pr-pc.has-offer { animation: pr-offer-land 1.6s ease 0.5s; }
+@keyframes pr-offer-land { 0%, 100% { box-shadow: 0 0 0 0 rgba(243, 145, 46, 0); } 35% { box-shadow: 0 0 0 6px rgba(243, 145, 46, 0.25); } }
+.pr-pc-code { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; border-radius: 4px; font-size: 0.78rem; line-height: 1.35; text-align: left; color: #166534; background: #EAF7EF; }
+.pr-pc-code > svg { flex: none; }
+.pr-pc-code span { flex: 1; min-width: 0; }
+.pr-pc-code b { display: block; letter-spacing: 0.03em; }
+.pr-pc-code button { padding: 4px 0; border: 0; background: none; font: inherit; font-weight: 500; color: #5F5B54; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pr-pc.has-offer { animation: none; } }

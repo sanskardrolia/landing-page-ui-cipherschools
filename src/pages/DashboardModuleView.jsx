@@ -16,6 +16,7 @@ import { newInUnit } from '../data/newProblems';
 import { previewFree } from '../utils/previewAccess';
 import { attemptsFromActivity, mergeAttempts, readAttempts, whenLabel } from '../utils/practiceAttempts';
 import { PRO_TRACKS } from '../data/proTracks';
+import { FilterMenu, SearchBox } from './PracticeFilters';
 import DashboardWorkspaceBoot from './DashboardWorkspaceBoot';
 
 /* One module = four steps: Watch → Practice → Test → Mock Interview.
@@ -261,6 +262,7 @@ const ModuleView = ({ ctx }) => {
 
 export const ProView = ({ ctx, track = 'dsa' }) => {
   const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState(''); // kept while switching Basics / Advanced
   const pro = PRO_TRACKS[track];
   const { planId, extended } = ctx;
   // Preview only carries a few modules; Pro is shown locked there anyway, so fall back to the full module
@@ -311,6 +313,15 @@ export const ProView = ({ ctx, track = 'dsa' }) => {
     );
   }
 
+  // Same search in the other subject (Basics / Advanced), offered when this one has no match
+  const elsewhere = allSubjects.filter((s) => s.id !== subject.id).map((s) => {
+    const unlocked = subjectUnlocked(fullMod, s, planId, ctx.devTrack);
+    const from = unlocked ? mod : fullMod;
+    const ext = subjectExtended(extended, from, s);
+    const n = query.trim() ? s.units.reduce((a, u) => a + practiceForUnit(from, u, ext).filter((i) => matchesQuery(i, u, query, unlocked)).length, 0) : 0;
+    return { title: s.title, n, go: () => setParams({ subject: s.id }, { replace: true }) };
+  }).filter((x) => x.n > 0);
+
   return (
     <div className="dx-module dx-dsapro">
       <header className="dx-mod-head">
@@ -339,7 +350,7 @@ export const ProView = ({ ctx, track = 'dsa' }) => {
       {subjectLocked && <p className="dx-locked-note"><Lock size={14} /> {subject.title} is included in {subjectPlansLabel(fullMod, subject)}.</p>}
 
       <div onClickCapture={viewCtx.preview ? (e) => previewGuard(e, () => viewCtx.lockedTap({ ...viewMod, tier: subjectTier(viewMod, subject), track: subject.track })) : undefined}>
-        <PracticeTab key={subject.id} mod={viewMod} subject={subject} ctx={viewCtx} isExt={isExt} />
+        <PracticeTab key={subject.id} mod={viewMod} subject={subject} ctx={viewCtx} isExt={isExt} search={{ query, setQuery, elsewhere }} />
       </div>
     </div>
   );
@@ -517,8 +528,18 @@ const LastAttempt = ({ a, done }) => {
   );
 };
 
+/* Pro search: problem name, unit (topic), kind and, where they're visible, companies */
+const matchesQuery = (item, unit, query, showCompanies) => {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [item.title, unit.title, KIND_LABEL[item.kind], ...((showCompanies && item.companies) || [])]
+    .some((t) => t && t.toLowerCase().includes(q));
+};
+const NO_FILTERS = { level: 'All', topic: 'All', status: 'All' };
+
 // Practice follows the Watch units one-to-one: same units, same order.
-const PracticeTab = ({ mod, subject, ctx, isExt }) => {
+// `search` (Pro pages only) adds the search box and filters above the units.
+const PracticeTab = ({ mod, subject, ctx, isExt, search = null }) => {
   const { progress, toggle } = ctx;
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -547,6 +568,29 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
     return n;
   });
 
+  // Search and filters: only units with a match stay, opened, each showing just its matches
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const setFilter = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
+  const query = search?.query || '';
+  const filterCount = Object.values(filters).filter((v) => v !== 'All').length;
+  const filtering = !!query.trim() || filterCount > 0;
+  const sig = [query, filters.level, filters.topic, filters.status].join('|');
+  const [shut, setShut] = useState({ sig: '', ids: [] }); // units folded by hand in these results
+  const shutIds = shut.sig === sig ? shut.ids : [];
+  const flipFound = (id) => setShut({ sig, ids: shutIds.includes(id) ? shutIds.filter((x) => x !== id) : [...shutIds, id] });
+  const matches = (item, unit) => (
+    (filters.level === 'All' || item.level === filters.level)
+    && (filters.topic === 'All' || unit.id === filters.topic)
+    && (filters.status === 'All' || (filters.status === 'Solved') === !!progress.practice[item.id])
+    && matchesQuery(item, unit, query, !ctx.preview || ctx.free?.has(item.id))
+  );
+  const shown = units
+    .map((x, idx) => ({ ...x, idx, rows: filtering ? x.items.filter((i) => matches(i, x.unit)) : x.items }))
+    .filter((x) => !filtering || x.rows.length > 0);
+  const found = shown.reduce((a, x) => a + x.rows.length, 0);
+  const clearAll = () => { search.setQuery(''); setFilters(NO_FILTERS); };
+  const anyCompany = units.some((x) => x.items.some((i) => i.companies));
+
   const openItem = (item) => {
     if (WORKSPACE_KINDS.includes(item.kind)) navigate(`/dashboard/m/${mod.id}/practice/${item.id}`);
     else if (item.kind === 'mcq') navigate(`/dashboard/m/${mod.id}/mcq/${item.id}`); // full-screen MCQ test page
@@ -558,21 +602,63 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
       {/* No Problem of the Day on a locked subject of a paid plan: it would only say "Unlock to solve" */}
       {!ctx.lockedView && <ProblemOfTheDay mod={mod} isExt={isExt} progress={progress} preview={ctx.preview} free={ctx.free} />}
 
+      {search && (
+        <div className="dx-fp-tools dx-pro-tools" data-free>
+          <SearchBox value={query} onChange={search.setQuery} placeholder={anyCompany ? 'Search problems, topics or companies' : 'Search practice sets or topics'} />
+          <FilterMenu active={filterCount} onReset={() => setFilters(NO_FILTERS)}>
+            <label>
+              <span>Difficulty</span>
+              <select value={filters.level} onChange={setFilter('level')}>
+                <option value="All">All difficulties</option>
+                {Object.keys(LEVEL_CLASS).map((l) => <option key={l}>{l}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Topic</span>
+              <select value={filters.topic} onChange={setFilter('topic')}>
+                <option value="All">All topics</option>
+                {units.map((x) => <option key={x.unit.id} value={x.unit.id}>{x.unit.title}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Status</span>
+              <select value={filters.status} onChange={setFilter('status')}>
+                <option value="All">All status</option>
+                <option>Solved</option>
+                <option>Unsolved</option>
+              </select>
+            </label>
+          </FilterMenu>
+          {filtering && <button type="button" className="dx-fp-clear" onClick={clearAll}>Clear</button>}
+          <span className="dx-sr" role="status">{filtering ? plural(found, 'result', 'results') : ''}</span>
+        </div>
+      )}
+
+      {filtering && found === 0 && (
+        <div className="dx-fp-empty" data-free>
+          <p>Nothing in {subject.title} matches.</p>
+          {filterCount === 0 && search.elsewhere.map((x) => (
+            <button key={x.title} type="button" className="dx-mini-link dx-pro-else" onClick={x.go}>{plural(x.n, 'match', 'matches')} in {x.title} <ArrowRight size={13} /></button>
+          ))}
+          <button type="button" className="dx-fp-clear" onClick={clearAll}>{filterCount ? 'Clear filters' : 'Clear search'}</button>
+        </div>
+      )}
+
       <div className="dx-units">
-        {units.map(({ unit: u, items }, idx) => {
+        {shown.map(({ unit: u, items, rows, idx }) => {
           const solved = items.filter((i) => progress.practice[i.id]).length;
-          const isOpen = open.has(u.id);
+          const isOpen = filtering ? !shutIds.includes(u.id) : open.has(u.id);
           const lecturesDone = u.lectures.filter((l) => progress.watched[l.id]).length;
           const hasCompany = items.length > 0 && items.every((i) => i.companies);
           const workspace = items.some((i) => WORKSPACE_KINDS.includes(i.kind));
           const fresh = newInUnit(subject, u, items); // "Newly added" problems in this unit
           return (
             <div key={u.id} id={`dx-pu-${u.id}`} className={`dx-unit ${isOpen ? 'open' : ''}`}>
-              <button type="button" className="dx-unit-head" onClick={() => flip(u.id)} aria-expanded={isOpen}>
+              <button type="button" className="dx-unit-head" onClick={() => (filtering ? flipFound(u.id) : flip(u.id))} aria-expanded={isOpen}>
                 <span className="dx-unit-num">{String(idx + 1).padStart(2, '0')}</span>
                 <span className="dx-unit-title">{u.title}</span>
-                {fresh.size > 0 && <span className="dx-new-tag">{fresh.size} new</span>}
-                <span className="dx-unit-meta">{solved}/{items.length} solved</span>
+                {!filtering && fresh.size > 0 && <span className="dx-new-tag">{fresh.size} new</span>}
+                <span className="dx-unit-meta">{filtering ? `${rows.length} of ${items.length}` : `${solved}/${items.length} solved`}</span>
                 {items.length > 0 && solved === items.length && <CircleCheck size={16} className="dx-done-icon" />}
                 <ChevronDown size={16} className={`dx-chev ${isOpen ? 'up' : ''}`} />
               </button>
@@ -596,7 +682,7 @@ const PracticeTab = ({ mod, subject, ctx, isExt }) => {
                       </tr>
                     </thead>
                     <tbody>
-                      {items.map((item) => {
+                      {rows.map((item) => {
                         const done = !!progress.practice[item.id];
                         const free = ctx.preview && ctx.free?.has(item.id);
                         return (

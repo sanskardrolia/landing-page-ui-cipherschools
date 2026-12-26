@@ -11,6 +11,7 @@ import { startPreview } from '../utils/preview';
 import { STUDENT_FEEDBACK } from '../data/studentFeedback';
 import { COMPANY_LOGOS, FEATURES, HOME_FAQS, KOBI_HELPS, KOBI_LINES, KOBI_STORY, NUMBERS, WHY_POINTS } from './landingData';
 import FreddyGuide from './FreddyGuide';
+import OfferSticker from './OfferSticker';
 import { LandingFooter } from './LandingFooter';
 import Freddy from '../components/Freddy';
 import './Landing.css';
@@ -403,6 +404,7 @@ const Landing = () => {
     <Pricing />
     <Faq />
     <LandingFooter />
+    <OfferSticker />
     <FreddyGuide onStart={tryFree} />
   </div>
   );

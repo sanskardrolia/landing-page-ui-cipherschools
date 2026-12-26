@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Check, CircleCheck, Lock, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, CircleCheck, Lock, Search, Sparkles } from 'lucide-react';
 import { FREE_LEVELS, FREE_PROBLEMS, FREE_TRACKS, companiesOpen, findFreeProblem, markFreeSolved, readFreeSolved, topicsFor } from '../data/freePractice';
 import { LevelBadge } from './DashboardModuleView';
 import { CheckoutPopup, CompanyTags, PlusPopup } from './PracticeCompanyLock';
 import { COMPANY_PRICE, allCompaniesOpen, readCompanyUnlocks, rupees } from '../data/companyUnlock';
 import DashboardWorkspace from './DashboardWorkspace';
 import CompanyMark from './CompanyMark';
+import { FilterMenu, SearchBox } from './PracticeFilters';
 
 /* ══════════════════════════════════════════════════════════════
    Practice — /dashboard/practice (free DSA · Programming · SQL bank)
@@ -14,34 +15,6 @@ import CompanyMark from './CompanyMark';
    its own solved store, open on every plan. "Solve" opens the same
    coding workspace at /dashboard/practice/:problemId.
    ══════════════════════════════════════════════════════════════ */
-
-/* One filter button: Difficulty, Topic and Status live in its pop-over */
-const FilterMenu = ({ active, onReset, children }) => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  return (
-    <div className="dx-fp-filter" ref={ref}>
-      <button type="button" className={`dx-fp-filter-btn ${open || active ? 'active' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Filters${active ? `, ${active} on` : ''}`} title="Filters">
-        <SlidersHorizontal size={16} />
-        {active > 0 && <b>{active}</b>}
-      </button>
-      {open && (
-        <div className="dx-fp-filter-pop" role="dialog" aria-label="Filters">
-          {children}
-          {active > 0 && <button type="button" className="dx-fp-clear dx-fp-filter-reset" onClick={onReset}>Reset filters</button>}
-        </div>
-      )}
-    </div>
-  );
-};
 
 /* Right column: companies in this list and how many of its problems each asks.
    Tap companies to pick several. Unlocked ones filter the table; if any picked company is
@@ -199,11 +172,7 @@ const DashboardPractice = ({ ctx }) => {
       </div>
 
       <div className="dx-fp-tools">
-        <label className="dx-fp-search">
-          <Search size={15} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search problems, topics or companies" aria-label="Search problems" />
-          {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button>}
-        </label>
+        <SearchBox value={query} onChange={setQuery} placeholder="Search problems, topics or companies" />
         <FilterMenu
           active={[level, topic, status].filter((v) => v !== 'All').length}
           onReset={() => { setLevel('All'); setTopic('All'); setStatus('All'); }}

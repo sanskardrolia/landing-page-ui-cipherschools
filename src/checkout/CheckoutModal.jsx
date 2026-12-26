@@ -11,7 +11,7 @@ import { PLAN_ORDER, isUpgrade, planById, planSlug, upgradeQuote } from '../data
 import './CheckoutModal.css';
 
 /* ══════════════════════════════════════════════════════════════
-   Checkout page: /checkout?plan=core|plus|ultra[&from=core|plus]
+   Checkout page: /checkout?plan=core|plus|ultra[&from=core|plus][&code=COUPON]
    Full screen (no site navbar), opened from every "buy / upgrade" button.
    It collects only who is buying. Razorpay's own window takes the
    payment, so there is no UPI / card / bank form here.
@@ -75,7 +75,7 @@ const CodeRow = ({ Icon, label, placeholder, applied, check, onApply, onRemove, 
   );
 };
 
-const CheckoutDialog = ({ request, onClose }) => {
+const CheckoutDialog = ({ request, code, onClose }) => {
   const navigate = useNavigate();
   const [enrollment] = useState(getEnrollment);
   const upgradeFrom = request.upgradeFrom && enrollment?.planId === request.upgradeFrom ? request.upgradeFrom : null;
@@ -88,7 +88,12 @@ const CheckoutDialog = ({ request, onClose }) => {
   const [status, setStatus] = useState('idle'); // idle | paying | success | failed
   const [payError, setPayError] = useState('');
   const [txnId, setTxnId] = useState('');
-  const [coupon, setCoupon] = useState(null);
+  const couponCheck = (raw) => checkCoupon(raw, { planId, upgradeFrom, hasPlan: !!enrollment });
+  // A code in the link (?code=) is applied on arrival, if it's valid here
+  const [coupon, setCoupon] = useState(() => {
+    const r = code ? couponCheck(code) : null;
+    return r?.ok ? r : null;
+  });
   const [referral, setReferral] = useState(null);
   // Wallet cash (from referrals): on by default when there is some; only enrolled learners have a wallet
   const [walletBal] = useState(() => (getEnrollment() ? walletBalance(readWallet()) : 0));
@@ -97,11 +102,13 @@ const CheckoutDialog = ({ request, onClose }) => {
 
   const plan = planById(planId);
   const PlanIcon = PLAN_ICONS[planId] || Zap;
-  const quote = upgradeQuote(upgradeFrom, planId);
+  const months = coupon?.months || 12;
+  const isFreeOffer = !!coupon?.months; // the free offer covers it all, so no referral or wallet on top
+  const quote = upgradeQuote(upgradeFrom, planId, undefined, months);
   const needsTrack = planId === 'plus';
   // coupon first, then the referral, never below zero
   const couponOff = coupon ? Math.min(coupon.off(quote.payable), quote.payable) : 0;
-  const referralOff = referral ? Math.min(referral.off(quote.payable - couponOff), quote.payable - couponOff) : 0;
+  const referralOff = referral && !isFreeOffer ? Math.min(referral.off(quote.payable - couponOff), quote.payable - couponOff) : 0;
   const afterCodes = quote.payable - couponOff - referralOff;
   const walletOff = walletBal > 0 && useWalletCash ? Math.min(walletBal, afterCodes) : 0;
   const total = afterCodes - walletOff;
@@ -126,7 +133,7 @@ const CheckoutDialog = ({ request, onClose }) => {
     const learner = { ...form, name: form.name.trim(), email: form.email.trim(), college: form.college.trim(), linkedin: form.linkedin.trim() };
     try {
       // Fully covered by wallet cash: nothing to charge, so no payment window
-      const { paymentId } = total === 0 ? { paymentId: `WALLET-${Date.now().toString(36).toUpperCase()}` } : await payWithRazorpay({
+      const { paymentId } = total === 0 ? { paymentId: `${isFreeOffer ? 'FREE' : 'WALLET'}-${Date.now().toString(36).toUpperCase()}` } : await payWithRazorpay({
         amount: total,
         description: `${plan.name} · 12 months${upgradeFrom ? ' (upgrade)' : ''}`,
         prefill: { name: learner.name, email: learner.email, contact: learner.phone },
@@ -138,14 +145,15 @@ const CheckoutDialog = ({ request, onClose }) => {
       saveEnrollment({
         planId: plan.id,
         planName: plan.name,
-        durationLabel: plan.durationLabel,
+        durationLabel: isFreeOffer ? `${months} Months free` : plan.durationLabel,
+        ...(isFreeOffer ? { accessMonths: months } : {}),
         amount: totalLabel,
         txnId: paymentId,
         ...(coupon ? { coupon: coupon.code } : {}),
-        ...(referral ? { referral: referral.code } : {}),
+        ...(referralOff ? { referral: referral.code } : {}),
         ...(walletOff ? { walletUsed: walletOff } : {}),
         ...(payMethod ? { payMethod } : {}),
-        paidAt: new Date().toISOString(), // validity (12 months) counts from here and resets on upgrade
+        paidAt: new Date().toISOString(), // validity (12 months, or accessMonths) counts from here and resets on upgrade
         learner: { ...(enrollment?.learner || {}), ...learner },
         ...(needsTrack ? { devTrack } : enrollment?.devTrack ? { devTrack: enrollment.devTrack } : {}),
         ...(upgradeFrom ? { upgradedFrom: upgradeFrom } : {})
@@ -177,12 +185,12 @@ const CheckoutDialog = ({ request, onClose }) => {
         {status === 'success' ? (
           <div className="ck-success">
             <CheckCircle2 size={44} className="ck-success-icon" />
-            <h2>{upgradeFrom ? `You're now on ${plan.name}` : 'Payment successful'}</h2>
+            <h2>{upgradeFrom ? `You're now on ${plan.name}` : isFreeOffer ? `${plan.name} is yours, free` : 'Payment successful'}</h2>
             <p className="ck-muted">Welcome to {plan.name}, {form.name.trim().split(' ')[0]}! Your access is active till {quote.validTillLabel}.</p>
             <dl className="ck-receipt">
               <div><dt>Amount paid</dt><dd>{totalLabel}</dd></div>
               {walletOff > 0 && <div><dt>Paid from wallet</dt><dd>{rupees(walletOff)}</dd></div>}
-              <div><dt>Payment ID</dt><dd>{txnId}</dd></div>
+              <div><dt>{isFreeOffer ? 'Reference' : 'Payment ID'}</dt><dd>{txnId}</dd></div>
               <div><dt>Receipt sent to</dt><dd>{form.email}</dd></div>
             </dl>
             <button type="button" className="ck-btn" onClick={goDashboard}>Go to my dashboard <ArrowRight size={16} /></button>
@@ -232,7 +240,9 @@ const CheckoutDialog = ({ request, onClose }) => {
                   <span className="ck-plan-meta">
                     {upgradeFrom
                       ? <>Upgrade from {planById(upgradeFrom).name} · 12 months</>
-                      : <>Billed annually · only {plan.monthlyPriceFormatted}/mo</>}
+                      : isFreeOffer
+                        ? <>Free for {months} months · till {quote.validTillLabel}</>
+                        : <>Billed annually · only {plan.monthlyPriceFormatted}/mo</>}
                   </span>
                 </div>
               </div>
@@ -252,11 +262,11 @@ const CheckoutDialog = ({ request, onClose }) => {
               )}
 
               <div className="ck-codes">
-                <CodeRow Icon={Tag} label="Coupon code" placeholder="Enter coupon" applied={coupon} check={checkCoupon} onApply={setCoupon} onRemove={() => setCoupon(null)} disabled={busy} />
-                <CodeRow Icon={Users} label="Referral code" placeholder="Friend's code" applied={referral} check={checkReferral} onApply={setReferral} onRemove={() => setReferral(null)} disabled={busy} />
+                <CodeRow Icon={Tag} label="Coupon code" placeholder="Enter coupon" applied={coupon} check={couponCheck} onApply={setCoupon} onRemove={() => setCoupon(null)} disabled={busy} />
+                {!isFreeOffer && <CodeRow Icon={Users} label="Referral code" placeholder="Friend's code" applied={referral} check={checkReferral} onApply={setReferral} onRemove={() => setReferral(null)} disabled={busy} />}
               </div>
 
-              {walletBal > 0 && (
+              {walletBal > 0 && !isFreeOffer && (
                 <label className={`ck-wallet ${useWalletCash ? 'is-on' : ''}`}>
                   <input type="checkbox" checked={useWalletCash} onChange={(e) => setUseWalletCash(e.target.checked)} disabled={busy} />
                   <span className="ck-wallet-ico"><Wallet size={16} /></span>
@@ -266,7 +276,9 @@ const CheckoutDialog = ({ request, onClose }) => {
               )}
 
               <dl className="ck-lines">
-                {upgradeFrom ? (
+                {isFreeOffer ? (
+                  <div><dt>{plan.name} · {months} months</dt><dd>Free</dd></div>
+                ) : upgradeFrom ? (
                   <>
                     <div><dt>{plan.name} · 12 months</dt><dd>{quote.priceLabel}</dd></div>
                     <div className="is-save"><dt>{planById(upgradeFrom).name} plan credit</dt><dd>−{quote.creditLabel}</dd></div>
@@ -277,8 +289,8 @@ const CheckoutDialog = ({ request, onClose }) => {
                     <div className="is-save"><dt>Launch offer · {plan.discount}</dt><dd>−{quote.discountLabel}</dd></div>
                   </>
                 )}
-                {coupon && <div className="is-save"><dt>Coupon {coupon.code}</dt><dd>−{rupees(couponOff)}</dd></div>}
-                {referral && <div className="is-save"><dt>Referral {referral.code}</dt><dd>−{rupees(referralOff)}</dd></div>}
+                {coupon && !isFreeOffer && <div className="is-save"><dt>Coupon {coupon.code}</dt><dd>−{rupees(couponOff)}</dd></div>}
+                {referral && !isFreeOffer && <div className="is-save"><dt>Referral {referral.code}</dt><dd>−{rupees(referralOff)}</dd></div>}
                 {walletOff > 0 && <div className="is-save"><dt>Wallet cash</dt><dd>−{rupees(walletOff)}</dd></div>}
                 <div className="ck-total"><dt>Total</dt><dd>{totalLabel}</dd></div>
               </dl>
@@ -294,12 +306,14 @@ const CheckoutDialog = ({ request, onClose }) => {
               <button type="submit" className="ck-btn ck-pay" disabled={busy}>
                 {busy
                   ? <><Loader2 size={16} className="ck-spin" /> Opening secure payment…</>
+                  : isFreeOffer
+                    ? <>Get {plan.name} free for {months} months <ArrowRight size={15} /></>
                   : (total === 0
                     ? <><Wallet size={15} /> {upgradeFrom ? 'Upgrade' : 'Get plan'} with wallet</>
                     : <><Lock size={15} /> {upgradeFrom ? 'Upgrade' : 'Pay'} {totalLabel}</>)}
               </button>
               <p className="ck-secure">
-                <ShieldCheck size={14} /> {total === 0 ? 'Paid in full from your wallet · nothing to charge' : 'Secured by Razorpay · UPI, cards, net banking'}
+                <ShieldCheck size={14} /> {isFreeOffer ? 'No payment needed' : total === 0 ? 'Paid in full from your wallet · nothing to charge' : 'Secured by Razorpay · UPI, cards, net banking'}
               </p>
               </div>
             </aside>
@@ -323,10 +337,10 @@ export const CheckoutPage = () => {
   const back = useCallback(() => navigate(state?.back || '/premium'), [navigate, state]);
   if (!planId) return <Navigate to="/premium" replace />;
   const request = { planId, upgradeFrom: fromId && isUpgrade(fromId, planId) ? fromId : null };
-  return <CheckoutDialog key={`${planId}:${fromId}`} request={request} onClose={back} />;
+  return <CheckoutDialog key={`${planId}:${fromId}`} request={request} code={params.get('code')} onClose={back} />;
 };
 
-/* Wraps the app. Any button calls useCheckout().openCheckout(planId, { upgradeFrom }) → /checkout */
+/* Wraps the app. Any button calls useCheckout().openCheckout(planId, { upgradeFrom, code }) → /checkout */
 export const CheckoutProvider = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -335,7 +349,7 @@ export const CheckoutProvider = ({ children }) => {
   const openCheckout = useCallback((planId, opts = {}) => {
     if (!planById(planId)) return;
     const from = opts.upgradeFrom && isUpgrade(opts.upgradeFrom, planId) ? opts.upgradeFrom : null;
-    navigate(`/checkout?plan=${planSlug(planId)}${from ? `&from=${planSlug(from)}` : ''}`, { state: { back: here } });
+    navigate(`/checkout?plan=${planSlug(planId)}${from ? `&from=${planSlug(from)}` : ''}${opts.code ? `&code=${opts.code}` : ''}`, { state: { back: here } });
   }, [navigate, here]);
 
   const value = useMemo(() => ({ openCheckout }), [openCheckout]);
