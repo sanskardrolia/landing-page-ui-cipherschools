@@ -1,0 +1,52 @@
+/* /contact, scoped under .ct. Outfit is loaded by Landing.css (it comes with the footer). */
+.ct { background: #FAFAFA; color: #18181B; font-family: 'Outfit', system-ui, sans-serif; text-align: left; }
+.ct *, .ct *::before, .ct *::after { box-sizing: border-box; }
+.ct-wrap { width: min(860px, calc(100% - 48px)); margin: 0 auto; padding: calc(72px + clamp(40px, 8vh, 80px)) 0 96px; }
+.ct h1, .ct h2, .ct h3 { margin: 0; font-family: inherit; font-weight: 500; color: #18181B; }
+.ct h1 { font-size: clamp(40px, 5vw, 52px); line-height: 1.1; letter-spacing: -0.03em; }
+.ct h2 { margin-top: 64px; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
+.ct h3 { font-size: 18px; line-height: 1.35; }
+.ct-lead { max-width: 580px; margin: 24px 0 0; font-size: 18px; line-height: 1.6; color: #3F3F46; }
+.ct-btn { display: inline-flex; align-items: center; height: 44px; margin-top: 28px; padding: 0 20px; border-radius: 4px; background: #E8801A; font-size: 15px; font-weight: 600; color: #fff; text-decoration: none; transition: background 0.15s ease; }
+.ct-btn:hover { background: #D67212; color: #fff; }
+.ct-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+.ct-topics li { padding: 24px 22px; border: 1px solid #E7E5E4; border-radius: 4px; background: #fff; }
+.ct-topics p { margin: 6px 0 14px; font-size: 16px; line-height: 1.5; color: #3F3F46; }
+.ct-link { font-size: 16px; font-weight: 500; color: #B35F0C; text-decoration: underline; text-underline-offset: 3px; }
+.ct-link:hover { color: #8A4707; }
+.ct-btn:focus-visible, .ct-link:focus-visible { outline: 2px solid #18181B; outline-offset: 2px; }
+.ct-company { display: grid; gap: 14px; margin: 28px 0 0; font-size: 17px; line-height: 1.5; }
+.ct-company div { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.ct-company dt { color: #3F3F46; }
+.ct-company dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.ct-company .ct-link { font-size: inherit; }
+.ct-updated { margin: 20px 0 0; font-size: 14px; color: #6B6B74; }
+
+/* /contact/refund */
+.ct-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; font-size: 15px; color: #52525B; text-decoration: none; }
+.ct-back:hover { color: #18181B; }
+.ct-back:focus-visible { outline: 2px solid #18181B; outline-offset: 2px; }
+.ct-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 32px 0 0; padding: 0; list-style: none; }
+.ct-steps li { position: relative; padding: 26px 28px 0 0; border-top: 2px solid #E4E2DF; }
+.ct-steps li::before { content: ''; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #E8801A; box-shadow: 0 0 0 5px #FAFAFA; }
+.ct-steps li:last-child { padding-right: 0; }
+.ct-when { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #B35F0C; }
+.ct-steps p { margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: #3F3F46; }
+.ct-steps .ct-link { overflow-wrap: anywhere; }
+.ct-rules { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.5; color: #3F3F46; }
+.ct-rules li { display: flex; gap: 10px; }
+.ct-rules svg { flex: none; margin-top: 4px; }
+.ct-rules .is-yes { color: #15803D; }
+.ct-rules .is-no { color: #71717A; }
+.ct-note { max-width: 640px; margin: 24px 0 0; font-size: 15px; line-height: 1.6; color: #5F5F68; }
+.ct-note .ct-link { font-size: inherit; }
+
+@media (max-width: 640px) {
+  .ct-steps { grid-template-columns: 1fr; }
+  .ct-steps li, .ct-steps li:last-child { padding: 0 0 28px 28px; border-top: 0; border-left: 2px solid #E4E2DF; }
+  .ct-steps li:last-child { padding-bottom: 0; }
+  .ct-steps li::before { top: 4px; left: -7px; }
+  .ct-wrap { padding-bottom: 72px; }
+  .ct h2 { margin-top: 52px; }
+  .ct-topics { grid-template-columns: 1fr; gap: 12px; }
+}

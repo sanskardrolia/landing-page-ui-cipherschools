@@ -297,7 +297,7 @@ const CheckoutDialog = ({ request, code, onClose }) => {
 
               <label className={`ck-agree ${show('agreed') ? 'has-error' : ''}`}>
                 <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-                <span>I agree to the CipherSchools Terms of Service and the 7-day refund policy.</span>
+                <span>I agree to the CipherSchools Terms of Service and the <a href="/contact/refund" target="_blank" rel="noopener noreferrer">7-day refund policy</a>.</span>
               </label>
 
               {status === 'failed' && <p className="ck-pay-error" role="alert">{payError}</p>}

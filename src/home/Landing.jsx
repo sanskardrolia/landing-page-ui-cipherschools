@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Code2, Layers, Mic, Network, Pause, Play, PlayCircle, Star, Timer } from 'lucide-react';
 import { SiAtlassian, SiGoldmansachs, SiGoogle, SiIntuit, SiPaytm, SiPhonepe, SiPostman, SiRazorpay, SiSwiggy, SiUber, SiZerodha, SiZoho, SiZomato } from 'react-icons/si';
 import HeroFlow from '../components/HeroFlow';
 import { PlatformCanvas } from '../components/PlatformExperience';
 import DebugFlow from '../components/DebugFlow';
 import PracticeFlow from '../components/PracticeFlow';
-import { FAQS, PremiumOnHome } from '../pages/PremiumPage';
+import { PLANS_12M_DATA, PremiumOnHome } from '../pages/PremiumPage';
 import { startPreview } from '../utils/preview';
 import { STUDENT_FEEDBACK } from '../data/studentFeedback';
 import { COMPANY_LOGOS, FEATURES, HOME_FAQS, KOBI_HELPS, KOBI_LINES, KOBI_STORY, NUMBERS, WHY_POINTS } from './landingData';
@@ -365,16 +365,26 @@ const Pricing = () => (
 );
 
 /* ── 7. Common questions: one card, two columns, every answer open ── */
-const QUESTIONS = [...HOME_FAQS, ...FAQS.slice(0, 2)];
+const withPrice = (text) => {
+  const core = PLANS_12M_DATA.find((p) => p.id === 'starter');
+  return text.replace('{year}', core.priceFormatted);
+};
+const withLinks = (text) => text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part) => {
+  const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+  if (!m) return part;
+  if (m[2].startsWith('/')) return <Link key={m[2]} to={m[2]}>{m[1]}</Link>;
+  const mail = m[2].startsWith('mailto:');
+  return <a key={m[2]} href={m[2]} target={mail ? undefined : '_blank'} rel={mail ? undefined : 'noopener noreferrer'}>{m[1]}</a>;
+});
 const Faq = () => (
   <section className="lp-section" id="faq" data-guide="faq">
     <div className="lp-wrap">
       <h2 className="lp-h2">Common questions</h2>
       <dl className="lp-card lp-faq">
-        {QUESTIONS.map((x) => (
+        {HOME_FAQS.map((x) => (
           <div key={x.q} className="lp-faq-item">
             <dt>{x.q}</dt>
-            <dd>{x.a}</dd>
+            <dd>{withLinks(withPrice(x.a))}</dd>
           </div>
         ))}
       </dl>

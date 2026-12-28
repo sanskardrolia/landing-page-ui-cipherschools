@@ -422,6 +422,7 @@ body.lp-home .footer-wrapper, body.lp-own-footer .footer-wrapper { display: none
 .lp-faq-item:nth-last-child(-n+2) { border-bottom: 0; }
 .lp-faq-item dt { margin: 0 0 8px; font-size: 17px; font-weight: 500; line-height: 1.35; letter-spacing: -0.01em; }
 .lp-faq-item dd { margin: 0; font-size: 15px; line-height: 1.6; color: var(--lp-body); }
+.lp-faq-item dd a { font-weight: 500; color: #A84F08; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── 8. footer: dark, the close and links, then the glowing wordmark ── */
 .lp-footer { position: relative; overflow: hidden; margin-top: 0; padding: 112px 0 0; background: var(--lp-dark); color: #FFF6EF; }

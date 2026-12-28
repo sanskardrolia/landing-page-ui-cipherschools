@@ -44,6 +44,7 @@
 
 .ck-agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; font-size: 0.85rem; line-height: 1.45; color: #374151; cursor: pointer; }
 .ck-agree input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: #F3912E; cursor: pointer; }
+.ck-agree a { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
 .ck-agree.has-error { color: #DC2626; }
 
 .ck-pay-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 4px; background: #FEF2F2; font-size: 0.85rem; color: #B91C1C; }

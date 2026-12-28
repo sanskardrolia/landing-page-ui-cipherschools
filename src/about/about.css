@@ -40,20 +40,6 @@
 .ab-person-text b { font-size: 0.95rem; font-weight: 600; }
 .ab-person-text small { overflow: hidden; font-size: 0.82rem; color: var(--mut); white-space: nowrap; text-overflow: ellipsis; }
 
-/* ── FAQ ── */
-.ab-faq-wrap { max-width: 820px; }
-.ab-faq-tabs { justify-content: center; }
-.ab-faq { border-top: 1px solid var(--line); }
-.ab-faq-item { border-bottom: 1px solid var(--line); }
-.ab-faq-item > button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 20px 0; border: 0; background: none; text-align: left; font-size: 1rem; font-weight: 600; color: var(--ink); }
-.ab-faq-item > button svg { flex: none; color: var(--mut); }
-.ab-faq-item.is-open > button svg { color: var(--o); }
-.ab-faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
-.ab-faq-item.is-open .ab-faq-a { grid-template-rows: 1fr; }
-.ab-faq-a > div { overflow: hidden; }
-.ab-faq-a p { margin: 0; padding: 0 40px 22px 0; font-size: 0.94rem; line-height: 1.65; color: var(--mut); }
-.ab-faq-a a { font-weight: 600; color: var(--o-ink); text-decoration: underline; text-underline-offset: 2px; }
-
 /* ── phone ── */
 @media (max-width: 560px) {
   .ab-hero { padding-top: 88px; }
@@ -64,11 +50,9 @@
   .ab-photos { grid-template-columns: 1fr 1fr; gap: 8px; }
   .ab-photo.is-quote { grid-column: 1 / -1; order: 3; aspect-ratio: auto; gap: 18px; }
   .ab-vm { grid-template-columns: 1fr; gap: 40px; }
-  .ab-faq-tabs { justify-content: flex-start; }
-  .ab-faq-a p { padding-right: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ab-person { animation: none; }
-  .ab-faq-a, .ab-photo img { transition: none; }
+  .ab-photo img { transition: none; }
 }

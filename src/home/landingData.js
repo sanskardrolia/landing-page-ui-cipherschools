@@ -92,11 +92,17 @@ export const KOBI_LINES = [
 ];
 
 /* FAQ shown on home (pricing questions come from the pricing page) */
+// {year} is filled with Core's current price in Landing.jsx, so the example follows any price change
 export const HOME_FAQS = [
-  { q: 'Is CipherSchools free?', a: 'The practice problems, resume builder, ATS checker and online compiler are free. You can also try about 30% of the paid course content before buying.' },
-  { q: 'Do I need a card to start?', a: 'No. Starting free needs no payment details. You only pay when you choose a plan.' },
-  { q: 'Who is this for?', a: 'College students preparing for internships and placements, from first year to final year, with or without a CS background.' },
-  { q: 'How do I earn a certificate?', a: 'Watch 80% of the lectures, solve 80% of the practice, average 70% in each subject\'s tests and score 70% in the mock interview.' }
+  { q: 'What is CipherSchools?', a: 'CipherSchools is a placement prep platform for college students. Lectures, coding practice, proctored tests and A.I. mock interviews are all in one place, so you can go from your first lecture to your final interview round.' },
+  { q: 'Is CipherSchools free?', a: 'The practice problems, resume builder, ATS checker and online compiler are free.' },
+  { q: 'Do I need to pay to start learning?', a: 'No. You can start for free without any payment details. You only pay when you choose to upgrade your learning experience.' },
+  { q: 'Who is this for?', a: 'College students preparing for internships and placements, from first year to final year, and working professionals preparing for their next role. You can start with or without a CS background.' },
+  { q: 'How do I earn a certificate?', a: 'Watch the lectures, solve the practice problems, and pass the subject tests and the mock interview. Your dashboard shows what is left.' },
+  { q: 'How does pricing work?', a: 'You make one payment and get 12 months of access. For example, Core costs {year} for 12 months. See the plans above for current prices.' },
+  { q: 'Can I upgrade later?', a: 'Yes, any time from your dashboard. You pay only the difference between the two plans, and your validity restarts from the day you upgrade.' },
+  // [text](url) becomes a link
+  { q: 'How can I contact CipherSchools?', a: 'Use our [contact page](/contact) or email [support@cipherschools.com](mailto:support@cipherschools.com). We are happy to answer any question.' }
 ];
 
 /* Home footer link columns (real routes only) */
@@ -114,6 +120,7 @@ export const FOOTER_LINKS = [
   ] },
   { title: 'Company', links: [
     { label: 'About us', to: '/about-us' },
-    { label: 'Alumni', to: '/alumni' }
+    { label: 'Alumni', to: '/alumni' },
+    { label: 'Contact us', to: '/contact' }
   ] }
 ];

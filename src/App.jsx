@@ -30,6 +30,8 @@ const AlumniPage = lazy(() => import('./alumni/AlumniPage'));
 // /u/:username: a learner's public profile
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
 const AboutPage = lazy(() => import('./about/AboutPage'));
+const ContactPage = lazy(() => import('./contact/ContactPage'));
+const RefundPage = lazy(() => import('./contact/RefundPage'));
 
 function App() {
   const location = useLocation();
@@ -159,6 +161,9 @@ function App() {
             <Route path="/university" element={<UniversityPage />} />
             <Route path="/about-us" element={<Suspense fallback={<div style={{ minHeight: '100vh' }} />}><AboutPage /></Suspense>} />
             <Route path="/about" element={<Navigate to="/about-us" replace />} />
+            <Route path="/contact" element={<Suspense fallback={<div style={{ minHeight: '100vh' }} />}><ContactPage /></Suspense>} />
+            <Route path="/contact/refund" element={<Suspense fallback={<div style={{ minHeight: '100vh' }} />}><RefundPage /></Suspense>} />
+            <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
             <Route path="/alumni" element={<Suspense fallback={<div style={{ minHeight: '100vh' }} />}><AlumniPage /></Suspense>} />
             <Route path="/*" element={<MainPage />} />
           </Routes>
