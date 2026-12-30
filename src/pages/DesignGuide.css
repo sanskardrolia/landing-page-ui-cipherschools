@@ -1,0 +1,131 @@
+/* First-visit guide for the System Design page (DesignGuide.jsx) */
+.sdg { position: fixed; inset: 0; z-index: 400; overflow: hidden; touch-action: none; --over: #DC4A4A; }
+.sdg-hole { position: absolute; border-radius: 4px; box-shadow: 0 0 0 200vmax rgba(14, 14, 18, 0.62); transition: left 0.45s, top 0.45s, width 0.45s, height 0.45s; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+.sdg-ring { position: absolute; border: 2px solid var(--accent); border-radius: 6px; pointer-events: none; transition: left 0.35s, top 0.35s, width 0.35s, height 0.35s; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); animation: sdg-pulse 1.6s ease-out infinite; }
+@keyframes sdg-pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); } 70%, to { box-shadow: 0 0 0 10px transparent; } }
+
+/* Card */
+.sdg-card { position: absolute; z-index: 3; width: 372px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow-y: auto; padding: 20px; background: var(--card); border-radius: 4px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
+.sdg-card.is-center { width: 440px; padding: 24px; }
+.sdg-body { animation: sdg-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes sdg-in { from { opacity: 0; transform: translateY(8px); } }
+.dx .sdg-card h2 { padding-right: 28px; font-size: 1.12rem; font-weight: 700; }
+.dx .sdg-card.is-center h2 { font-size: 1.4rem; }
+.sdg-card p { margin: 6px 0 0; font-size: 0.92rem; line-height: 1.55; color: var(--text-2); }
+.sdg-x { position: absolute; z-index: 1; right: 12px; top: 12px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--muted) !important; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.sdg-x:hover { background: var(--card-hover); }
+.sdg-card footer { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.sdg-bar { flex: 1; display: flex; gap: 4px; margin-right: 12px; }
+.sdg-bar i { flex: 1; max-width: 16px; height: 3px; background: var(--line-strong); border-radius: 2px; transition: background 0.3s; }
+.sdg-bar i.is-on { background: var(--accent); }
+.sdg-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; font-size: 0.9rem !important; font-weight: 600 !important; white-space: nowrap; background: var(--track); border: 0; border-radius: 4px; cursor: pointer; }
+.sdg-btn:hover { background: var(--line); }
+.dx .sdg-btn.is-main { color: #fff; background: var(--accent); }
+.dx .sdg-btn.is-main:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+.sdg-btn:focus-visible, .sdg-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* What is system design: one server, too many users, a better design */
+.sdg-growth { --t: var(--ok); margin-bottom: 20px; padding: 40px 16px 14px; background: var(--bg); border-radius: 4px; }
+.sdg-growth.is-over { --t: var(--over); }
+.sdg-growth-map { position: relative; height: 120px; }
+.sdg-growth svg:not(.lucide) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sdg-growth path { fill: none; stroke: color-mix(in srgb, var(--t) 45%, var(--bg)); stroke-width: 1.5; }
+.sdg-growth svg.lucide path { stroke: currentColor; stroke-width: 2; }
+.sdg-growth circle { fill: var(--t); }
+.sdg-growth svg.lucide circle { fill: none; }
+.sdg-chip { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 38px; height: 34px; color: var(--text-2); background: var(--card); border: 1px solid var(--line-strong); border-radius: 4px; }
+.sdg-chip.is-server { color: var(--t); border-color: var(--t); animation: sdg-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.sdg-growth.is-over .is-server { animation: sdg-shake 0.35s 2; }
+@keyframes sdg-pop { from { opacity: 0; scale: 0.7; } }
+@keyframes sdg-shake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+.sdg-growth p { display: flex; justify-content: space-between; margin: 12px 0 0; font-size: 0.84rem; animation: sdg-in 0.3s; }
+.sdg-growth p b { color: var(--text); }
+.sdg-growth p span { color: var(--t); font-weight: 600; }
+
+/* The five steps */
+.sdg-flow { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.sdg-flow li { display: flex; align-items: center; gap: 12px; padding: 7px 10px; font-size: 0.94rem; font-weight: 500; color: var(--text-2); border-radius: 4px; transition: background 0.3s, color 0.3s; }
+.sdg-flow li span { display: grid; place-items: center; width: 30px; height: 30px; color: var(--muted); background: var(--track); border-radius: 4px; transition: background 0.3s, color 0.3s; }
+.sdg-flow li.is-now { color: var(--text); background: var(--accent-soft); }
+.sdg-flow li.is-now span { color: #fff; background: var(--accent); }
+.sdg-flow li.is-done span { color: var(--ok); background: var(--ok-soft); }
+
+/* Problem, components, answers, checks */
+.sdg-read { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 0.88rem; }
+.sdg-read li { padding: 8px 10px; color: var(--muted); border-radius: 4px; transition: background 0.3s, color 0.3s; }
+.sdg-read b { display: block; color: var(--text-2); }
+.sdg-read li.is-now { color: var(--text-2); background: var(--accent-soft); }
+.sdg-read li.is-now b { color: var(--text); }
+.sdg-meet { display: flex; align-items: center; gap: 13px; min-height: 84px; margin-top: 14px; padding: 12px 14px; background: var(--bg); border-radius: 4px; animation: sdg-in 0.3s; }
+.sdg-meet > span { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: var(--accent); border-radius: 4px; animation: sdg-pop 0.35s; }
+.sdg-meet p { margin: 0; font-size: 0.88rem; line-height: 1.45; }
+.sdg-meet b { display: block; color: var(--text); }
+.sdg-answer { margin-top: 14px; padding: 12px 14px; font-size: 0.86rem; background: var(--bg); border-radius: 4px; }
+.sdg-answer p { min-height: 24px; font-size: 0.9rem; }
+.sdg-answer p i { display: inline-block; width: 1.5px; height: 1em; margin-left: 3px; vertical-align: -2px; background: var(--accent); animation: sdg-blink 0.9s steps(2) infinite; }
+@keyframes sdg-blink { 50% { opacity: 0; } }
+.sdg-answer small { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.sdg-answer small.is-ok { color: var(--ok); }
+.sdg-checks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; font-size: 0.9rem; }
+.sdg-checks li { display: flex; align-items: center; gap: 9px; color: var(--muted); transition: color 0.3s; }
+.sdg-checks svg { color: var(--line-strong); transition: color 0.3s; }
+.sdg-checks li.is-on { color: var(--text); }
+.sdg-checks li.is-on svg { color: var(--ok); animation: sdg-pop 0.35s; }
+
+/* Try it: the page's own board works, the card steps aside */
+.sdg.is-trying { pointer-events: none; touch-action: auto; }
+.sdg.is-trying .sdg-card { pointer-events: auto; }
+.sdg-tasks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.9rem; line-height: 1.4; }
+.sdg-tasks li { display: flex; align-items: center; gap: 11px; padding: 8px 10px; color: var(--muted); border-radius: 4px; transition: background 0.3s, color 0.3s; }
+.sdg-tasks span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; font-size: 0.78rem; font-weight: 700; background: var(--track); border-radius: 50%; transition: background 0.3s, color 0.3s; }
+.sdg-tasks li.is-now { font-weight: 600; color: var(--text); background: var(--accent-soft); }
+.sdg-tasks li.is-now span { color: #fff; background: var(--accent); }
+.sdg-tasks li.is-done span { color: #fff; background: var(--ok); animation: sdg-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sdg-card .sdg-well { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; font-size: 0.88rem; line-height: 1.4; background: var(--ok-soft); border-radius: 4px; animation: sdg-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.sdg-well svg { flex: none; color: var(--ok); border-radius: 50%; animation: sdg-well 0.9s ease-out; }
+.sdg-well b { display: block; color: var(--text); }
+@keyframes sdg-well { from { scale: 0.4; box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 40% { scale: 1.15; } to { scale: 1; box-shadow: 0 0 0 16px transparent; } }
+
+/* Demo over the board */
+.sdg-demo { position: absolute; inset: 0; pointer-events: none; }
+.sdg-sheet { position: absolute; background-color: var(--bg); background-image: radial-gradient(circle, color-mix(in srgb, var(--muted) 45%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; animation: sdg-fade 0.3s; }
+@keyframes sdg-fade { from { opacity: 0; } }
+.sdg-block { position: absolute; display: flex; align-items: center; gap: 9px; padding: 0 12px; font-size: 0.92rem; background: var(--card); border: 1px solid var(--line-strong); border-radius: 4px; box-shadow: 0 2px 8px rgba(16, 24, 40, 0.08); }
+.sdg-block > svg { flex: none; color: var(--text-2); }
+.sdg-block strong { display: block; font-weight: 600; white-space: nowrap; }
+.sdg-block small { display: block; margin-top: 1px; font-size: 0.74rem; color: var(--muted); }
+.sdg-block em { margin-left: auto; font-size: 0.8rem; font-weight: 700; font-style: normal; color: var(--ok); }
+.sdg-block > i { position: absolute; left: -1px; bottom: -1px; height: 3px; background: var(--ok); border-radius: 0 0 4px 4px; transition: width 0.5s; }
+.sdg-block.is-over { border-color: var(--over); animation: sdg-shake 0.35s 2; }
+.sdg-block.is-over em { color: var(--over); }
+.sdg-block.is-over > i { background: var(--over); }
+.sdg-block.has-out::after, .sdg-block.has-in::after { content: ''; position: absolute; top: calc(50% - 5px); width: 10px; height: 10px; background: var(--accent); border-radius: 50%; animation: sdg-pulse 1.4s ease-out infinite; }
+.sdg-block.has-out::after { right: -6px; }
+.sdg-block.has-in::after { left: -6px; }
+.sdg-block.is-tall.has-out::after { right: auto; left: calc(50% - 5px); top: auto; bottom: -6px; }
+.sdg-block.is-tall.has-in::after { left: calc(50% - 5px); top: -6px; }
+.sdg-block.is-ghost { z-index: 2; border-color: var(--accent); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18); transition: left 0.8s, top 0.8s; transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1); animation: sdg-pop 0.2s; }
+.sdg-cursor { position: absolute; z-index: 3; margin: -3px 0 0 -4px; color: var(--text); transition: left 0.8s, top 0.8s, scale 0.15s; transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+.sdg-cursor svg { display: block; fill: var(--card); }
+.sdg-cursor.is-down { scale: 0.84; }
+.sdg-cursor::before { content: ''; position: absolute; left: -12px; top: -12px; width: 32px; height: 32px; background: var(--accent); border-radius: 50%; opacity: 0; scale: 0.4; transition: opacity 0.2s, scale 0.2s; }
+.sdg-cursor.is-down::before { opacity: 0.28; scale: 1; }
+.sdg-cursor svg { position: relative; }
+.sdg-wires { position: absolute; inset: 0; width: 100%; height: 100%; --t: var(--muted); }
+.sdg-wires path { fill: none; stroke: var(--t); stroke-width: 1.8; }
+.sdg-wires .is-tip { fill: var(--t); stroke: none; }
+.sdg-wires circle { fill: var(--t); }
+.sdg-wires .is-ok { --t: var(--ok); }
+.sdg-wires .is-over { --t: var(--over); }
+.sdg-wires .is-pulled { stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 1; animation: sdg-pull 0.8s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes sdg-pull { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.sdg-state { position: absolute; z-index: 1; translate: -50% 0; display: flex; align-items: center; gap: 7px; margin: 0; padding: 7px 13px; font-size: 0.84rem; font-weight: 600; white-space: nowrap; background: var(--card); border-radius: 4px; box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12); animation: sdg-in 0.3s; }
+.sdg-state.is-ok { color: var(--ok); }
+.sdg-state.is-over { color: var(--over); }
+
+@media (max-width: 900px) { .sdg-card { padding: 16px; } .sdg-card.is-center { width: calc(100vw - 24px); padding: 18px; } .sdg-card footer { margin-top: 16px; } }
+/* Trying on a phone: one task at a time, to leave room for the board */
+.sdg.is-tight #sdg-text, .sdg.is-tight .sdg-tasks li:not(.is-now) { display: none; }
+.sdg.is-tight .sdg-tasks, .sdg.is-tight .sdg-well { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .sdg *, .sdg *::before, .sdg *::after { animation: none !important; transition: none !important; } .sdg circle { display: none; } }
+@media (min-width: 901px) { .sdg.is-tight .sdg-bar { visibility: hidden; } } /* too narrow to read there */

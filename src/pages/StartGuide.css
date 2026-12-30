@@ -1,0 +1,32 @@
+/* Kobi's tour of /dashboard/start (StartGuide.jsx). The spotlight, ring, buttons and progress bar are DesignGuide.css */
+.kbg-talk {
+  position: absolute; z-index: 3; display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: end; gap: 22px; width: 580px; max-width: calc(100vw - 24px);
+  transition: left 0.55s, top 0.55s; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kbg-kobi { width: 124px; height: 124px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35)); animation: kbg-hop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes kbg-hop { from { opacity: 0; transform: translateY(40px) scale(0.7); } }
+.kbg-bubble { position: relative; padding: 18px 20px; background: var(--card); border-radius: 4px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
+.kbg-bubble::before { content: ''; position: absolute; left: -9px; bottom: 50px; border: 9px solid transparent; border-left-width: 0; border-right-color: var(--card); }
+.dx .kbg-bubble h2 { margin: 0; padding-right: 32px; font-size: 1.15rem; font-weight: 700; line-height: 1.35; }
+.kbg-bubble p { margin: 6px 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--text-2); }
+.kbg-unsaid { color: transparent; }
+.kbg-bubble footer { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+
+/* Hello: Kobi on top, larger */
+.kbg-talk.is-hello { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; width: 420px; }
+.is-hello .kbg-kobi { width: 176px; height: 176px; }
+.is-hello .kbg-bubble { width: 100%; }
+.is-hello .kbg-bubble::before { left: calc(50% - 9px); top: -9px; bottom: auto; border: 9px solid transparent; border-top-width: 0; border-bottom-color: var(--card); }
+.dx .is-hello .kbg-bubble h2 { font-size: 1.4rem; }
+
+.kbg-cursor { transition-duration: 0.45s; }
+.kbg-cursor i { display: block; animation: kbg-tap 1.5s; }
+@keyframes kbg-tap { 0%, 58% { transform: scale(1); } 66% { transform: scale(0.78); } 76%, 100% { transform: scale(1); } }
+.kbg-day { position: absolute; display: grid; place-items: center; color: #fff; background: var(--accent); border-radius: 50%; animation: sdg-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+@media (max-width: 900px) {
+  .kbg-talk:not(.is-hello) { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .kbg-talk:not(.is-hello) .kbg-kobi { width: 84px; height: 84px; margin-left: 10px; }
+  .kbg-talk:not(.is-hello) .kbg-bubble::before { left: 42px; top: -9px; bottom: auto; border: 9px solid transparent; border-top-width: 0; border-bottom-color: var(--card); }
+}
+@media (prefers-reduced-motion: reduce) { .kbg-talk { transition: none; } .kbg-kobi, .kbg-cursor i, .kbg-day { animation: none; } }

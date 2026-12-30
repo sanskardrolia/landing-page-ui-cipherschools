@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { FROM_START, planNav } from '../data/startPlan';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -61,7 +62,8 @@ const DashboardWorkspace = ({ ctx, free = null, isOpen = null }) => {
   const needsBoot = !free && mod?.id === 'development' && ['debugging', 'vibe'].includes(item?.kind);
   const [booting, setBooting] = useState(needsBoot);
 
-  const pickedLang = useLocation().state?.lang; // Previous / Next keep the language you were using
+  const { state, search } = useLocation();
+  const pickedLang = state?.lang; // Previous / Next keep the language you were using
   const langs = item?.kind === 'coding' ? LANGUAGES : [{ id: item?.language, label: (item?.language || '').toUpperCase() }];
   const [lang, setLang] = useState(() => (langs.find((l) => l.id === pickedLang) || langs[0])?.id);
   const codeKey = `${itemId}::${lang}`;
@@ -142,9 +144,11 @@ const DashboardWorkspace = ({ ctx, free = null, isOpen = null }) => {
 
   const solved = free ? free.solved : !!progress.practice[item.id];
   const lines = code.split('\n').length;
-  const backTo = free ? free.backTo : `/dashboard/m/${mod.id}?tab=practice`;
+  // Opened from "Where to start": Back, Previous and Next follow that plan
+  const plan = !ctx.preview && search.includes(FROM_START) ? planNav(ctx, item.id) : null;
+  const backTo = plan?.backTo || (free ? free.backTo : `/dashboard/m/${mod.id}?tab=practice`);
 
-  const { prevTo, nextTo } = free || aroundInSection(mod, found, isExt, isOpen);
+  const { prevTo, nextTo } = plan || free || aroundInSection(mod, found, isExt, isOpen);
 
   const switchLang = (next) => {
     setLang(next);

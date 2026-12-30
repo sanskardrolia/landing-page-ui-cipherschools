@@ -8,7 +8,7 @@ import ModuleIcon from '../components/ModuleIcon';
 import {
   allLectures, moduleUnlocked, subjectExtended, subjectInterview, subjectLectures, subjectTests
 } from '../data/learnerModules';
-import { WORKSPACE_KINDS, practiceForUnit } from '../data/practiceBank';
+import { PAGE_KINDS, practiceForUnit } from '../data/practiceBank';
 import { stageTests } from '../data/testBank';
 import { previewFree } from '../utils/previewAccess';
 
@@ -81,7 +81,7 @@ const buildIndex = (ctx) => {
         practiceForUnit(mod, u, isExt).forEach((p) => add({
           key: `p:${p.id}`, kind: 'practice', title: p.title, sub: `${where} · ${u.title}`,
           meta: [p.level, ...(p.companies || []).slice(0, 2)].filter(Boolean).join(' · '),
-          to: WORKSPACE_KINDS.includes(p.kind) ? `${base(mod)}/practice/${p.id}` : `${base(mod)}?tab=practice&subject=${subj.id}`,
+          to: PAGE_KINDS.includes(p.kind) ? `${base(mod)}/practice/${p.id}` : `${base(mod)}?tab=practice&subject=${subj.id}`,
           doneKey: ['practice', p.id], locked: locked(p.id)
         }, u.title));
       });

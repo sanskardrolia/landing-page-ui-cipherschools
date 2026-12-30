@@ -20,6 +20,7 @@ import { PRO_TRACKS, PRO_ORDER } from '../data/proTracks';
 import DashboardPlayer from './DashboardPlayer';
 import DashboardWorkspace from './DashboardWorkspace';
 import DashboardMcq from './DashboardMcq';
+import DashboardDesign from './DashboardDesign';
 import DashboardMentorship from './DashboardMentorship';
 import { mentorCreditsLeft } from '../utils/mentorship';
 import { learningStats } from '../utils/learningStats';
@@ -36,6 +37,7 @@ import DashboardNextStep from './DashboardNextStep';
 import WhatsNext from './DashboardWhatsNext';
 import DashboardAccount from './DashboardAccount';
 import DashboardOfferBanner from './DashboardOfferBanner';
+import DashboardStart, { StartBanner, StartLink } from './DashboardStart';
 import DashboardContent from './DashboardContent';
 import DashboardPractice, { FreePracticeSolve } from './DashboardPractice';
 import DashboardPotdArchive from './DashboardPotdArchive';
@@ -59,6 +61,7 @@ import './LearnerDashboardPage.css';
    Learner dashboard. Only renders for a paid (demo) enrollment or
    the "Experience before you pay" preview; otherwise → /premium.
    Routes:  /dashboard               → Overview
+            /dashboard/start         → Where to start: the step-by-step plan (paid plans)
             /dashboard/practice      → free DSA question bank (separate from Content)
             /dashboard/content       → opens the module to continue with
             /dashboard/m/:moduleId   → module (Content / Practice / Test / Mock),
@@ -185,6 +188,7 @@ const LearnerDashboardPage = () => {
         <main className="dx-page">
           <Routes>
             <Route path="/dashboard" element={<Overview ctx={ctx} />} />
+            <Route path="/dashboard/start" element={ctx.preview ? <Navigate to="/dashboard" replace /> : <DashboardStart ctx={ctx} />} />
             <Route path="/dashboard/content" element={<DashboardContent ctx={ctx} />} />
             <Route path="/dashboard/m/:moduleId" element={<ModuleRoute ctx={ctx} />} />
             <Route path="/dashboard/m/:moduleId/watch/:lectureId" element={<PlayerRoute ctx={ctx} />} />
@@ -252,7 +256,8 @@ const WorkspaceRoute = ({ ctx }) => {
   const { moduleId, itemId } = useParams();
   // Preview: only the open (first ~30%) practice problems can be solved
   if (ctx.preview && !previewOpen(ctx, moduleId, itemId)) return <Navigate to={`/dashboard/m/${moduleId}?tab=practice`} replace />;
-  return <DashboardWorkspace key={itemId} ctx={ctx} isOpen={ctx.preview ? (id) => previewOpen(ctx, moduleId, id) : null} />;
+  const Page = /--sd-\d+$/.test(itemId) ? DashboardDesign : DashboardWorkspace; // System Design opens the board
+  return <Page key={itemId} ctx={ctx} isOpen={ctx.preview ? (id) => previewOpen(ctx, moduleId, id) : null} />;
 };
 
 const McqRoute = ({ ctx }) => {
@@ -510,7 +515,7 @@ const ProfileMenu = ({ ctx, name, onNavigate }) => {
 
 /* Page title for the top bar, from the route */
 const PAGE_TITLES = {
-  '/dashboard': 'Overview', '/dashboard/planner': 'Planner', '/dashboard/activity': 'My activity',
+  '/dashboard': 'Overview', '/dashboard/start': 'Where to start', '/dashboard/planner': 'Planner', '/dashboard/activity': 'My activity',
   '/dashboard/certificates': 'Certificates', '/dashboard/mentorship': '1:1 Mentorship', '/dashboard/content': 'Content',
   '/dashboard/practice': 'Practice', '/dashboard/potd': 'Problem of the Day', '/dashboard/kobi-credits': 'Kobi A.I. credits', '/dashboard/account': 'My Account', '/dashboard/notifications': 'My Notifications', '/dashboard/troubleshoot': 'Troubleshoot', '/dashboard/feedback': 'Share feedback', '/dashboard/coins': 'Rewards'
 };
@@ -589,6 +594,7 @@ const MODULE_TABS = [
   { id: 'done', label: 'Completed' }
 ];
 const BANNER_KEY = 'cs_dash_plan_banner_hidden';
+const START_KEY = 'cs_dash_start_banner_hidden';
 const MONO_KEY = 'cs_dash_overview_mono';
 
 const Overview = ({ ctx }) => {
@@ -612,6 +618,8 @@ const Overview = ({ ctx }) => {
   const stats = SHOW_DEMO_PROGRESS && !ctx.preview ? withDemoStats(realStats, planId) : realStats;
 
   const validTill = accessEnd(enrollment);
+  const [startHidden, setStartHidden] = useState(() => { try { return localStorage.getItem(START_KEY) === '1'; } catch { return false; } });
+  const hideStart = () => { setStartHidden(true); try { localStorage.setItem(START_KEY, '1'); } catch { /* blocked */ } };
   const hideBanner = () => { setBannerHidden(true); try { sessionStorage.setItem(BANNER_KEY, '1'); } catch { /* blocked */ } };
 
   const stateOf = (p) => (p.pct >= 100 ? 'done' : p.pct > 0 ? 'progress' : 'new');
@@ -627,6 +635,7 @@ const Overview = ({ ctx }) => {
               : `${hello}, ${name}. ${sub}`}
           </p>
         </div>
+        {!ctx.preview && startHidden && <StartLink />}
         <button type="button" role="switch" aria-checked={mono} className={`dx-mono-toggle ${mono ? 'is-on' : ''}`} onClick={toggleMono} title="Show the stat cards in greyscale">
           <Contrast size={15} />
           <span>Greyscale</span>
@@ -677,6 +686,9 @@ const Overview = ({ ctx }) => {
 
       {/* Free plan only: the New Year offer, while it runs */}
       {ctx.preview && <DashboardOfferBanner />}
+
+      {/* Paid plans: the way in for anyone unsure where to begin */}
+      {!ctx.preview && !startHidden && <StartBanner ctx={ctx} onHide={hideStart} />}
 
       {/* Modules first: the main way into learning */}
       <section className="dx-ov-modules">

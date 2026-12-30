@@ -10,7 +10,7 @@ import {
   subjectUnlocked, allLectures
 } from '../data/learnerModules';
 import ModuleIcon from '../components/ModuleIcon';
-import { WORKSPACE_KINDS, practiceForUnit, problemOfTheDay } from '../data/practiceBank';
+import { PAGE_KINDS, practiceForUnit, problemOfTheDay } from '../data/practiceBank';
 import { ADDITIONAL_META, INTERVIEW_PASS_PCT, TEST_AVG_PCT, demoTestScore, stageTests } from '../data/testBank';
 import { newInUnit } from '../data/newProblems';
 import { previewFree } from '../utils/previewAccess';
@@ -442,7 +442,7 @@ const UnitPracticeRow = ({ mod, subject, unit, ctx, isExt }) => {
   const items = practiceForUnit(mod, unit, isExt);
   if (!items.length) return null;
   const solved = items.filter((p) => ctx.progress.practice[p.id]).length;
-  const problems = items.filter((p) => WORKSPACE_KINDS.includes(p.kind)).length;
+  const problems = items.filter((p) => PAGE_KINDS.includes(p.kind)).length;
   const count = problems ? plural(problems, 'question', 'questions') : plural(items.length, 'set', 'sets');
   const all = solved === items.length;
   return (
@@ -592,7 +592,7 @@ const PracticeTab = ({ mod, subject, ctx, isExt, search = null }) => {
   const anyCompany = units.some((x) => x.items.some((i) => i.companies));
 
   const openItem = (item) => {
-    if (WORKSPACE_KINDS.includes(item.kind)) navigate(`/dashboard/m/${mod.id}/practice/${item.id}`);
+    if (PAGE_KINDS.includes(item.kind)) navigate(`/dashboard/m/${mod.id}/practice/${item.id}`);
     else if (item.kind === 'mcq') navigate(`/dashboard/m/${mod.id}/mcq/${item.id}`); // full-screen MCQ test page
     else setActive(item);
   };
@@ -650,7 +650,7 @@ const PracticeTab = ({ mod, subject, ctx, isExt, search = null }) => {
           const isOpen = filtering ? !shutIds.includes(u.id) : open.has(u.id);
           const lecturesDone = u.lectures.filter((l) => progress.watched[l.id]).length;
           const hasCompany = items.length > 0 && items.every((i) => i.companies);
-          const workspace = items.some((i) => WORKSPACE_KINDS.includes(i.kind));
+          const workspace = items.some((i) => PAGE_KINDS.includes(i.kind));
           const fresh = newInUnit(subject, u, items); // "Newly added" problems in this unit
           return (
             <div key={u.id} id={`dx-pu-${u.id}`} className={`dx-unit ${isOpen ? 'open' : ''}`}>
@@ -710,7 +710,9 @@ const PracticeTab = ({ mod, subject, ctx, isExt, search = null }) => {
                                         <span className="dx-tag">{KIND_LABEL[item.kind]}</span>
                                         {item.language && <span className="dx-tag">{LANG_LABEL[item.language]}</span>}
                                       </>
-                                    : <span className="dx-tag">{item.count} {item.noun}</span>}
+                                    : item.design
+                                      ? item.topics.map((t) => <span key={t} className="dx-tag">{t}</span>)
+                                      : <span className="dx-tag">{item.count} {item.noun}</span>}
                               </div>
                             </td>
                             <td className="dx-col-last"><LastAttempt a={attempts[item.id]} done={done} /></td>

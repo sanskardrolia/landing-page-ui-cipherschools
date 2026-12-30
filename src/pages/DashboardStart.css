@@ -1,0 +1,146 @@
+/* Where to start: Overview banner (dxs-banner) and /dashboard/start (dxs). Both size by their own
+   width, as the sidebar can be open or folded. */
+
+/* ── Banner: the theme's own card colours with a light warm tint ── */
+.dxs-banner { container-type: inline-size; }
+.dxs-banner-in {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 28px 40px; min-height: 176px; padding: 36px 60px 36px 32px;
+  color: var(--text); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--card-shadow);
+  background: radial-gradient(60% 130% at 0% 0%, var(--accent-soft), transparent 75%), var(--card);
+}
+.dx .dxs-banner h2 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--text); }
+.dxs-banner-text p { margin: 6px 0 0; font-size: 0.95rem; color: var(--muted); }
+.dxs-path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.dxs-path li { position: relative; display: grid; justify-items: center; gap: 10px; font-size: 0.84rem; text-align: center; color: var(--muted); }
+.dxs-path li + li::before { content: ''; position: absolute; top: 21px; right: calc(50% + 28px); left: calc(-50% + 28px); height: 1.5px; background: var(--line-strong); }
+.dxs-path span { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text-2); border-radius: 50%; background: var(--track); }
+.dxs-path .is-now { font-weight: 600; color: var(--text); }
+.dxs-path .is-now span { color: #fff; background: #E8801A; }
+.dxs-path .is-done span { color: #fff; background: var(--ok); }
+.dx a.dxs-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; font-size: 0.92rem; font-weight: 600;
+  color: #fff; white-space: nowrap; border-radius: 4px; background: #E8801A; transition: background 0.15s ease;
+}
+.dx a.dxs-go:hover { background: #D67212; }
+.dxs-go svg { transition: transform 0.15s ease; }
+.dxs-go:hover svg { transform: translateX(3px); }
+.dx .dxs-hide { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--muted); border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.dx .dxs-hide:hover { color: var(--text); background: var(--card-hover); }
+.dxs-go:focus-visible, .dxs-hide:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dx a.dxs-link { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font-size: 0.88rem; font-weight: 500; color: var(--text-2); }
+.dx a.dxs-link:hover { color: var(--accent); }
+@container (max-width: 900px) {
+  .dxs-banner-in { grid-template-columns: minmax(0, 1fr) auto; }
+  .dxs-path { grid-column: 1 / -1; grid-row: 2; }
+}
+@container (max-width: 560px) {
+  .dxs-banner-in { grid-template-columns: minmax(0, 1fr); padding: 26px 18px; }
+  .dxs-banner-text { padding-right: 28px; }
+  .dxs-path li { align-content: start; white-space: nowrap; }
+  .dxs-path li:not(.is-now) { font-size: 0; } /* no room for every name: only the current step's shows */
+}
+
+/* ── Page ── */
+.dxs { container-type: inline-size; max-width: 980px; }
+.dxs-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 20px; }
+.dx .dxs h1 { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+.dxs-head p, .dxs-steps header p { margin: 4px 0 0; color: var(--muted); }
+.dxs-head > div:first-child { flex: 1 1 320px; }
+.dxs.is-guided { padding-bottom: 60vh; } /* room to bring the last step to the top while Kobi explains it */
+.dxs-total { display: grid; gap: 8px; width: 210px; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dxs-total b { color: var(--text); }
+
+.dxs-steps { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.dxs-steps > li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 18px; }
+.dxs-steps > li:not(:last-child)::before { content: ''; position: absolute; top: 58px; bottom: -36px; left: 19px; width: 2px; background: var(--line); }
+.dxs-steps > li.is-done::before { background: var(--ok); }
+.dxs-mark { position: relative; display: grid; place-items: center; width: 40px; height: 40px; margin-top: 18px; color: var(--muted); border-radius: 50%; background: var(--track); }
+.is-now > .dxs-mark { color: #fff; background: var(--accent); }
+.is-done > .dxs-mark { color: #fff; background: var(--ok); }
+.dxs-steps section { padding: 18px 0 26px; }
+.dxs-steps section > header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.dxs-steps section > header > div { flex: 1; min-width: 0; }
+.dx .dxs h2 { margin: 0; font-size: 1.12rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.01em; }
+.dxs-here { padding: 3px 9px; font-size: 0.78rem; font-weight: 600; color: var(--accent); white-space: nowrap; border-radius: 4px; background: var(--accent-soft); }
+.dxs-num { padding-top: 2px; font-size: 0.9rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* closed steps: the next one shows its name, later ones are blurred. Opening and closing is animated */
+.dxs-switches { order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 8px; margin: -4px 0 0 -8px; }
+.dxs-fold { display: grid; grid-template-rows: minmax(0, 1fr); margin: -4px -12px; transition: grid-template-rows 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s, filter 0.45s, visibility 0.7s; }
+.dxs-fold > div { min-height: 0; padding: 4px 12px; overflow: hidden; }
+.is-shut .dxs-fold { grid-template-rows: minmax(0, 0fr); opacity: 0; filter: blur(10px); visibility: hidden; }
+.dxs-steps section, .dxs-steps section > header { transition: padding 0.7s, margin 0.7s; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+.dxs-steps .is-shut section { padding-bottom: 4px; }
+.dxs-steps .is-shut section > header { margin-bottom: 0; }
+.dxs-steps section > header > div { transition: filter 0.5s, opacity 0.5s; }
+.dx .dxs-steps .is-shut h2 { color: var(--text-2); }
+.dxs-steps .is-veiled section > header > div { filter: blur(6px); opacity: 0.55; user-select: none; }
+
+/* days */
+.dxs-days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.dxs-days.is-wide { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.dx .dxs-days button { position: relative; display: grid; place-items: center; height: 42px; padding: 0; font-size: 0.9rem; font-weight: 500; color: var(--text-2); border: 0; border-radius: 4px; background: var(--track); cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease; }
+.dx .dxs-days.is-wide button { place-items: center start; align-content: center; gap: 1px; height: 58px; padding: 0 12px; text-align: left; line-height: 1.3; }
+.dxs-days small { font-size: 0.76rem; font-weight: 400; color: var(--muted); }
+.dx .dxs-days button:hover { background: var(--card-hover); }
+.dx .dxs-days .is-now { color: var(--text); background: var(--accent-soft); }
+.dx .dxs-days .is-done { color: var(--ok); background: var(--ok-soft); }
+.dxs-days button svg { position: absolute; top: 5px; right: 5px; }
+.dx .dxs-days button[aria-pressed='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.dx .dxs-days button:focus-visible, .dxs-steps a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* questions */
+.dxs-today { margin-top: 16px; animation: dxs-in 0.25s ease; }
+.dxs-today > p { margin: 0 0 4px; font-size: 0.84rem; color: var(--muted); }
+@keyframes dxs-in { from { opacity: 0; transform: translateY(4px); } }
+.dxs-row { display: flex; align-items: center; gap: 12px; min-height: 46px; margin: 0 -10px; padding: 4px 10px; border-radius: 4px; }
+.dxs-row:hover { background: var(--card-hover); }
+.dxs-row > i { flex: none; width: 16px; height: 16px; margin: 1px; border: 1.5px solid var(--line-strong); border-radius: 50%; }
+.dxs-row strong { flex: 1; min-width: 0; font-weight: 500; }
+.dxs-tick { flex: none; color: var(--ok); }
+.dxs-row-go { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 62px; font-size: 0.88rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+
+/* streak */
+.dxs-streak { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 36px; }
+.dxs-streak .dxs-today { grid-column: 1 / -1; }
+.dxs-count { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-2); }
+.dxs-count svg { color: var(--accent); }
+.dxs-count strong { font-size: 1.7rem; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.dxs-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.dxs-week li { display: grid; justify-items: center; gap: 5px; font-size: 0.78rem; color: var(--muted); }
+.dxs-week span { display: grid; place-items: center; width: 30px; height: 30px; color: #fff; border-radius: 50%; background: var(--track); }
+.dxs-week .is-today { font-weight: 600; color: var(--text); }
+.dxs-week .is-today span { box-shadow: 0 0 0 1.5px var(--accent); }
+.dxs-week .is-on span { background: var(--accent); }
+
+/* kick-start */
+.dxs-kick { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); align-items: center; gap: 28px; }
+.dxs-kick-art { padding: 16px; border-radius: 4px; background: radial-gradient(90% 90% at 0% 0%, rgba(243, 145, 46, 0.2), transparent 70%), #1B1916; }
+.dxs-tasks { display: grid; gap: 2px; margin: 0 -10px; padding: 0; list-style: none; }
+.dxs-tasks a { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 10px; border-radius: 4px; }
+.dxs-tasks a:hover { background: var(--card-hover); }
+.dxs-tasks span { flex: none; display: grid; place-items: center; width: 34px; height: 34px; color: var(--text-2); border-radius: 4px; background: var(--track); }
+.dxs-tasks strong { flex: 1; min-width: 0; font-weight: 500; line-height: 1.35; }
+.dxs-tasks small { display: block; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
+.dxs-tasks a > svg { flex: none; color: var(--muted); }
+.dxs-tasks .is-next span { color: #fff; background: var(--accent); }
+.dxs-tasks .is-done span { color: var(--ok); background: var(--ok-soft); }
+.dx a.dxs-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.88rem; font-weight: 600; color: var(--accent); }
+.dxs-locked p { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; }
+.dx .dxs-btn { color: #fff; background: #E8801A; }
+.dx .dxs-btn:hover { background: #D67212; }
+
+@container (max-width: 720px) {
+  .dxs-kick { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .dxs-streak { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .dxs-streak .dxs-today { margin-top: 0; }
+}
+@container (max-width: 520px) {
+  .dxs-steps > li { grid-template-columns: minmax(0, 1fr); }
+  .dxs-steps > li::before, .dxs-steps > li > .dxs-mark { display: none; }
+  .dxs-steps section { padding: 0 0 20px; }
+  .dxs-days { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dxs-days.is-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dxs-total { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .dxs-today { animation: none; } .dxs-go svg, .dxs-fold, .dxs-steps section, .dxs-steps section > header, .dxs-steps section > header > div { transition: none; } }

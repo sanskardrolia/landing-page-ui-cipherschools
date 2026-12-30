@@ -5,7 +5,7 @@ import ModuleIcon from '../components/ModuleIcon';
 import {
   moduleUnlocked, subjectExtended, subjectInterview, subjectLectures, subjectTests
 } from '../data/learnerModules';
-import { WORKSPACE_KINDS, practiceForUnit } from '../data/practiceBank';
+import { PAGE_KINDS, practiceForUnit } from '../data/practiceBank';
 import { ADDITIONAL_META, stageTests } from '../data/testBank';
 
 /* ══════════════════════════════════════════════════════════════
@@ -90,7 +90,7 @@ const DashboardNextStep = ({ ctx }) => {
 
   let copy;
   if (step === 'practice') {
-    const problems = s.items.filter((p) => WORKSPACE_KINDS.includes(p.kind)).length;
+    const problems = s.items.filter((p) => PAGE_KINDS.includes(p.kind)).length;
     const sets = s.items.length - problems;
     const levels = ['Easy', 'Medium', 'Hard'].map((l) => [l, s.items.filter((p) => p.level === l).length]).filter(([, n]) => n);
     const mins = s.items.reduce((a, p) => a + (PRACTICE_MINS[p.kind] || 15), 0);

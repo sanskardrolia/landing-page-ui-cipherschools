@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronLeft, ChevronRight, CirclePlay, ListChecks, NotebookPen, Plus, Target, Trash2 } from 'lucide-react';
 import { allLectures, moduleUnlocked } from '../data/learnerModules';
-import { practiceForUnit, WORKSPACE_KINDS } from '../data/practiceBank';
+import { practiceForUnit, PAGE_KINDS } from '../data/practiceBank';
 import { dayKey } from '../utils/learnerProgress';
 import { activityFor } from '../utils/demoActivity';
 
@@ -47,7 +47,7 @@ const suggestions = (ctx, unlocked) => {
     if (item) {
       out.push({
         kind: 'practice', text: item.title, sub: mod.title,
-        to: WORKSPACE_KINDS.includes(item.kind) ? `/dashboard/m/${mod.id}/practice/${item.id}` : `/dashboard/m/${mod.id}?tab=practice`
+        to: PAGE_KINDS.includes(item.kind) ? `/dashboard/m/${mod.id}/practice/${item.id}` : `/dashboard/m/${mod.id}?tab=practice`
       });
     }
     if (out.length >= 8) break;

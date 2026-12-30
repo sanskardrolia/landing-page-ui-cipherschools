@@ -3,7 +3,7 @@ import { ArrowRight, CalendarClock, CircleCheck, CirclePlay, ClipboardCheck, Lis
 import {
   TEST_UNLOCK_AT, subjectExtended, subjectInterview, subjectLectures, subjectTests
 } from '../data/learnerModules';
-import { WORKSPACE_KINDS, practiceForUnit } from '../data/practiceBank';
+import { PAGE_KINDS, practiceForUnit } from '../data/practiceBank';
 import { ADDITIONAL_META, stageTests } from '../data/testBank';
 import { previewFree } from '../utils/previewAccess';
 
@@ -111,7 +111,7 @@ const WhatsNext = ({ ctx, mods }) => {
     item && {
       key: 'practice', kind: 'practice', Icon: ListChecks, label: 'Practice',
       title: item.title, meta: item.level || '', id: item.id,
-      to: WORKSPACE_KINDS.includes(item.kind) ? `${base}/practice/${item.id}` : `${base}?tab=practice&${q}`, cta: 'Solve', open: true,
+      to: PAGE_KINDS.includes(item.kind) ? `${base}/practice/${item.id}` : `${base}?tab=practice&${q}`, cta: 'Solve', open: true,
       note: `${st.items.filter((p) => practice[p.id]).length}/${st.items.length} solved`
     },
     test && { key: 'test', kind: 'test', Icon: ClipboardCheck, label: 'Test', ...test, to: `${base}?tab=test&${q}`, cta: test.open ? 'Take test' : 'View' },

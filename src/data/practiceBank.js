@@ -8,12 +8,15 @@
      debugging  — fix a buggy snippet (single language)
      vibe       — build a feature with an AI assistant (single language)
      sql        — write a query (SQL only)
-   Every other practice kind (MCQ, labs, design, drills…) is generated
+   System Design problems (kind 'sd') are in systemDesign.js and open the design board.
+   Every other practice kind (MCQ, labs, drills…) is generated
    per unit by practiceForUnit() below.
 
    Problem statements are original summaries; levels and company tags
    are PLACEHOLDER data to show the layout — replace with the real bank.
    ══════════════════════════════════════════════════════════════ */
+
+import { SD_PROBLEMS } from './systemDesign';
 
 const C = (title, level, companies, fn, params, returns, statement, examples, constraints = []) => ({
   kind: 'coding', title, level, companies, fn, params, returns, statement, examples, constraints
@@ -349,6 +352,11 @@ export const practiceForUnit = (mod, unit, isExt) => {
       const total = isExt && p.extendedPerUnit ? p.extendedPerUnit : p.perUnit;
       const sets = Math.max(1, Math.min(3, Math.round(total / perSet)));
       for (let s = 0; s < sets; s++) {
+        const design = p.kind === 'sd' && SD_PROBLEMS[unit.id]?.[s];
+        if (design) { // System Design: a written problem that opens on the design board
+          items.push({ id: `${mod.id}--${unit.id}--sd-${s}`, kind: 'sd', title: design.title, level: design.level, topics: design.tags, design });
+          continue;
+        }
         items.push({
           id: `${mod.id}--${unit.id}--${p.kind}-${s}`,
           kind: p.kind,
@@ -364,6 +372,9 @@ export const practiceForUnit = (mod, unit, isExt) => {
 };
 
 export const WORKSPACE_KINDS = ['coding', 'debugging', 'vibe', 'sql'];
+/* Kinds with a full page at /dashboard/m/:moduleId/practice/:itemId — the coding ones, plus the
+   System Design board. Kept apart because the stats count WORKSPACE_KINDS as coding problems. */
+export const PAGE_KINDS = [...WORKSPACE_KINDS, 'sd'];
 
 /* Look up one workspace item by id (ids are `${moduleId}--${unitId}--${index}`) */
 export const findPracticeItem = (mod, itemId, isExt) => {

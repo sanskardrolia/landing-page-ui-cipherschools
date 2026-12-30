@@ -5,7 +5,7 @@ import ModuleIcon from '../components/ModuleIcon';
 import {
   allLectures, subjectExtended, subjectInterview, subjectTests
 } from '../data/learnerModules';
-import { WORKSPACE_KINDS, practiceForUnit } from '../data/practiceBank';
+import { PAGE_KINDS, practiceForUnit } from '../data/practiceBank';
 import { ADDITIONAL_META, stageTests } from '../data/testBank';
 
 /* ══════════════════════════════════════════════════════════════
@@ -30,7 +30,7 @@ const itemCta = (mod, kind, x) => {
   const base = `/dashboard/m/${mod.id}`;
   if (kind === 'lecture') return { to: `${base}/watch/${x.id}`, action: x.done ? 'Rewatch' : 'Watch' };
   if (kind === 'practice') {
-    const to = WORKSPACE_KINDS.includes(x.item.kind) ? `${base}/practice/${x.id}` : `${base}?tab=practice&subject=${x.subj.id}&unit=${x.unit.id}`;
+    const to = PAGE_KINDS.includes(x.item.kind) ? `${base}/practice/${x.id}` : `${base}?tab=practice&subject=${x.subj.id}&unit=${x.unit.id}`;
     return { to, action: x.done ? 'Solve again' : 'Solve' };
   }
   if (kind === 'test') return { to: `${base}?tab=test&subject=${x.subj.id}`, action: x.done ? 'Retake' : 'Take' };

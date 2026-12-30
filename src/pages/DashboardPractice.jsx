@@ -270,9 +270,10 @@ const DashboardPractice = ({ ctx }) => {
 export const FreePracticeSolve = ({ ctx }) => {
   const { problemId } = useParams();
   const item = findFreeProblem(problemId);
-  const [solved, setSolved] = useState(() => !!readFreeSolved()[problemId]);
+  const [justSolved, setJustSolved] = useState(null); // an id, as this page stays mounted from one problem to the next
+  const solved = justSolved === problemId || !!readFreeSolved()[problemId];
   if (!item) return <Navigate to="/dashboard/practice" replace />;
-  const onSolved = (id) => { markFreeSolved(id); setSolved(true); };
+  const onSolved = (id) => { markFreeSolved(id); setJustSolved(id); };
   const back = item.track && item.track !== FREE_TRACKS[0].id ? `/dashboard/practice?track=${item.track}` : '/dashboard/practice';
   const sheet = FREE_PROBLEMS.filter((p) => p.track === item.track);
   const at = sheet.indexOf(item);

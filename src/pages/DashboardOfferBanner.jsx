@@ -26,7 +26,7 @@ const NODES = [
 ];
 const LINES = ['M76 70 H98', 'M188 70 H192 Q198 70 198 64 V37 Q198 31 204 31 H208', 'M143 87 V107 Q143 113 149 113 H184'];
 
-const SystemDesignTask = () => (
+export const SystemDesignTask = () => (
   <Win task="Design a URL shortener" result="Handles 50k requests/sec">
   <svg className="dxo-sd" viewBox="-1 0 290 140">
     {LINES.map((d) => <path key={d} d={d} />)}
@@ -55,7 +55,7 @@ const APP_TASKS = [
 ];
 const typed = (text, clock, from, to) => text.slice(0, Math.round(text.length * Math.max(0, Math.min(1, (clock - from) / (to - from)))));
 
-const FeatureTask = () => {
+export const FeatureTask = () => {
   const ref = useRef(null);
   const clock = useLoopClock(T.end, ref);
   const box = clock >= T.box;
