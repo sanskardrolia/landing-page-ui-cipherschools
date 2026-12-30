@@ -11,7 +11,7 @@
 .dx .dxs-banner h2 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--text); }
 .dxs-banner-text p { margin: 6px 0 0; font-size: 0.95rem; color: var(--muted); }
 .dxs-path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.dxs-path li { position: relative; display: grid; justify-items: center; gap: 10px; font-size: 0.84rem; text-align: center; color: var(--muted); }
+.dxs-path li { position: relative; display: grid; align-content: start; justify-items: center; gap: 10px; font-size: 0.84rem; text-align: center; color: var(--muted); }
 .dxs-path li + li::before { content: ''; position: absolute; top: 21px; right: calc(50% + 28px); left: calc(-50% + 28px); height: 1.5px; background: var(--line-strong); }
 .dxs-path span { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text-2); border-radius: 50%; background: var(--track); }
 .dxs-path .is-now { font-weight: 600; color: var(--text); }
@@ -22,8 +22,27 @@
   color: #fff; white-space: nowrap; border-radius: 4px; background: #E8801A; transition: background 0.15s ease;
 }
 .dx a.dxs-go:hover { background: #D67212; }
-.dxs-go svg { transition: transform 0.15s ease; }
-.dxs-go:hover svg { transform: translateX(3px); }
+/* Draws the eye: a soft glow round the card and a cursor that taps the button */
+.dxs-banner-in::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 0 1px color-mix(in srgb, #E8801A 55%, transparent), 0 0 30px color-mix(in srgb, #E8801A 30%, transparent); pointer-events: none; animation: dxs-glow 3.6s ease-in-out infinite alternate; }
+@keyframes dxs-glow { from { opacity: 0.25; } to { opacity: 1; } }
+.dxs-go { position: relative; animation: dxs-press 4.8s infinite; }
+.dxs-go::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #E8801A; opacity: 0; pointer-events: none; animation: dxs-ripple 4.8s infinite; }
+.dxs-tap { position: absolute; left: 62%; top: 52%; color: #1B1916; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); animation: dxs-tap 4.8s infinite; }
+.dxs-tap svg { display: block; fill: #fff; }
+@keyframes dxs-tap {
+  0%, 8% { opacity: 0; transform: translate(64px, 58px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  14% { opacity: 1; }
+  34% { transform: none; }
+  38% { transform: scale(0.8); }
+  43%, 62% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  78%, 100% { opacity: 0; transform: translate(40px, 46px); }
+}
+@keyframes dxs-press { 0%, 35% { transform: none; } 38% { transform: scale(0.95); } 44%, 100% { transform: none; } }
+@keyframes dxs-ripple { 0%, 38% { opacity: 0; transform: none; } 39% { opacity: 0.7; } 56%, 100% { opacity: 0; transform: scale(1.14, 1.42); } }
+.dxs-go:hover, .dxs-go:hover::after, .dxs-go:focus-visible, .dxs-go:focus-visible::after { animation: none; }
+.dxs-go:hover .dxs-tap, .dxs-go:focus-visible .dxs-tap { display: none; } /* their own cursor is here */
+.dxs-go > svg { transition: transform 0.15s ease; }
+.dxs-go:hover > svg { transform: translateX(3px); }
 .dx .dxs-hide { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--muted); border: 0; border-radius: 4px; background: none; cursor: pointer; }
 .dx .dxs-hide:hover { color: var(--text); background: var(--card-hover); }
 .dxs-go:focus-visible, .dxs-hide:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -143,4 +162,4 @@
   .dxs-days.is-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dxs-total { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .dxs-today { animation: none; } .dxs-go svg, .dxs-fold, .dxs-steps section, .dxs-steps section > header, .dxs-steps section > header > div { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dxs-today, .dxs-banner-in::before, .dxs-go, .dxs-go::after { animation: none !important; } .dxs-tap { display: none; } .dxs-go svg, .dxs-fold, .dxs-steps section, .dxs-steps section > header, .dxs-steps section > header > div { transition: none; } }

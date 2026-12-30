@@ -706,7 +706,7 @@ const Overview = ({ ctx }) => {
           {listed.length === 0 && <p className="dx-muted dx-ov-empty">No modules here yet.</p>}
           {listed.map(({ mod, prog }) => (ctx.preview
             ? <ModuleCard key={mod.id} mod={mod} progress={progress} locked={`${{ core: 'Core', plus: 'Plus', ultra: 'Ultra' }[mod.tier]} · ${Math.round(PREVIEW_SHARE * 100)}% open`} />
-            : <ModuleCard key={mod.id} mod={mod} progress={progress} shown={prog} highlight={mod.id === startHere} />))}
+            : <ModuleCard key={mod.id} mod={mod} progress={progress} shown={prog} />))}
         </div>
       </section>
 
@@ -820,8 +820,8 @@ const ProgressChart = ({ ctx, mods }) => {
 };
 
 // `locked` is the label for a preview card ("Core · 30% open"), or falsy for the learner's own module.
-// `shown` is the progress to display (real, or the demo sample); `highlight` marks where to continue.
-const ModuleCard = ({ mod, progress, locked, highlight, shown }) => {
+// `shown` is the progress to display (real, or the demo sample).
+const ModuleCard = ({ mod, progress, locked, shown }) => {
   const real = moduleProgress(mod, progress);
   const mp = shown || real;
   // Additional tests, counted once per kind across the subjects this plan includes
@@ -859,12 +859,11 @@ const ModuleCard = ({ mod, progress, locked, highlight, shown }) => {
   // One horizontal card per module: icon · title & details · progress · CTA.
   // The title link covers the whole card; the CTA sits above it, so there are no nested links.
   return (
-    <div className={`dx-card dx-module-card dx-mc-row ${highlight ? 'is-next' : ''} ${state === 'done' ? 'is-done' : ''}`}>
+    <div className={`dx-card dx-module-card dx-mc-row ${state === 'done' ? 'is-done' : ''}`}>
       <span className="dx-mc-icon"><ModuleIcon mod={mod} /></span>
       <div className="dx-mc-body">
         <div className="dx-mc-title">
           <h3><Link to={`/dashboard/m/${mod.id}`} className="dx-mc-link">{mod.title}</Link></h3>
-          {highlight && <span className="dx-mc-flag">{state === 'new' ? 'Start here' : 'Continue here'}</span>}
           {state === 'done' && <span className="dx-mc-done"><CircleCheck size={13} /> Completed</span>}
         </div>
         <p className="dx-muted dx-small">{mod.short}</p>
@@ -876,7 +875,7 @@ const ModuleCard = ({ mod, progress, locked, highlight, shown }) => {
         </div>
         <span className="dx-muted dx-small">{mp.done}/{mp.total} watched · {mp.pct}%</span>
       </div>
-      <Link to={cta.to || `/dashboard/m/${mod.id}`} className={`dx-btn dx-btn-sm dx-mc-cta ${highlight ? 'dx-btn-primary' : 'dx-btn-ghost'}`}>
+      <Link to={cta.to || `/dashboard/m/${mod.id}`} className="dx-btn dx-btn-sm dx-mc-cta dx-btn-ghost">
         {state === 'done' ? <RotateCcw size={14} /> : <CirclePlay size={14} />} {cta.label}
       </Link>
     </div>

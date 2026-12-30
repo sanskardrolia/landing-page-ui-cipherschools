@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Blocks, Bug, Check, CircleCheck, CirclePlay, Code, Code2, Compass, Flame, Lock, Network, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Blocks, Bug, Check, CircleCheck, CirclePlay, Code, Code2, Compass, Flame, Lock, MousePointer2, Network, Sparkles, X } from 'lucide-react';
 import { START_PATH, startPlan } from '../data/startPlan';
 import { useCheckout } from '../checkout/checkoutContext';
 import { LevelBadge } from './DashboardModuleView';
@@ -38,7 +38,10 @@ export const StartBanner = ({ ctx, onHide }) => {
             );
           })}
         </ol>
-        <Link to={START_PATH} className="dxs-go">{begun ? 'Continue' : 'Follow this'} <ArrowRight size={16} /></Link>
+        <Link to={START_PATH} className="dxs-go">
+          {begun ? 'Continue' : 'Follow this'} <ArrowRight size={16} />
+          <span className="dxs-tap" aria-hidden="true"><MousePointer2 size={24} /></span>
+        </Link>
         <button type="button" className="dxs-hide" onClick={onHide} aria-label="Hide this banner" title="Hide. It stays as a link at the top of Overview."><X size={16} /></button>
       </div>
     </section>
