@@ -100,6 +100,15 @@
 .ck-code-applied b { letter-spacing: 0.03em; }
 .ck-code-applied button { border: 0; background: none; font: inherit; font-size: 0.78rem; font-weight: 600; color: #6B7280; text-decoration: underline; cursor: pointer; }
 
+.ck-code-applied .ck-code-auto { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 0.76rem; font-weight: 600; }
+
+/* Core buyers during the offer: told they've been moved up to Plus */
+.ck-upgraded { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; padding: 14px 16px; border-radius: 4px; background: #111827; color: #fff; }
+.ck-upgraded svg { flex: none; margin-top: 2px; color: #F3912E; }
+.ck-upgraded p { display: flex; flex-direction: column; gap: 3px; margin: 0; }
+.ck-upgraded strong { font-size: 0.92rem; font-weight: 700; line-height: 1.35; }
+.ck-upgraded span { font-size: 0.8rem; line-height: 1.45; color: #C9CDD4; }
+
 .ck-lines { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px dashed #E5E1DA; }
 .ck-lines div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 0.84rem; color: #4B5563; }
 .ck-lines dd { margin: 0; font-variant-numeric: tabular-nums; }

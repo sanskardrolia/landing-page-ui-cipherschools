@@ -4,6 +4,7 @@ import { planById } from '../data/upgrade';
 import { FREE_COMPARE, PLAN_COL, PLAN_COMPARE as COMPARE, VALUE_INFO } from '../data/planRows';
 import InfoTip from '../components/InfoTip';
 import { plansIncluding } from '../utils/preview';
+import { NEW_YEAR_OFFER, offerApplies } from '../data/offer';
 import { useCheckout } from '../checkout/checkoutContext';
 
 /* ══════════════════════════════════════════════════════════════
@@ -29,6 +30,7 @@ const DashboardPreviewPlans = ({ mod, onClose }) => {
   const plans = IDS.map(planById);
   const [selected, setSelected] = useState('plus');
   const plan = planById(selected);
+  const offer = offerApplies(selected, false); // guests only see this pop-up, so they have no plan
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -125,9 +127,11 @@ const DashboardPreviewPlans = ({ mod, onClose }) => {
 
         <div className="dx-dialog-actions">
           <button type="button" className="dx-btn dx-btn-ghost" onClick={onClose}>Keep exploring</button>
-          <span className="dx-pv-sel">{plan.name} · {plan.monthlyPriceFormatted}/month, only if billed {plan.priceFormatted} annually <s>{plan.originalPrice}</s> <b>{plan.discount}</b></span>
+          {offer ? (
+            <span className="dx-pv-sel"><b>{NEW_YEAR_OFFER.code}</b> applied · {selected === NEW_YEAR_OFFER.planId ? `free for ${NEW_YEAR_OFFER.months} months` : `free upgrade to Plus for ${NEW_YEAR_OFFER.months} months`}</span>
+          ) : <span className="dx-pv-sel">{plan.name} · {plan.monthlyPriceFormatted}/month, only if billed {plan.priceFormatted} annually <s>{plan.originalPrice}</s> <b>{plan.discount}</b></span>}
           <button type="button" className="dx-btn dx-btn-primary" onClick={buy}>
-            Get {plan.name} · {plan.priceFormatted} <ArrowRight size={15} />
+            Get {plan.name}{!offer && ` · ${plan.priceFormatted}`} <ArrowRight size={15} />
           </button>
         </div>
       </div>

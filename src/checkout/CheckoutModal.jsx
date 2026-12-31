@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Crown, Flame, Loader2, Lock, RotateCcw, ShieldCheck, Tag, Users, Wallet, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Crown, Flame, Gift, Loader2, Lock, RotateCcw, ShieldCheck, Tag, Users, Wallet, Zap } from 'lucide-react';
 import { CheckoutContext } from './checkoutContext';
 import { payWithRazorpay, paymentMethod } from './razorpay';
 import { checkCoupon, checkReferral } from './codes';
+import { NEW_YEAR_OFFER, offerApplies } from '../data/offer';
 import { getEnrollment, saveEnrollment } from '../utils/enrollment';
 import { readWallet, spendWallet, walletBalance } from '../utils/wallet';
 import { DEV_TRACKS, DEV_TRACK_LABELS } from '../data/learnerModules';
@@ -15,24 +16,24 @@ import './CheckoutModal.css';
    Full screen (no site navbar), opened from every "buy / upgrade" button.
    It collects only who is buying. Razorpay's own window takes the
    payment, so there is no UPI / card / bank form here.
+   While the New Year offer runs it is applied here for every new learner
+   and can't be removed; someone who picked Core is moved up to Plus.
    ══════════════════════════════════════════════════════════════ */
 
 const PLAN_ICONS = { starter: Zap, plus: Flame, compete: Crown };
-const EMPTY = { name: '', phone: '', email: '', linkedin: '', college: '' };
+const EMPTY = { name: '', phone: '', email: '' };
 
 const validate = (f) => {
   const e = {};
   if (f.name.trim().length < 2) e.name = 'Enter your full name';
   if (!/^[6-9]\d{9}$/.test(f.phone)) e.phone = 'Enter a valid 10-digit mobile number';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Enter a valid email address';
-  if (f.linkedin.trim() && !/^(https?:\/\/)?([\w-]+\.)?linkedin\.com\/.+/i.test(f.linkedin.trim())) e.linkedin = 'Enter a valid LinkedIn profile URL';
-  if (f.college.trim().length < 2) e.college = 'Enter your college or company';
   return e;
 };
 
-const Field = ({ label, optional, half, error, children }) => (
-  <label className={`ck-field ${half ? 'is-half' : ''} ${error ? 'has-error' : ''}`}>
-    <span className="ck-label">{label}{optional && <em> (optional)</em>}</span>
+const Field = ({ label, error, children }) => (
+  <label className={`ck-field ${error ? 'has-error' : ''}`}>
+    <span className="ck-label">{label}</span>
     {children}
     {error && <span className="ck-error">{error}</span>}
   </label>
@@ -40,8 +41,8 @@ const Field = ({ label, optional, half, error, children }) => (
 
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
-/* One code row: input + Apply, or the applied code with Remove */
-const CodeRow = ({ Icon, label, placeholder, applied, check, onApply, onRemove, disabled }) => {
+/* One code row: input + Apply, or the applied code with Remove (`locked`: no Remove) */
+const CodeRow = ({ Icon, label, placeholder, applied, check, onApply, onRemove, disabled, locked }) => {
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const apply = () => {
@@ -58,7 +59,9 @@ const CodeRow = ({ Icon, label, placeholder, applied, check, onApply, onRemove, 
       {applied ? (
         <div className="ck-code-applied">
           <span><b>{applied.code}</b> · {applied.label}</span>
-          <button type="button" onClick={onRemove} disabled={disabled}>Remove</button>
+          {locked
+            ? <span className="ck-code-auto"><Lock size={12} /> Auto-applied</span>
+            : <button type="button" onClick={onRemove} disabled={disabled}>Remove</button>}
         </div>
       ) : (
         <div className={`ck-code-input ${error ? 'has-error' : ''}`}>
@@ -80,7 +83,7 @@ const CheckoutDialog = ({ request, code, onClose }) => {
   const [enrollment] = useState(getEnrollment);
   const upgradeFrom = request.upgradeFrom && enrollment?.planId === request.upgradeFrom ? request.upgradeFrom : null;
 
-  const { planId } = request;
+  const { planId, offer, pickedId } = request; // offer: applied for them and locked · pickedId: the plan they chose, if we moved them up
   const [form, setForm] = useState(() => ({ ...EMPTY, ...(enrollment?.learner || {}) }));
   const [devTrack, setDevTrack] = useState(enrollment?.devTrack || null);
   const [agreed, setAgreed] = useState(false);
@@ -126,18 +129,18 @@ const CheckoutDialog = ({ request, code, onClose }) => {
 
   const onPay = async (ev) => {
     ev.preventDefault();
-    setTouched({ name: true, phone: true, email: true, linkedin: true, college: true, devTrack: true, agreed: true });
+    setTouched({ name: true, phone: true, email: true, devTrack: true, agreed: true });
     if (Object.keys(errors).length) return;
     setStatus('paying');
     setPayError('');
-    const learner = { ...form, name: form.name.trim(), email: form.email.trim(), college: form.college.trim(), linkedin: form.linkedin.trim() };
+    const learner = { ...form, name: form.name.trim(), email: form.email.trim() };
     try {
       // Fully covered by wallet cash: nothing to charge, so no payment window
       const { paymentId } = total === 0 ? { paymentId: `${isFreeOffer ? 'FREE' : 'WALLET'}-${Date.now().toString(36).toUpperCase()}` } : await payWithRazorpay({
         amount: total,
         description: `${plan.name} · 12 months${upgradeFrom ? ' (upgrade)' : ''}`,
         prefill: { name: learner.name, email: learner.email, contact: learner.phone },
-        notes: { plan: plan.id, college_or_company: learner.college, linkedin: learner.linkedin, ...(needsTrack ? { track: devTrack } : {}), ...(coupon ? { coupon: coupon.code } : {}), ...(referral ? { referral: referral.code } : {}), ...(walletOff ? { wallet: walletOff } : {}) }
+        notes: { plan: plan.id, ...(needsTrack ? { track: devTrack } : {}), ...(coupon ? { coupon: coupon.code } : {}), ...(referral ? { referral: referral.code } : {}), ...(walletOff ? { wallet: walletOff } : {}) }
       });
       if (walletOff) spendWallet(walletOff, `${plan.name}${upgradeFrom ? ' upgrade' : ' plan'} · checkout`, paymentId);
       // how they paid (UPI / card): wallet cash-outs go back to that same account
@@ -216,12 +219,6 @@ const CheckoutDialog = ({ request, code, onClose }) => {
                 <Field label="Email" error={show('email')}>
                   <input type="email" value={form.email} onChange={set('email')} onBlur={blur('email')} autoComplete="email" placeholder="you@example.com" />
                 </Field>
-                <Field label="College / Company" error={show('college')}>
-                  <input type="text" value={form.college} onChange={set('college')} onBlur={blur('college')} autoComplete="organization" placeholder="Where you study or work" />
-                </Field>
-                <Field label="LinkedIn" optional error={show('linkedin')}>
-                  <input type="url" value={form.linkedin} onChange={set('linkedin')} onBlur={blur('linkedin')} placeholder="linkedin.com/in/your-name" />
-                </Field>
               </div>
               <ul className="ck-trust" aria-label="Why it's safe to buy">
                 <li><RotateCcw size={15} /> 7-day money-back</li>
@@ -232,6 +229,15 @@ const CheckoutDialog = ({ request, code, onClose }) => {
 
             {/* ── Right: plan, codes, total, pay ── */}
             <aside className="ck-right">
+              {pickedId && (
+                <div className="ck-upgraded" role="status">
+                  <Gift size={18} aria-hidden="true" />
+                  <p>
+                    <strong>We&apos;ve upgraded you to {plan.name}, free for {months} months</strong>
+                    <span>You picked {planById(pickedId).name}. {plan.name} includes all of it, and more.</span>
+                  </p>
+                </div>
+              )}
               <div className="ck-plan-card">
                 <span className="ck-plan-stripes" aria-hidden="true" />
                 <span className="ck-plan-icon"><PlanIcon size={18} /></span>
@@ -262,7 +268,7 @@ const CheckoutDialog = ({ request, code, onClose }) => {
               )}
 
               <div className="ck-codes">
-                <CodeRow Icon={Tag} label="Coupon code" placeholder="Enter coupon" applied={coupon} check={couponCheck} onApply={setCoupon} onRemove={() => setCoupon(null)} disabled={busy} />
+                <CodeRow Icon={Tag} label="Coupon code" placeholder="Enter coupon" applied={coupon} check={couponCheck} onApply={setCoupon} onRemove={() => setCoupon(null)} disabled={busy} locked={offer} />
                 {!isFreeOffer && <CodeRow Icon={Users} label="Referral code" placeholder="Friend's code" applied={referral} check={checkReferral} onApply={setReferral} onRemove={() => setReferral(null)} disabled={busy} />}
               </div>
 
@@ -332,12 +338,15 @@ export const CheckoutPage = () => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const planId = planFromParam(params.get('plan'));
+  const picked = planFromParam(params.get('plan'));
+  // Fixed on arrival: finishing checkout saves a plan, which must not change the page under them
+  const [offer] = useState(() => offerApplies(picked, !!getEnrollment()));
+  const planId = offer ? NEW_YEAR_OFFER.planId : picked;
   const fromId = planFromParam(params.get('from'));
   const back = useCallback(() => navigate(state?.back || '/premium'), [navigate, state]);
   if (!planId) return <Navigate to="/premium" replace />;
-  const request = { planId, upgradeFrom: fromId && isUpgrade(fromId, planId) ? fromId : null };
-  return <CheckoutDialog key={`${planId}:${fromId}`} request={request} code={params.get('code')} onClose={back} />;
+  const request = { planId, upgradeFrom: fromId && isUpgrade(fromId, planId) ? fromId : null, offer, pickedId: offer && picked !== planId ? picked : null };
+  return <CheckoutDialog key={`${planId}:${fromId}`} request={request} code={offer ? NEW_YEAR_OFFER.code : params.get('code')} onClose={back} />;
 };
 
 /* Wraps the app. Any button calls useCheckout().openCheckout(planId, { upgradeFrom, code }) → /checkout */

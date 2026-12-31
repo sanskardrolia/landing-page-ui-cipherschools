@@ -20,14 +20,18 @@ export const NEW_YEAR_OFFER = {
 
 export const newYearOfferLeft = () => Math.max(0, NEW_YEAR_OFFER.endsAt - Date.now());
 
-/* "Grab it" on the home page sticker copies the code and applies it to the Plus card in the
-   pricing section. Kept in memory for the visit: { copied } once applied, else null. */
+/* While it runs, checkout applies the offer by itself to every new learner buying Core or Plus,
+   and it can't be taken off. Core buyers are moved up to Plus. */
+const OFFER_ON = ['starter', 'plus'];
+export const offerApplies = (planId, hasPlan) => !hasPlan && OFFER_ON.includes(planId) && newYearOfferLeft() > 0;
+
+/* "Grab it" on the home page sticker copies the code and takes the visitor to the Plus card.
+   Kept in memory for the visit: { copied } once grabbed, else null. */
 let applied = null;
 const listeners = new Set();
 const setApplied = (v) => { applied = v; listeners.forEach((fn) => fn()); };
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 export const useAppliedOffer = () => useSyncExternalStore(subscribe, () => applied);
-export const removeOffer = () => setApplied(null);
 // for browsers that refuse the clipboard API
 const copyOldWay = (text) => {
   const box = document.createElement('textarea');

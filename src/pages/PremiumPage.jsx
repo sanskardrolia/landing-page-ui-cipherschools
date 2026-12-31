@@ -11,7 +11,7 @@ import { FREE_COMPARE, FREE_KOBI_CREDITS, KOBI_CREDITS, PLAN_COL, PLAN_COMPARE, 
 import { startPreview } from '../utils/preview';
 import './PremiumPage.css';
 import './PremiumRedesign.css';
-import { NEW_YEAR_OFFER, newYearOfferLeft, removeOffer, useAppliedOffer } from '../data/offer';
+import { NEW_YEAR_OFFER, newYearOfferLeft, offerApplies, useAppliedOffer } from '../data/offer';
 import { useCheckout } from '../checkout/checkoutContext';
 import InfoTip from '../components/InfoTip';
 import { SiteFooter } from '../home/LandingFooter';
@@ -507,13 +507,11 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
   // The free plan opens the dashboard; a paying learner already has everything in it
   const freeRel = enrollment ? 'included' : 'new';
   const relOf = (plan) => (plan.isFree ? freeRel : planRelation(plan.id));
-  // New Year code grabbed from the home sticker: shown on the Plus card and carried to checkout
-  const { openCheckout } = useCheckout();
+  // New Year offer: shown on the Core and Plus cards of new learners; checkout applies it by itself
   const applied = useAppliedOffer();
-  const offerFor = (plan) => (applied && plan.id === NEW_YEAR_OFFER.planId && relOf(plan) === 'new' && newYearOfferLeft() > 0);
+  const offerFor = (plan) => offerApplies(plan.id, !!enrollment);
   const openPlan = (plan) => {
     if (plan.isFree) experience();
-    else if (offerFor(plan)) openCheckout(plan.id, { code: NEW_YEAR_OFFER.code });
     else handleOpenCheckout(plan);
   };
   // The slim plan bar pins to the bottom of the screen once the plan cards have scrolled up
@@ -595,7 +593,7 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
               const offer = offerFor(plan);
               return (
                 <div key={plan.id} className="pr-pc-col">
-                  <article id={`plan-${plan.id}`} className={`pr-pc ${offer ? 'has-offer' : ''} ${plan.isPopular ? 'is-popular' : ''} ${rel === 'current' ? 'is-current' : ''}`}>
+                  <article id={`plan-${plan.id}`} className={`pr-pc ${offer && applied && plan.id === NEW_YEAR_OFFER.planId ? 'has-offer' : ''} ${plan.isPopular ? 'is-popular' : ''} ${rel === 'current' ? 'is-current' : ''}`}>
                     <div className="pr-pc-head">
                       <h3><meta.Icon size={16} /> {plan.name}</h3>
                       {rel === 'current'
@@ -631,8 +629,7 @@ export const PremiumPricing = ({ actions, sectionRef, id = 'plans', page = false
                       : offer ? (
                         <div className="pr-pc-code" role="status">
                           <CircleCheck size={16} aria-hidden="true" />
-                          <span><b>{NEW_YEAR_OFFER.code}</b> {applied.copied ? 'Copied and applied' : 'Code applied'}</span>
-                          <button type="button" onClick={removeOffer}>Remove</button>
+                          <span><b>{NEW_YEAR_OFFER.code}</b> {plan.id !== NEW_YEAR_OFFER.planId ? 'Free upgrade to Plus' : applied?.copied ? 'Copied and applied' : 'Applied for you'}</span>
                         </div>
                       ) : <PayMethods />}
                   </article>

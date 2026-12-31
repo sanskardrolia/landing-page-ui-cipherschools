@@ -782,12 +782,11 @@ body:has(.pr-sticky.is-home) .footer-wrapper { padding-bottom: 44px; }
 .pr-pay-mark.is-logo img { display: block; width: auto; height: 11px; }
 .pr-pay-mark.is-visa { color: #1A1F71; font-style: italic; font-size: 0.7rem; letter-spacing: 0.01em; }
 
-/* Plus card with the New Year code applied (from the home page sticker) */
+/* New Year code on the Core and Plus cards; the Plus card glows once when it was grabbed from the home page sticker */
 .pr-pc.has-offer { animation: pr-offer-land 1.6s ease 0.5s; }
 @keyframes pr-offer-land { 0%, 100% { box-shadow: 0 0 0 0 rgba(243, 145, 46, 0); } 35% { box-shadow: 0 0 0 6px rgba(243, 145, 46, 0.25); } }
 .pr-pc-code { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; border-radius: 4px; font-size: 0.78rem; line-height: 1.35; text-align: left; color: #166534; background: #EAF7EF; }
 .pr-pc-code > svg { flex: none; }
 .pr-pc-code span { flex: 1; min-width: 0; }
 .pr-pc-code b { display: block; letter-spacing: 0.03em; }
-.pr-pc-code button { padding: 4px 0; border: 0; background: none; font: inherit; font-weight: 500; color: #5F5B54; text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .pr-pc.has-offer { animation: none; } }
