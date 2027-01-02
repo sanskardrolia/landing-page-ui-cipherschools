@@ -1,9 +1,12 @@
 /* Kobi A.I. credits included with each plan (Core's internal id is 'starter') */
-export const KOBI_CREDITS = { starter: 10000, plus: 20000, compete: 40000 };
+export const KOBI_CREDITS = { starter: 8000, plus: 12000, compete: 40000 };
 
 /* Free Starter plan (pricing page only): its Kobi credits */
-export const FREE_KOBI_CREDITS = 1500;
+export const FREE_KOBI_CREDITS = 1000;
 const credits = (id) => KOBI_CREDITS[id].toLocaleString('en-IN');
+
+/* Part of a subject is open to try; shown as a tag (so is 'Limited') */
+const LIMITED_ACCESS = 'Limited access';
 
 /* Plan comparison, shared by the pricing page table and the dashboard plans pop-up.
    Columns: Core, Plus, Ultra. Each row: [label, note, values, ai?]
@@ -13,8 +16,8 @@ export const PLAN_COMPARE = [
     ['Computer Fundamentals', 'OS, Networks, OOPs', [true, true, true]],
     ['DBMS', null, [true, true, true]],
     ['Data Structures & Algorithms', null, ['Core', 'Core + Advanced', 'Core + Advanced']],
-    ['Full Stack Development', null, [false, 'MERN or JFS', 'MERN + JFS']],
-    ['System Design', null, [false, true, true]],
+    ['Full Stack Development', null, [LIMITED_ACCESS, 'MERN or JFS', 'MERN + JFS']],
+    ['System Design', null, [LIMITED_ACCESS, true, true]],
     ['DevOps & Cloud Computing', null, [false, true, true]],
     ['Generative A.I.', null, [false, true, true]],
     ['Communication & Behavioural', null, [false, true, true]]
@@ -24,9 +27,9 @@ export const PLAN_COMPARE = [
     ['SQL questions', null, ['200', '400', true]],
     ['DSA questions', 'Plus adds new questions every month', ['600', '1,200 + 20/mo', '2,000 + 30/mo']],
     ['Company tags on problems', null, [false, true, true]],
-    ['HLD system design practice', null, [false, true, true]],
-    ['Debugging practice', null, [false, true, true]],
-    ['Feature development practice', null, [false, true, true]]
+    ['HLD system design practice', null, ['Limited', true, true]],
+    ['Debugging practice', null, ['Limited', true, true]],
+    ['Feature development practice', null, ['Limited', true, true]]
   ] },
   { group: 'Tests & interviews', rows: [
     ['Proctored tests', null, ['Generic', '+ Company', '+ Company']],
@@ -62,8 +65,7 @@ export const VALUE_INFO = {
 };
 
 /* The free Starter column on the pricing page, by row label (missing = not included).
-   'Limited access' / 'Limited' show as a tag. */
-const LIMITED_ACCESS = 'Limited access';
+   Core shows the same tag wherever it would otherwise be a dash. */
 export const FREE_COMPARE = {
   DBMS: LIMITED_ACCESS,
   'Data Structures & Algorithms': LIMITED_ACCESS,

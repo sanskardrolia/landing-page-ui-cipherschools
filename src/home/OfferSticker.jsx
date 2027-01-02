@@ -4,7 +4,7 @@ import { NEW_YEAR_OFFER, applyOffer, newYearOfferLeft } from '../data/offer';
 import { getEnrollment } from '../utils/enrollment';
 import './OfferSticker.css';
 
-/* Home page: the New Year offer as a paper coupon stuck on the right (200 × 200, no box behind it).
+/* Home and pricing pages: the New Year offer as a paper coupon stuck on the right (200 × 200, no box behind it).
    Open beside the hero on wide screens. Past the hero, or on narrow screens, it tucks into a small
    tab on the edge so it never covers the page. Closing or reopening it is remembered for the visit.
    "Grab it" goes to the Plus card in the pricing section with the code copied and applied.
@@ -13,8 +13,8 @@ import './OfferSticker.css';
 const KEY = 'cs_offer_sticker'; // 'open' | 'closed', once the visitor has chosen
 const readChoice = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
 const ROOM = '(min-width: 1270px)'; // enough space beside the headline
-const HERO = 360;                   // px scrolled before it tucks away
-const hasRoom = () => window.matchMedia(ROOM).matches && window.scrollY < HERO;
+const HERO = 360;                   // px scrolled before it tucks away (`tuckAt` on a page with a shorter hero)
+const hasRoom = (tuckAt) => window.matchMedia(ROOM).matches && window.scrollY < tuckAt;
 
 /* Bring the Plus card to the middle of the screen; once more after the scroll, as sections on the
    way can change height while they load. */
@@ -34,16 +34,16 @@ const goToPlus = (planId) => {
   }, 200);
 };
 
-const OfferSticker = () => {
+const OfferSticker = ({ tuckAt = HERO }) => {
   const [show] = useState(() => !getEnrollment() && newYearOfferLeft() > 0);
   const [choice, setChoice] = useState(readChoice);
-  const [room, setRoom] = useState(hasRoom);
+  const [room, setRoom] = useState(() => hasRoom(tuckAt));
   useEffect(() => {
-    const update = () => setRoom(hasRoom());
+    const update = () => setRoom(hasRoom(tuckAt));
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
-  }, []);
+  }, [tuckAt]);
   if (!show) return null;
 
   const { planId, months } = NEW_YEAR_OFFER;

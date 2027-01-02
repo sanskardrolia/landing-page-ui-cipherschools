@@ -15,6 +15,7 @@ import { NEW_YEAR_OFFER, newYearOfferLeft, offerApplies, useAppliedOffer } from 
 import { useCheckout } from '../checkout/checkoutContext';
 import InfoTip from '../components/InfoTip';
 import { SiteFooter } from '../home/LandingFooter';
+import OfferSticker from '../home/OfferSticker';
 
 /* ── Topic lists shown in the (i) hover tooltip next to DSA ── */
 const DSA_INFO_CORE = {
@@ -297,7 +298,13 @@ const PayMethods = () => (
 /* Pricing page columns: the free Starter plan, Core and Plus (Ultra is hidden on the pricing page) */
 const FREE_PLAN = { id: 'free', name: 'Starter', price: 0, priceFormatted: '₹0', monthlyPriceFormatted: '₹0', isPopular: false, isFree: true };
 const PRICING_PLANS = [FREE_PLAN, ...PLANS_12M_DATA.filter((p) => p.id !== 'compete')];
-const compareValue = (plan, label, v) => (plan.isFree ? (FREE_COMPARE[label] ?? false) : v[PLAN_COL[plan.id]]);
+// The pricing table names only MERN for Plus; JFS is still a choice at checkout and in the dashboard pop-up
+const PRICING_LABEL = { 'MERN or JFS': 'MERN' };
+const compareValue = (plan, label, v) => {
+  if (plan.isFree) return FREE_COMPARE[label] ?? false;
+  const val = v[PLAN_COL[plan.id]];
+  return PRICING_LABEL[val] ?? val;
+};
 const isLimited = (val) => typeof val === 'string' && val.startsWith('Limited');
 
 const PLAN_META = {
@@ -858,7 +865,7 @@ const PremiumPage = () => {
               <li><Check size={15} /> A clear path through 9 modules</li>
               <li><Check size={15} /> Practice and proctored tests for every unit</li>
               <li><Check size={15} /> Company-specific tests & mock interviews</li>
-              <li><Check size={15} /> One Full Stack track: MERN or JFS</li>
+              <li><Check size={15} /> Full Stack Development: MERN</li>
             </ul>
             <div className="pr-value-price"><strong>₹{plus.dailyCost}</strong> <span>/day for a full year</span></div>
             <button type="button" className="pr-btn pr-btn-primary pr-btn-block" onClick={() => handleOpenCheckout(plus)}>
@@ -908,6 +915,8 @@ const PremiumPage = () => {
     </div>
     {/* the landing page's footer, in place of the site footer */}
     <SiteFooter />
+    {/* the same New Year offer sticker as the home page; it tucks away before it reaches the Plus card */}
+    <OfferSticker tuckAt={230} />
     </>
   );
 };
