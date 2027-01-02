@@ -5,7 +5,7 @@ export const KOBI_CREDITS = { starter: 8000, plus: 12000, compete: 40000 };
 export const FREE_KOBI_CREDITS = 1000;
 const credits = (id) => KOBI_CREDITS[id].toLocaleString('en-IN');
 
-/* Part of a subject is open to try; shown as a tag (so is 'Limited') */
+/* Part of a subject is open to try; shown as a tag */
 const LIMITED_ACCESS = 'Limited access';
 
 /* Plan comparison, shared by the pricing page table and the dashboard plans pop-up.
@@ -27,9 +27,9 @@ export const PLAN_COMPARE = [
     ['SQL questions', null, ['200', '400', true]],
     ['DSA questions', 'Plus adds new questions every month', ['600', '1,200 + 20/mo', '2,000 + 30/mo']],
     ['Company tags on problems', null, [false, true, true]],
-    ['HLD system design practice', null, ['Limited', true, true]],
-    ['Debugging practice', null, ['Limited', true, true]],
-    ['Feature development practice', null, ['Limited', true, true]]
+    ['HLD system design practice', null, [LIMITED_ACCESS, true, true]],
+    ['Debugging practice', null, [LIMITED_ACCESS, true, true]],
+    ['Feature development practice', null, [LIMITED_ACCESS, true, true]]
   ] },
   { group: 'Tests & interviews', rows: [
     ['Proctored tests', null, ['Generic', '+ Company', '+ Company']],
@@ -74,9 +74,9 @@ export const FREE_COMPARE = {
   'Programming questions': '120',
   'SQL questions': '100',
   'DSA questions': '300',
-  'HLD system design practice': 'Limited',
-  'Debugging practice': 'Limited',
-  'Feature development practice': 'Limited',
+  'HLD system design practice': LIMITED_ACCESS,
+  'Debugging practice': LIMITED_ACCESS,
+  'Feature development practice': LIMITED_ACCESS,
   'Kobi A.I. credits': FREE_KOBI_CREDITS.toLocaleString('en-IN')
 };
 
